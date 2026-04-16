@@ -16,6 +16,9 @@ static uint8_t effects_initialized = 0;   /**< 初始化标志 */
 static uint32_t random_seed = 0xACE1;     /**< 初始种子，可任意非零值 */
 /* 私有函数声明 ----------------------------------------------------------*/
 static void ResetEffectState(void);
+static void Effect_ProcessFadeOut(void);
+static uint8_t IsAnyLEDOn(void);
+
 static void Effect_StaticColor(void);
 static void Effect_Breathing(void);
 static void Effect_Rainbow(void);
@@ -66,11 +69,17 @@ static void ResetEffectState(void)
     effect_state.position = 0;
 
     /* 清空当前颜色状态 */
-    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) {
+    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) 
+    {
         effect_state.current_colors[i].hue = 0;
         effect_state.current_colors[i].saturation = 0;
         effect_state.current_colors[i].value = 0;
     }
+
+    /* 新增 */
+    effect_state.fade_out_active = 0;
+    effect_state.fade_out_step = 0;
+    effect_state.pending_effect_active = 0;
 }
 
 /**
@@ -86,9 +95,20 @@ void WS2812_Effects_TimerISR(void)
  */
 void WS2812_Effects_Update(void)
 {
-    if (!effects_initialized || !effect_state.is_running) {
-        return;
+    /* ====== 渐变退出优先处理 ====== */
+    if (effect_state.fade_out_active)
+    {
+        if ((system_tick - effect_state.last_update_tick) >= 20)  // 20ms步进
+        {
+            effect_state.last_update_tick = system_tick;
+            Effect_ProcessFadeOut();
+            WS2812_Update();
+        }
+        return;  // 渐变退出期间不处理其他特效
     }
+
+    if (!effects_initialized || !effect_state.is_running) 
+        return;
 
     /* 检查是否到达更新时间 */
     uint16_t update_interval = 10;  // 默认10ms更新一次
@@ -176,28 +196,82 @@ void WS2812_Effects_Update(void)
  */
 void WS2812_Effects_Start(EffectParams_t params)
 {
-    /* 立即停止当前特效 */
-    WS2812_Effects_Stop();
+    /* 判断是否需要渐变退出 */
+    uint8_t need_fadeout = 0;
 
-    /* 设置新的特效参数 */
-    effect_state.current_effect = params.type;
-    effect_state.last_update_tick = system_tick;
-
-    // 重置步数为0，确保从头开始
-    effect_state.current_step = 0;
-
-    effect_state.direction = 0;
-    effect_state.position = 0;
-    effect_state.is_running = 1;
-
-    /* 保存颜色参数到当前状态 */
-    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) {
-        effect_state.current_colors[i] = params.color;
+    if (effect_state.is_running || effect_state.fade_out_active)
+    {
+        /* 特效正在运行或正在渐变退出中 */
+        need_fadeout = 1;
+    }
+    else if (IsAnyLEDOn())
+    {
+        /* 特效已停止但LED仍亮着（如WAVE_FADEIN完成后自动停止） */
+        need_fadeout = 1;
     }
 
-    /* 立即执行一次更新 */
+    if (need_fadeout)
+    {
+        /* 保存当前每个LED的实际显示颜色作为渐变起点 */
+        for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+            WS2812_GetHSV(i, &effect_state.fade_start_colors[i]);
+
+        effect_state.fade_out_active       = 1;
+        effect_state.fade_out_step         = 0;
+        effect_state.pending_effect        = params;
+        effect_state.pending_effect_active = 1;
+        effect_state.is_running            = 0;
+        return;
+    }
+
+    /* 全部熄灭 → 直接启动 */
+    effect_state.current_effect   = params.type;
+    effect_state.last_update_tick = system_tick;
+    effect_state.current_step     = 0;
+    effect_state.direction        = 0;
+    effect_state.position         = 0;
+    effect_state.is_running       = 1;
+
+    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+        effect_state.current_colors[i] = params.color;
+
     WS2812_Effects_Update();
 }
+
+//用实际LED状态判断
+// void WS2812_Effects_Start(EffectParams_t params)
+// {
+//     /* 有特效正在运行 或 LED仍然亮着 → 先渐变退出 */
+//     if (effect_state.is_running || effect_state.fade_out_active || IsAnyLEDOn())
+//     {
+//         /* 保存当前每个LED的实际显示颜色作为渐变起点 */
+//         for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+//             WS2812_GetHSV(i, &effect_state.fade_start_colors[i]);
+
+//         effect_state.fade_out_active       = 1;
+//         effect_state.fade_out_step         = 0;
+//         effect_state.pending_effect        = params;
+//         effect_state.pending_effect_active = 1;
+//         effect_state.is_running            = 0;
+//         return;
+//     }
+
+//     /* 全部熄灭 → 直接启动 */
+//     effect_state.current_effect   = params.type;
+//     effect_state.last_update_tick = system_tick;
+//     effect_state.current_step     = 0;
+//     effect_state.direction        = 0;
+//     effect_state.position         = 0;
+//     effect_state.is_running       = 1;
+
+//     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+//         effect_state.current_colors[i] = params.color;
+
+//     WS2812_Effects_Update();
+// }
+
+
+
 /**
  * @brief 立即停止当前特效
  */
@@ -218,6 +292,22 @@ EffectState_t* WS2812_Effects_GetState(void)
 }
 
 /**
+ * @brief 检测是否有LED处于点亮状态
+ * @return 1=有点亮的LED, 0=全部熄灭
+ */
+static uint8_t IsAnyLEDOn(void)
+{
+    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+    {
+        HSVColor_t hsv;
+        WS2812_GetHSV(i, &hsv);
+        if (hsv.value > 0)
+            return 1;
+    }
+    return 0;
+}
+
+/**
  * @brief 暂停/恢复特效
  */
 void WS2812_Effects_Pause(uint8_t pause)
@@ -227,6 +317,56 @@ void WS2812_Effects_Pause(uint8_t pause)
     } else {
         effect_state.is_running = 1;
         effect_state.last_update_tick = system_tick;
+    }
+}
+
+/**
+ * @brief 渐变退出处理
+ * @details 将当前所有LED的亮度逐步衰减至0，完成后自动启动pending特效
+ */
+static void Effect_ProcessFadeOut(void)
+{
+    float factor = 1.0f - (float)effect_state.fade_out_step / FADE_OUT_STEPS;
+    if (factor < 0.0f) factor = 0.0f;
+
+    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+    {
+        /* 原本就没有亮度的LED，跳过不处理 */
+        if (effect_state.fade_start_colors[i].value == 0)
+        {
+            HSVColor_t off = {0, 0, 0};
+            WS2812_SetHSV(i, off);
+            continue;
+        }
+
+        HSVColor_t c = effect_state.fade_start_colors[i];
+        c.value = (uint8_t)(effect_state.fade_start_colors[i].value * factor);
+        WS2812_SetHSV(i, c);
+    }
+
+    effect_state.fade_out_step++;
+
+    /* 渐变退出完成 */
+    if (effect_state.fade_out_step > FADE_OUT_STEPS)
+    {
+        effect_state.fade_out_active = 0;
+        WS2812_ClearAll();
+
+        /* 启动等待中的新特效 */
+        if (effect_state.pending_effect_active)
+        {
+            effect_state.pending_effect_active = 0;
+
+            effect_state.current_effect   = effect_state.pending_effect.type;
+            effect_state.last_update_tick = system_tick;
+            effect_state.current_step     = 0;
+            effect_state.direction        = 0;
+            effect_state.position         = 0;
+            effect_state.is_running       = 1;
+
+            for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
+                effect_state.current_colors[i] = effect_state.pending_effect.color;
+        }
     }
 }
 

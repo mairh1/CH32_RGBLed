@@ -19,7 +19,7 @@
  * @brief 休眠定时器阈值
  * @note 休眠定时时间 = 10ms(TIM2中断定时) * 500 = 5s
  */
-#define SLEEP_TIMER 10 * 1000
+#define SLEEP_TIMER 10 * 100
 
 extern bool SLEEP_WAKE_FLAG;           // 休眠唤醒标志位
 extern FunctionalState SLEEP_TIMER_SWITCH_FLAG;   // 休眠计时器开关标志
@@ -61,4 +61,6 @@ void Display_Current_Power(uint16_t Value);
  */
 void Display_Charging_Battery_Voltage(uint16_t Value);
 
+
+void SET_All_GPIO_IPD(void);
 #endif

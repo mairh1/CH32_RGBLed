@@ -34,7 +34,7 @@ void LED_Init(void)
     GPIO_Init(GPIOA, &GPIO_InitStructure);
 
     // 初始状态：所有LED熄灭（高电平熄灭，低电平点亮）
-    GPIO_SetBits(GPIOA, GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5);
+    GPIO_ResetBits(GPIOA, GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5);
 }
 
 /**
@@ -47,27 +47,28 @@ void MultiLed_HW_SetState(LedId led_id, bool state)
     switch (led_id) {
         case LED_ID_1:
             if (state)
-                GPIOA->BCR = GPIO_Pin_2;   // RESET -> 点亮
+                GPIOA->BSHR = GPIO_Pin_2;  // SET -> 点亮
             else
-                GPIOA->BSHR = GPIO_Pin_2;  // SET -> 熄灭
+                GPIOA->BCR = GPIO_Pin_2;   // RESET -> 熄灭
             break;
+
         case LED_ID_2:
             if (state)
-                GPIOA->BCR = GPIO_Pin_3;
-            else
                 GPIOA->BSHR = GPIO_Pin_3;
+            else
+                GPIOA->BCR = GPIO_Pin_3;
             break;
         case LED_ID_3:
             if (state)
-                GPIOA->BCR = GPIO_Pin_4;
-            else
                 GPIOA->BSHR = GPIO_Pin_4;
+            else
+                GPIOA->BCR = GPIO_Pin_4;
             break;
         case LED_ID_4:
             if (state)
-                GPIOA->BCR = GPIO_Pin_5;
-            else
                 GPIOA->BSHR = GPIO_Pin_5;
+            else
+                GPIOA->BCR = GPIO_Pin_5;
             break;
         default:
             break;

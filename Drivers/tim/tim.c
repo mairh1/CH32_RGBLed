@@ -33,7 +33,7 @@ void TIM2_IRQHandler(void)
             SLEEP_TIMER_CNT++;
 
         /* ws2812更新系统时间戳 */
-        WS2812_Effects_TimerISR();  
+        //WS2812_Effects_TimerISR();  
 
         /* 清理TIM2更新中断标志 */
         TIM_ClearITPendingBit(TIM2, TIM_IT_Update);

@@ -10,6 +10,8 @@
 
 #include "ws2812.h"
 
+#define FADE_OUT_STEPS  10   /**< 渐变退出总步数，可调 */
+
 /* 特效类型定义 ----------------------------------------------------------*/
 typedef enum {
     EFFECT_NONE = 0,        /**< 无特效 */
@@ -44,6 +46,13 @@ typedef struct {
     uint8_t direction;              /**< 方向标志 (用于追逐等效果) */
     uint16_t position;              /**< 位置参数 */
     HSVColor_t current_colors[WS2812_NUM_LEDS]; /**< 当前颜色状态 */
+
+    /* --- 新增：渐变退出机制 --- */
+    uint8_t      fade_out_active;                      /**< 渐变退出进行中标志 */
+    HSVColor_t   fade_start_colors[WS2812_NUM_LEDS];   /**< 渐变退出起始颜色 */
+    uint16_t     fade_out_step;                         /**< 渐变退出当前步数 */
+    EffectParams_t pending_effect;                      /**< 等待启动的新特效参数 */
+    uint8_t      pending_effect_active;                 /**< 有待启动特效标志 */
 } EffectState_t;
 
 /* 特效控制函数 ----------------------------------------------------------*/

@@ -147,4 +147,12 @@ void WS2812_Update(void);
  */
 uint16_t WS2812_GetNumLeds(void);
 
+/**
+ * @brief 获取单个LED的HSV颜色
+ *
+ * @param index LED索引 (0 ~ WS2812_NUM_LEDS-1)
+ * @param hsv HSV颜色指针（输出）
+ */
+void WS2812_GetHSV(uint16_t index, HSVColor_t *hsv);
+
 #endif /* WS2812_H */

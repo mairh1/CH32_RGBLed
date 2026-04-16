@@ -319,6 +319,20 @@ uint16_t WS2812_GetNumLeds(void)
 }
 
 /**
+ * @brief 获取单个LED的HSV颜色
+ *
+ * @param index LED索引
+ * @param hsv HSV颜色指针（输出）
+ */
+void WS2812_GetHSV(uint16_t index, HSVColor_t *hsv)
+{
+    if (index >= WS2812_NUM_LEDS || hsv == NULL)
+        return;
+
+    *hsv = led_colors[index];
+}
+
+/**
  * @brief HSV转RGB颜色
  * @details 将HSV颜色空间转换为RGB颜色空间
  * 

@@ -105,6 +105,9 @@ void SYSTEM_Enter_Stop_Mode(void)
     {
         printf("进入休眠模式！\n");
 
+        /* 关闭ADC功能 */
+        ADC_Set_Out_Status(DISABLE);
+
         /* 初始化GPIO EXTI 中断唤醒 */
         EXTI_KEY_INT_Init();
         EXTI_CHARG_INT_Init();
@@ -139,6 +142,9 @@ void SYSTEM_Sleep_Wake_Callback(void)
 
         /* 关闭所有EXTI中断 */
         EXTI_DeInit();
+
+        /* 使能ADC功能 */
+        ADC_Set_Out_Status(ENABLE);
 
         /* 唤醒后立马重新初始化ADC */
         ADC_Peripheral_Init();
@@ -180,6 +186,27 @@ void SYSTEM_Sleep_Wake_Callback(void)
         }
     }
 }
+
+void SET_All_GPIO_IPD(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+
+	/* To reduce power consumption, unused GPIOs need to be set as pull-down inputs */
+    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA|RCC_PB2Periph_GPIOB|
+                          RCC_PB2Periph_GPIOC|RCC_PB2Periph_GPIOD|RCC_PB2Periph_AFIO, ENABLE);
+    GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
+
+    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_All;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPD;
+    GPIO_Init(GPIOA, &GPIO_InitStructure);
+    GPIO_Init(GPIOB, &GPIO_InitStructure);
+    GPIO_Init(GPIOC, &GPIO_InitStructure);
+    GPIO_Init(GPIOD, &GPIO_InitStructure);
+
+    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA|RCC_PB2Periph_GPIOB|
+                          RCC_PB2Periph_GPIOC|RCC_PB2Periph_GPIOD|RCC_PB2Periph_AFIO, DISABLE);
+}
+
 
 /**
  * @brief 系统当前电量

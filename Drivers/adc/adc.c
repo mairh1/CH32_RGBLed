@@ -75,6 +75,45 @@ void DMA1_Channel1_IRQHandler(void)
 /*============================================================================*/
 
 /**
+ * @brief  ADC Status引脚初始化
+ * @details 配置ADC Status引脚推挽输出
+ */
+void ADC_Status_Init(void)
+{
+    GPIO_InitTypeDef GPIO_InitStructure = {0};
+
+    RCC_PB2PeriphClockCmd(ADC_EN_GPIO_RCC,ENABLE);
+
+    GPIO_InitStructure.GPIO_Pin = ADC_EN_GPIO_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
+    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_10MHz;
+    GPIO_Init(ADC_EN_GPIO_PORT, &GPIO_InitStructure);
+
+    GPIO_ResetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
+
+    Delay_Ms(20);
+}
+
+/**
+ * @brief  设置ADC使能引脚输出状态
+ */
+void ADC_Set_Out_Status(FunctionalState state)
+{
+    switch (state) 
+    {
+        case DISABLE:
+            GPIO_SetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
+            Delay_Ms(20);
+            break;
+
+        case ENABLE:
+            GPIO_ResetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
+            Delay_Ms(20);
+            break;
+    }
+}
+
+/**
  * @brief  ADC基础功能初始化
  * @details 配置ADC为独立模式、连续转换、右对齐、软件触发
  */
@@ -185,6 +224,9 @@ void ADC_DMA_Init(uint32_t mem_address)
  */
 void ADC_Peripheral_Init(void)
 {  
+    /* ADC EN使能 */
+    ADC_Status_Init();
+
     /* ADC基础配置 */
     ADC_Base_Init();
     
@@ -217,10 +259,10 @@ void ADC_Peripheral_Init(void)
     //     Delay_Ms(10);
     // }
 
-    printf("ADC Init Complete. Calibration Value: %d\r\n", g_adc_calibration_value);
+    // printf("ADC Init Complete. Calibration Value: %d\r\n", g_adc_calibration_value);
 
-    /* 初始化完成后会启用一次dma传输,并置位g_adc_dma_transfer_complete，初始化完成后一定要清理掉 */
-    //g_adc_dma_transfer_complete = 0;
+    // /* 初始化完成后会启用一次dma传输,并置位g_adc_dma_transfer_complete，初始化完成后一定要清理掉 */
+    // g_adc_dma_transfer_complete = 0;
 }
 
 /**

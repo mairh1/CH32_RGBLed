@@ -60,6 +60,21 @@
 
 /**
  * @defgroup GPIO_Config  GPIO配置宏定义
+ * @brief    ADC对应GPIO EN引脚配置
+ * @{
+ */
+ 
+/** @brief ADC EN GPIO端口 */
+#define ADC_EN_GPIO_PORT               GPIOA
+
+/** @brief ADC EN GPIO时钟 */
+#define ADC_EN_GPIO_RCC                RCC_PB2Periph_GPIOA
+
+/** @brief ADC EN GPIO引脚 */
+#define ADC_EN_GPIO_PIN                GPIO_Pin_10
+
+/**
+ * @defgroup GPIO_Config  GPIO配置宏定义
  * @brief    ADC对应GPIO引脚配置
  * @{
  */
@@ -117,6 +132,20 @@ extern int16_t g_adc_calibration_value;
 #ifdef __cplusplus
 extern "C" {
 #endif
+
+/**
+ * @brief  ADC EN引脚初始化（私有函数）
+ * @param  无
+ * @retval 无
+ */
+void ADC_Status_Init(void);
+
+/**
+ * @brief  设置ADC使能引脚输出状态
+ * @param  state: ENABLE-使能ADC功能 DISABLE-关闭ADC功能
+ * @retval 无
+ */
+void ADC_Set_Out_Status(FunctionalState state);
 
 /**
  * @brief  ADC基础功能初始化（私有函数）

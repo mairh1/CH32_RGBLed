@@ -81,6 +81,10 @@ int main(void)
 {
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_1);
     SystemCoreClockUpdate();
+
+    /* 设置所有led灯为下拉输入 */
+    SET_All_GPIO_IPD();
+
     Delay_Init();
     USART_Printf_Init(115200);
     printf("SystemClk:%d\r\n", SystemCoreClock);
@@ -106,7 +110,6 @@ int main(void)
 
     /* 初始化ADC */
     ADC_Peripheral_Init();
-    Delay_Ms(100);
 
     /* 初始化LED */
     LED_Init();
@@ -174,10 +177,13 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
             printf("[IDLE] Button : Single Click\n");
 
             /* 检测系统电池电压 */
+            GPIO_ResetBits(GPIOA,GPIO_Pin_10);
+            Delay_Ms(100);
+
             System_BatVoltage = ADC_DMA_Get_Value();
 
             printf("t_BAT_VAL = %d\n",System_BatVoltage);
-
+            GPIO_SetBits(GPIOA,GPIO_Pin_10);
             /* 显示当前电量对应的LED灯 */
             Display_Current_Power(System_BatVoltage);
 
@@ -191,14 +197,15 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
         case EVENT_LONG_CLICK:
             /* 打开WS2812电源 */
             GPIO_SetBits(GPIOA,GPIO_Pin_6); 
+            Delay_Ms(50);
 
             printf("DCDC 5V Power--ON \n");
 
-            /* 更新WS2812显示 */
-            switch_WS2812_Style(WS2812_style);
-
             /* 切换至工作状态 */
             fsm_set_state(fsm,STATE_ACTIVE);
+
+            /* 更新WS2812显示 */
+            switch_WS2812_Style(WS2812_style);
             break;
 
         default:
@@ -231,6 +238,9 @@ void state_active_handler(fsm_t * fsm, uint8_t event)
 
         case EVENT_LONG_CLICK:
             printf("DCDC 5V Power--OFF \n");
+
+            /* 关闭ws2812显示 */
+            WS2812_Effects_Stop();
 
             /* 关闭WS2812电源 */
             GPIO_ResetBits(GPIOA,GPIO_Pin_6); 

@@ -24,13 +24,13 @@ typedef enum {
 } Button_ID;
 
 // 按键GPIO配置
-#define KEY_Group           GPIOA                      ///< 按键所在GPIO组
-#define KEY_PeripheralClock RCC_PB2Periph_GPIOA       ///< 按键GPIO时钟
+#define KEY_Group           GPIOB                      ///< 按键所在GPIO组
+#define KEY_PeripheralClock RCC_PB2Periph_GPIOB       ///< 按键GPIO时钟
 #define KEY_Pin             GPIO_Pin_0                 ///< 按键引脚
 
 // 按键中断配置（备用，当前未使用）
 #define KEY_EXTI_Line       EXTI_Line0
-#define KEY_PortSource      GPIO_PortSourceGPIOA
+#define KEY_PortSource      GPIO_PortSourceGPIOB
 #define KEY_PinSource       GPIO_PinSource0
 
 /**
