@@ -1,10 +1,10 @@
 /**
  * @file tim.h
- * @brief 定时器2相关函数声明
+ * @brief 定时器2相关函数声明及配置
  */
 
-#ifndef MCU_H
-#define MCU_H
+#ifndef TIM_H
+#define TIM_H
 
 #include "main.h"
 
@@ -21,4 +21,4 @@ void TIM2_INT_Init(uint16_t arr, uint16_t psc);
  */
 void TIM2_IRQHandler(void);
 
-#endif /* MCU_H */
+#endif /* TIM_H */

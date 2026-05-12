@@ -23,11 +23,11 @@ uint32_t SLEEP_TIMER_CNT;       // 休眠计数值
 void EXTI0_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void EXTI0_IRQHandler(void)
 {
-    if(EXTI_GetITStatus(EXTI_Line0)!=RESET)
+    if(EXTI_GetITStatus(KEY_EXTI_LINE)!=RESET)
     {
         SystemInit();
         SystemCoreClockUpdate();                // 更新系统时钟
-        EXTI_ClearITPendingBit(EXTI_Line0);     /* Clear Flag */
+        EXTI_ClearITPendingBit(KEY_EXTI_LINE);     /* Clear Flag */
         SLEEP_WAKE_FLAG = true;
     }
 }
@@ -42,20 +42,20 @@ void EXTI_KEY_INT_Init(void)
     EXTI_InitTypeDef EXTI_InitStructure = {0};
     NVIC_InitTypeDef NVIC_InitStructure = {0};
 
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_AFIO | KEY_PeripheralClock, ENABLE);
+    RCC_PB2PeriphClockCmd(RCC_PB2Periph_AFIO | KEY_GPIO_CLK, ENABLE);
 
-    GPIO_InitStructure.GPIO_Pin = KEY_Pin;
+    GPIO_InitStructure.GPIO_Pin = KEY_GPIO_PIN;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;
-    GPIO_Init(KEY_Group, &GPIO_InitStructure);
+    GPIO_Init(KEY_GPIO_GROUP, &GPIO_InitStructure);
 
-    GPIO_EXTILineConfig(KEY_PortSource, GPIO_PinSource0);
-    EXTI_InitStructure.EXTI_Line = KEY_EXTI_Line;
+    GPIO_EXTILineConfig(KEY_PORT_SOURCE, KEY_PIN_SOURCE);
+    EXTI_InitStructure.EXTI_Line = KEY_EXTI_LINE;
     EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;
     EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
     EXTI_InitStructure.EXTI_LineCmd = ENABLE;
     EXTI_Init(&EXTI_InitStructure);
 
-    NVIC_InitStructure.NVIC_IRQChannel = EXTI0_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannel = KEY_EXTI_LINE_IRQn;
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
     NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
@@ -70,12 +70,12 @@ void EXTI_KEY_INT_DeInit(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_AFIO | KEY_PeripheralClock, ENABLE);
+    RCC_PB2PeriphClockCmd(RCC_PB2Periph_AFIO | KEY_GPIO_CLK, ENABLE);
 
-    GPIO_InitStructure.GPIO_Pin = KEY_Pin;
+    GPIO_InitStructure.GPIO_Pin = KEY_GPIO_PIN;
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPU;
-    GPIO_Init(KEY_Group, &GPIO_InitStructure);
+    GPIO_Init(KEY_GPIO_GROUP, &GPIO_InitStructure);
 
     printf("KEY0 Wake_up\r\n");
 }
@@ -143,23 +143,24 @@ void SYSTEM_Sleep_Wake_Callback(void)
         /* 关闭所有EXTI中断 */
         EXTI_DeInit();
 
-        /* 使能ADC功能 */
-        ADC_Set_Out_Status(ENABLE);
-
         /* 唤醒后立马重新初始化ADC */
         ADC_Peripheral_Init();
-        g_adc_dma_transfer_complete = 0;
 
-        /* 检测电压 */
-        ADC_Start_DMA_Conversion();
+        // g_adc_dma_transfer_complete = 0;
 
-        /* 等待ADC采样完成 */
-        while (ADC_Is_DMA_Complete() != 1);
+        System_BatVoltage = ADC_DMA_Get_Value();
+        printf("唤醒电压 -> %d\n",System_BatVoltage);
 
-        /* 转换成物理电压值 */
-        ADC_To_Millivolt(ADC_Get_Buffer_Average(),3300);
+        // /* 检测电压 */
+        // ADC_Start_DMA_Conversion();
+
+        // /* 等待ADC采样完成 */
+        // while (ADC_Is_DMA_Complete() != 1);
+
+        // /* 转换成物理电压值 */
+        // ADC_To_Millivolt(ADC_Get_Buffer_Average(),3300);
         
-        System_BatVoltage = ADC_To_Millivolt(ADC_Get_Buffer_Average(),3300);
+        // System_BatVoltage = ADC_To_Millivolt(ADC_Get_Buffer_Average(),3300);
 
         /* 判断当前电压状态 */
         if(System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)

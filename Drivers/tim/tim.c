@@ -9,8 +9,6 @@
 /**
  * @brief TIM2中断服务函数
  * @details 响应TIM2更新中断，执行按键扫描、LED计数更新、充电采样和休眠计时
- * @note 由硬件自动触发，无需用户调用
- * @note 中断标志位由硬件自动清除，但需手动清除更新中断标志
  */
 void TIM2_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 

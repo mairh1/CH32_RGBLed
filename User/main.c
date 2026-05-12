@@ -112,7 +112,7 @@ int main(void)
     ADC_Peripheral_Init();
 
     /* 初始化LED */
-    LED_Init();
+    MultiLed_Init();
 
     /* 检查电池电压 (自检三遍防止电压不准) */
     System_BatVoltage = ADC_DMA_Get_Value();
@@ -148,11 +148,11 @@ int main(void)
 
     while(1)
     {
-        /* 休眠定时超时进入停止模式 */
-        SYSTEM_Enter_Stop_Mode();
-
         /* 休眠唤醒回调函数 */
         SYSTEM_Sleep_Wake_Callback();
+
+        /* 休眠定时超时进入停止模式 */
+        SYSTEM_Enter_Stop_Mode();
 
         /* LED状态机处理函数 */
         MultiLed_Process();
@@ -176,16 +176,13 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
         {
             printf("[IDLE] Button : Single Click\n");
 
-            /* 检测系统电池电压 */
-            GPIO_ResetBits(GPIOA,GPIO_Pin_10);
-            Delay_Ms(100);
+            uint16_t T_Bat = ADC_DMA_Get_Value();
+            printf("T_Bat -> %d\n",T_Bat);
 
-            System_BatVoltage = ADC_DMA_Get_Value();
-
-            printf("t_BAT_VAL = %d\n",System_BatVoltage);
-            GPIO_SetBits(GPIOA,GPIO_Pin_10);
             /* 显示当前电量对应的LED灯 */
-            Display_Current_Power(System_BatVoltage);
+            //Display_Current_Power(System_BatVoltage);
+
+            //ADC_Set_Out_Status(DISABLE);
 
             break;
         }

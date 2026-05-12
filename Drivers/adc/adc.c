@@ -102,12 +102,12 @@ void ADC_Set_Out_Status(FunctionalState state)
     switch (state) 
     {
         case DISABLE:
-            GPIO_SetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
+            GPIO_ResetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
             Delay_Ms(20);
             break;
 
         case ENABLE:
-            GPIO_ResetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
+            GPIO_SetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
             Delay_Ms(20);
             break;
     }
@@ -363,6 +363,8 @@ uint16_t ADC_Apply_Calibration(int16_t raw_value)
 uint16_t ADC_DMA_Get_Value(void)
 {
     uint16_t t_BAT_VAL;
+    
+    ADC_Set_Out_Status(ENABLE);
 
     /* 开启电压采样 */
     ADC_Start_DMA_Conversion();
@@ -374,7 +376,11 @@ uint16_t ADC_DMA_Get_Value(void)
     while (ADC_Is_DMA_Complete() != 1)
     {
         if (--timeout == 0) 
+        {
+            printf("timeout!!!!!");
             return 0; /* 超时返回0 */
+        }
+            
     }
 
     /* 转换成物理量（采样电压值 - 补偿值）*2（分压电阻） */

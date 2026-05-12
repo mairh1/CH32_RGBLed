@@ -1,41 +1,49 @@
- /**
+/**
  * @file key.h
- * @brief 按键驱动模块头文件
+ * @brief 按键业务逻辑层头文件
+ * @details 基于multi_button中间件实现按键事件检测与分发。
+ *          本模块负责业务逻辑：按键初始化、事件回调绑定、
+ *          将按键事件转发至FSM状态机。
  * @author Maiooo
- * @version 1.0
- * @date 2026-03-09
+ * @version 2.0
+ * @date 2026-05-12
  *
- * This file is licensed under the terms of the WTFPL (Do What The Fuck You Want To Public License).
- * You should have received a copy of the WTFPL license along with this software.
- * If not, see <http://www.wtfpl.net/>.
+ * This file is licensed under the terms of the WTFPL.
  */
 
 #ifndef KEY_H
 #define KEY_H
 
+#include "key_hal.h"
 #include "main.h"
+#include "multi_button.h"
+
+/**
+ * @defgroup KEY_APP 按键业务逻辑层
+ * @brief 按键事件检测、回调与业务分发
+ * @{
+ */
 
 /**
  * @brief 按键ID枚举
+ * @details 定义系统中所有的物理按键标识
  */
 typedef enum {
-    Key_1 = 0,    ///< 按键1
-    Key_MAX       ///< 按键数量上限（用于枚举边界检查）
+    Key_1 = 0,  /**< 按键1 */
+    Key_MAX      /**< 按键数量上限 */
 } Button_ID;
 
-// 按键GPIO配置
-#define KEY_Group           GPIOB                      ///< 按键所在GPIO组
-#define KEY_PeripheralClock RCC_PB2Periph_GPIOB       ///< 按键GPIO时钟
-#define KEY_Pin             GPIO_Pin_0                 ///< 按键引脚
-
-// 按键中断配置（备用，当前未使用）
-#define KEY_EXTI_Line       EXTI_Line0
-#define KEY_PortSource      GPIO_PortSourceGPIOB
-#define KEY_PinSource       GPIO_PinSource0
-
 /**
- * @brief 按键模块初始化函数声明
+ * @brief 初始化按键模块
+ * @details 完成以下初始化工作：
+ *          - 调用HAL层初始化GPIO硬件
+ *          - 初始化multi_button按键对象
+ *          - 绑定单击、双击、长按事件回调
+ *          - 启动按键检测
+ * @note 必须在系统主循环启动前调用
  */
 void Key_Init(void);
+
+/** @} */
 
 #endif /* KEY_H */

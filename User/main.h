@@ -13,13 +13,18 @@
 #include "bubble.h"
 
 #include "tim.h"
+
+#include "key_hal.h"
 #include "key.h"
-#include "fsm.h"
+
 #include "ws2812_driver.h"
 #include "ws2812.h"
 #include "ws2812_effects.h"
-#include "adc.h"
+
+#include "led_hal.h"
 #include "led.h"
+
+#include "adc.h"
 #include "pwr.h"
 #include "charg.h"
 

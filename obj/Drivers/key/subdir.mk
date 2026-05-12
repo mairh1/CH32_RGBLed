@@ -5,13 +5,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Drivers/key/key.c 
+../Drivers/key/key.c \
+../Drivers/key/key_hal.c 
 
 C_DEPS += \
-./Drivers/key/key.d 
+./Drivers/key/key.d \
+./Drivers/key/key_hal.d 
 
 OBJS += \
-./Drivers/key/key.o 
+./Drivers/key/key.o \
+./Drivers/key/key_hal.o 
 
 DIR_OBJS += \
 ./Drivers/key/*.o \

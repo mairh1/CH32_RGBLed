@@ -1,87 +1,34 @@
 /**
  * @file led.c
- * @brief LED控制模块实现
+ * @brief LED业务逻辑层实现文件
+ * @details 基于状态机实现LED多种显示模式管理，包括常亮、定时关闭、
+ *          无限闪烁、指定次数闪烁等。本文件仅包含业务逻辑，
+ *          硬件操作通过led_hal.h接口完成。
  * @author Maiooo
- * @version 1.0
- * @date 2026-03-09
+ * @version 2.0
+ * @date 2026-05-12
  *
- * This file is licensed under the terms of the WTFPL (Do What The Fuck You Want To Public License).
- * You should have received a copy of the WTFPL license along with this software.
- * If not, see <http://www.wtfpl.net/>.
+ * This file is licensed under the terms of the WTFPL.
  */
 
 #include "led.h"
 
-// 定义全局变量
+/** @brief LED管理器全局实例 */
 MultiLedManager led_manager;
-volatile uint32_t led_system_tick = 0;   // 10ms递增
 
-/**
- * @brief LED硬件初始化（GPIO等）
- * @note 配置PA2-PA5为推挽输出，初始状态全部熄灭（高电平熄灭，低电平点亮）
- */
-void LED_Init(void)
-{
-    GPIO_InitTypeDef GPIO_InitStructure;
-
-    // 使能GPIOA时钟
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA, ENABLE);
-
-    // 配置PA2-PA5为推挽输出
-    GPIO_InitStructure.GPIO_Pin = GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5;
-    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
-    GPIO_Init(GPIOA, &GPIO_InitStructure);
-
-    // 初始状态：所有LED熄灭（高电平熄灭，低电平点亮）
-    GPIO_ResetBits(GPIOA, GPIO_Pin_2 | GPIO_Pin_3 | GPIO_Pin_4 | GPIO_Pin_5);
-}
-
-/**
- * @brief 硬件层设置LED状态
- * @param led_id LED编号 (0-3)
- * @param state true为点亮，false为熄灭
- */
-void MultiLed_HW_SetState(LedId led_id, bool state)
-{
-    switch (led_id) {
-        case LED_ID_1:
-            if (state)
-                GPIOA->BSHR = GPIO_Pin_2;  // SET -> 点亮
-            else
-                GPIOA->BCR = GPIO_Pin_2;   // RESET -> 熄灭
-            break;
-
-        case LED_ID_2:
-            if (state)
-                GPIOA->BSHR = GPIO_Pin_3;
-            else
-                GPIOA->BCR = GPIO_Pin_3;
-            break;
-        case LED_ID_3:
-            if (state)
-                GPIOA->BSHR = GPIO_Pin_4;
-            else
-                GPIOA->BCR = GPIO_Pin_4;
-            break;
-        case LED_ID_4:
-            if (state)
-                GPIOA->BSHR = GPIO_Pin_5;
-            else
-                GPIOA->BCR = GPIO_Pin_5;
-            break;
-        default:
-            break;
-    }
-}
+/** @brief 10ms系统时钟，需在定时器中断中递增 */
+volatile uint32_t led_system_tick = 0;
 
 /**
  * @brief LED软件管理器初始化
- * @note 初始化所有LED为关闭状态，清除所有计数器和标志位
+ * @details 按顺序完成：
+ *          1. 调用HAL层初始化LED GPIO硬件
+ *          2. 将所有LED重置为关闭状态
+ *          3. 清除所有计数器和标志位
  */
 void MultiLed_Init(void)
 {
-    LED_Init();
+    LED_HAL_GPIO_Init();
 
     for (int i = 0; i < LED_COUNT; i++) {
         led_manager.leds[i].state = LED_STATE_OFF;
@@ -94,11 +41,16 @@ void MultiLed_Init(void)
 
 /**
  * @brief LED状态机处理函数
- * @note 需定期调用（建议每10ms一次），处理LED闪烁、定时关闭等逻辑
+ * @details 遍历所有LED句柄，根据当前状态执行对应逻辑：
+ *          - LED_STATE_ON: 检查自动关闭延时是否到达
+ *          - LED_STATE_BLINKING: 按半个周期切换亮灭，判断闪烁计数
+ *          - LED_STATE_OFF: 确保硬件输出熄灭
+ *
+ * @note 需在10ms定时器中断或主循环中定期调用
  */
 void MultiLed_Process(void)
 {
-    uint32_t current_tick = led_system_tick;  // 获取当前10ms计数快照
+    uint32_t current_tick = led_system_tick;
     LedHandle *led;
 
     for (int i = 0; i < LED_COUNT; i++)
@@ -113,7 +65,7 @@ void MultiLed_Process(void)
                     if (elapsed_ms >= led->on_duration)
                     {
                         led->state = LED_STATE_OFF;
-                        MultiLed_HW_SetState((LedId)i, false);
+                        LED_HAL_SetState((LedId)i, false);
                     }
                 }
                 break;
@@ -126,18 +78,15 @@ void MultiLed_Process(void)
                     {
                         led->blink_toggle_ts = current_tick;
                         led->blink_state = !led->blink_state;
-                        MultiLed_HW_SetState((LedId)i, led->blink_state);
+                        LED_HAL_SetState((LedId)i, led->blink_state);
 
-                        // 如果设置了目标闪烁次数，并且当前刚切换到亮状态，认为完成一次闪烁
                         if (led->blink_count_target > 0 && led->blink_state == true)
                         {
                             led->blink_count_current++;
                             if (led->blink_count_current >= led->blink_count_target)
                             {
-                                // 达到目标次数，熄灭并切换为 OFF 状态
                                 led->state = LED_STATE_OFF;
-                                MultiLed_HW_SetState((LedId)i, false);
-                                // 重置计数器以便下次复用
+                                LED_HAL_SetState((LedId)i, false);
                                 led->blink_count_target = 0;
                                 led->blink_count_current = 0;
                             }
@@ -148,16 +97,17 @@ void MultiLed_Process(void)
 
             case LED_STATE_OFF:
             default:
-                // 确保硬件关闭（防止残留状态）
-                MultiLed_HW_SetState((LedId)i, false);
+                LED_HAL_SetState((LedId)i, false);
                 break;
         }
     }
 }
 
 /**
- * @brief 点亮LED（保持常亮，直到调用MultiLed_Off或状态改变）
- * @param id LED编号 (0-3)
+ * @brief 点亮LED（常亮模式）
+ * @details 设置LED为LED_STATE_ON状态，关闭自动关闭功能，
+ *          通过HAL层接口点亮硬件。
+ * @param id LED编号
  */
 void MultiLed_On(LedId id)
 {
@@ -165,23 +115,26 @@ void MultiLed_On(LedId id)
     led->state = LED_STATE_ON;
     led->on_timestamp = led_system_tick;
     led->auto_off_enabled = false;
-    MultiLed_HW_SetState(id, true);
+    LED_HAL_SetState(id, true);
 }
 
 /**
  * @brief 熄灭LED
- * @param id LED编号 (0-3)
+ * @details 设置LED为LED_STATE_OFF状态，通过HAL层接口熄灭硬件。
+ * @param id LED编号
  */
 void MultiLed_Off(LedId id)
 {
     LedHandle *led = &led_manager.leds[id];
     led->state = LED_STATE_OFF;
-    MultiLed_HW_SetState(id, false);
+    LED_HAL_SetState(id, false);
 }
 
 /**
- * @brief 点亮LED并自动关闭
- * @param id LED编号 (0-3)
+ * @brief 点亮LED并在指定时间后自动关闭
+ * @details 设置LED为LED_STATE_ON状态，使能自动关闭并记录
+ *          持续时间，状态机处理函数将在超时后自动熄灭。
+ * @param id LED编号
  * @param duration_ms 持续时间（毫秒）
  */
 void MultiLed_OnFor(LedId id, uint32_t duration_ms)
@@ -191,13 +144,15 @@ void MultiLed_OnFor(LedId id, uint32_t duration_ms)
     led->on_timestamp = led_system_tick;
     led->auto_off_enabled = true;
     led->on_duration = duration_ms;
-    MultiLed_HW_SetState(id, true);
+    LED_HAL_SetState(id, true);
 }
 
 /**
  * @brief 设置LED无限闪烁
- * @param id LED编号 (0-3)
- * @param period_ms 闪烁周期（毫秒），亮灭各占一半周期
+ * @details 设置LED为LED_STATE_BLINKING状态，亮灭各占半个周期，
+ *          持续闪烁直到调用MultiLed_Off或状态变更。
+ * @param id LED编号
+ * @param period_ms 闪烁周期（毫秒）
  */
 void MultiLed_Blink(LedId id, uint32_t period_ms)
 {
@@ -206,19 +161,21 @@ void MultiLed_Blink(LedId id, uint32_t period_ms)
     led->blink_interval = period_ms;
     led->blink_toggle_ts = led_system_tick;
     led->blink_state = true;
-    MultiLed_HW_SetState(id, true);
+    LED_HAL_SetState(id, true);
 }
 
 /**
  * @brief 设置LED闪烁指定次数后自动熄灭
- * @param id LED编号 (0-3)
- * @param period_ms 闪烁周期（毫秒），亮灭各占一半周期
+ * @details 设置LED为LED_STATE_BLINKING状态，完成指定次数的
+ *          完整闪烁后自动切换为LED_STATE_OFF状态。
+ *          当times为0时等价于直接熄灭。
+ * @param id LED编号
+ * @param period_ms 闪烁周期（毫秒）
  * @param times 闪烁次数（完成后自动熄灭）
  */
 void MultiLed_BlinkTimes(LedId id, uint32_t period_ms, uint16_t times)
 {
     if (times == 0) {
-        // 次数为0等价于关闭
         MultiLed_Off(id);
         return;
     }
@@ -227,8 +184,8 @@ void MultiLed_BlinkTimes(LedId id, uint32_t period_ms, uint16_t times)
     led->state = LED_STATE_BLINKING;
     led->blink_interval = period_ms;
     led->blink_toggle_ts = led_system_tick;
-    led->blink_state = true;          // 初始为亮
+    led->blink_state = true;
     led->blink_count_target = times;
-    led->blink_count_current = 0;      // 当前已完成0次
-    MultiLed_HW_SetState(id, true);
+    led->blink_count_current = 0;
+    LED_HAL_SetState(id, true);
 }
