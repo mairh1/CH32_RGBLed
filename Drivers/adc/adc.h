@@ -1,132 +1,25 @@
 /**
  * @file    adc.h
- * @brief   ADC驱动程序头文件
- * @details 基于 CH32L103 的 ADC1 模块驱动，支持 DMA 传输和单次转换模式
+ * @brief   ADC业务层头文件
+ * @details 基于 ADC HAL 层的上层业务接口，提供：
+ *          - DMA传输管理（启动/停止/状态查询）
+ *          - 数据校准与电压转换
+ *          - 缓冲区统计分析（均值、去极值均值）
+ *          - 应用级ADC采样封装
+ *          本文件不包含底层寄存器操作，所有硬件访问通过 adc_hal.h 完成。
  * @author  Maiooo
  * @version 1.0.0
- * @date    2026-03-09
+ * @date    2026-05-13
  * @copyright Copyright (c) 2026
  */
 
 #ifndef ADC_H
 #define ADC_H
 
-#include "main.h"
+#include "adc_hal.h"
 
 /*============================================================================*/
-/*                              宏定义配置区域                                  */
-/*============================================================================*/
-
-/**
- * @defgroup ADC_Config  ADC配置宏定义
- * @brief    ADC硬件配置参数
- * @{
- */
-
-/** @brief ADC采样缓冲区大小 */
-#define ADC_BUFFER_SIZE             10U
-
-/** @brief ADC外设实例 */
-#define ADC_INSTANCE                ADC1
-
-/** @brief ADC采样通道 */
-#define ADC_CHANNEL                 ADC_Channel_1
-
-/** @brief ADC DMA时钟使能 */
-#define ADC_DMA_RCC                 RCC_HBPeriph_DMA1
-
-/** @brief ADC DMA通道 */
-#define ADC_DMA_CHANNEL             DMA1_Channel1
-
-/** @brief ADC DMA中断通道 */
-#define ADC_DMA_IRQ_CHANNEL         DMA1_Channel1_IRQn
-
-/** @brief ADC数据寄存器地址（用于DMA） */
-#define ADC_DMA_PERIPH_ADDR         ((uint32_t)&ADC1->RDATAR)
-
-/** @brief ADC参考电压（单位：mV），默认3.3V */
-#define ADC_VREF_MV                 3300U
-
-/** @brief ADC最大数字值（12位分辨率） */
-#define ADC_MAX_DIGITAL_VALUE       4095U
-
-/** @brief 关机电压（单位：mV） */
-#define ADC_SHUTDOWN_VOLTAGE        1000
-
-/** @brief 采样补偿值（单位：mV） */
-#define ADC_SAMPLING_COMPENSATION   0
-
-/** @} */
-
-/**
- * @defgroup GPIO_Config  GPIO配置宏定义
- * @brief    ADC对应GPIO EN引脚配置
- * @{
- */
- 
-/** @brief ADC EN GPIO端口 */
-#define ADC_EN_GPIO_PORT               GPIOA
-
-/** @brief ADC EN GPIO时钟 */
-#define ADC_EN_GPIO_RCC                RCC_PB2Periph_GPIOA
-
-/** @brief ADC EN GPIO引脚 */
-#define ADC_EN_GPIO_PIN                GPIO_Pin_10
-
-/**
- * @defgroup GPIO_Config  GPIO配置宏定义
- * @brief    ADC对应GPIO引脚配置
- * @{
- */
-
-/** @brief ADC GPIO端口 */
-#define ADC_GPIO_PORT               GPIOA
-
-/** @brief ADC GPIO时钟 */
-#define ADC_GPIO_RCC                RCC_PB2Periph_GPIOA
-
-/** @brief ADC GPIO引脚 */
-#define ADC_GPIO_PIN                GPIO_Pin_1
-
-/** @} */
-
-/*============================================================================*/
-/*                              类型定义区域                                    */
-/*============================================================================*/
-
-/**
- * @brief  ADC操作状态枚举
- */
-typedef enum {
-    ADC_STATUS_OK = 0,      /**< 操作成功 */
-    ADC_STATUS_ERROR,       /**< 操作失败 */
-    ADC_STATUS_BUSY,        /**< ADC忙 */
-    ADC_STATUS_TIMEOUT      /**< 操作超时 */
-} ADC_StatusTypeDef;
-
-/**
- * @brief  ADC工作模式枚举
- */
-typedef enum {
-    ADC_MODE_SINGLE = 0,    /**< 单次转换模式 */
-    ADC_MODE_CONTINUOUS     /**< 连续转换模式 */
-} ADC_ModeTypeDef;
-
-/*============================================================================*/
-/*                          全局变量声明区域                                    */
-/*============================================================================*/
-
-/** @brief ADC DMA传输完成标志 */
-extern volatile uint8_t g_adc_dma_transfer_complete;
-
-/** @brief ADC采样数据缓冲区 */
-extern uint16_t g_adc_buffer[ADC_BUFFER_SIZE];
-
-/** @brief ADC校准值 */
-extern int16_t g_adc_calibration_value;
-
-/*============================================================================*/
-/*                          函数声明区域                                        */
+/*                          业务函数声明区域                                    */
 /*============================================================================*/
 
 #ifdef __cplusplus
@@ -134,115 +27,78 @@ extern "C" {
 #endif
 
 /**
- * @brief  ADC EN引脚初始化（私有函数）
- * @param  无
- * @retval 无
- */
-void ADC_Status_Init(void);
-
-/**
- * @brief  设置ADC使能引脚输出状态
- * @param  state: ENABLE-使能ADC功能 DISABLE-关闭ADC功能
- * @retval 无
- */
-void ADC_Set_Out_Status(FunctionalState state);
-
-/**
- * @brief  ADC基础功能初始化（私有函数）
- * @param  无
- * @retval 无
- */
-void ADC_Base_Init(void);
-
-/**
- * @brief  ADC DMA初始化（私有函数）
- * @param  mem_address: 内存目标地址
- * @retval 无
- */
-void ADC_DMA_Init(uint32_t mem_address);
-
-/**
- * @brief  ADC外设初始化
- * @param  无
- * @retval 无
- * @note   配置ADC1为独立模式、连续转换、软件触发，并启用DMA传输
- * @warning 初始化前需确保系统时钟已配置完成
- */
-void ADC_Peripheral_Init(void);
-
-/**
  * @brief  启动ADC DMA转换
  * @param  无
  * @retval 无
- * @note   仅在DMA空闲时启动新的转换，避免数据冲突
- * @see    ADC_Peripheral_Init
+ * @note   仅在DMA空闲时启动新的转换，避免数据冲突；
+ *         内部自动重新初始化DMA并配置采样通道
+ * @see    ADC_Stop_DMA
  */
-void ADC_Start_DMA_Conversion(void);
+void ADC_Start_DMA(void);
 
 /**
  * @brief  停止ADC转换
  * @param  无
  * @retval 无
- * @note   禁用ADC和DMA，清除转换标志
+ * @note   禁用ADC软件转换和DMA通道，清除传输完成标志
+ * @see    ADC_Start_DMA
  */
-void ADC_Stop_Conversion(void);
-
-/**
- * @brief  获取指定通道的ADC采样值（单次模式）
- * @param  channel: ADC通道号，范围 ADC_Channel_0 ~ ADC_Channel_17
- * @retval 12位ADC转换结果（0-4095）
- * @note   此函数使用阻塞方式等待转换完成，适用于低频采样
- * @code
- *         uint16_t value = ADC_Get_Channel_Value(ADC_Channel_1);
- * @endcode
- */
-uint16_t ADC_Get_Channel_Value(uint8_t channel);
-
-/**
- * @brief 获取 ADC通道1 的ADC采样值（DMA模式）
- * @retval 12位ADC转换结果（0-4095）
- */
-uint16_t ADC_DMA_Get_Value(void);
+void ADC_Stop_DMA(void);
 
 /**
  * @brief  应用校准值到原始ADC数据
  * @param  raw_value: 原始ADC采样值
- * @retval 校准后的ADC值，范围限制在 0-4095
- * @note   校准公式：result = raw_value + calibration_value
+ * @retval 校准后的ADC值，范围限制在 0 ~ ADC_MAX_DIGITAL_VALUE
+ * @note   校准公式：result = raw_value + g_adc_calibration_value
  *         自动进行边界保护，防止溢出
  */
 uint16_t ADC_Apply_Calibration(int16_t raw_value);
 
 /**
+ * @brief  获取ADC通道1的电压值（DMA模式，完整流程）
+ * @param  无
+ * @retval 电压值（单位：mV），超时返回0
+ * @note   完整流程：使能EN引脚 → 启动DMA转换 → 等待完成 →
+ *         去极值均值 → 电压转换 → 补偿修正
+ * @warning 包含阻塞等待，调用频率受DMA转换时间限制
+ */
+uint16_t ADC_Get_Voltage(void);
+
+/**
  * @brief  将ADC数字值转换为电压值（mV）
- * @param  adc_value: ADC数字值（0-4095）
- * @param  vref_mv: 参考电压（单位：mV），常用值3300表示3.3V
+ * @param  adc_value: ADC数字值（0 ~ ADC_MAX_DIGITAL_VALUE）
+ * @param  vref_mv: 参考电压（单位：mV），常用值 ADC_VREF_MV 表示3.3V
  * @retval 电压值（单位：mV）
- * @note   计算公式：Vout = (adc_value * vref_mv) / 4095
+ * @note   计算公式：Vout = (adc_value * vref_mv) / ADC_MAX_DIGITAL_VALUE
  *         使用32位中间变量防止乘法溢出
  * @code
- *         uint16_t voltage = ADC_To_Millivolt(adc_val, 3300);
+ *         uint16_t voltage = ADC_Convert_ToMillivolt(adc_val, ADC_VREF_MV);
  * @endcode
  */
-uint16_t ADC_To_Millivolt(uint16_t adc_value, uint16_t vref_mv);
+uint16_t ADC_Convert_ToMillivolt(uint16_t adc_value, uint16_t vref_mv);
 
 /**
- * @brief  获取DMA缓冲区的平均值
+ * @brief  获取DMA缓冲区的平均值（含校准）
  * @param  无
- * @retval 缓冲区数据的平均值
- * @note   自动跳过未完成的DMA传输
+ * @retval 缓冲区数据的平均值，数据未就绪返回0
+ * @note   自动跳过未完成的DMA传输，对每个采样值应用校准
  * @pre    需确保DMA传输已完成（g_adc_dma_transfer_complete == 1）
  */
-uint16_t ADC_Get_Buffer_Average(void);
+uint16_t ADC_Get_Average(void);
 
 /**
- * @brief  获取DMA缓冲区的平均值(去极值)
+ * @brief  获取DMA缓冲区的平均值（去极值，含校准）
  * @param  无
- * @retval 缓冲区数据的平均值
- * @note   自动跳过未完成的DMA传输
+ * @retval 去极值后的缓冲区平均值 × 2，数据未就绪返回0
+ * @note   排序后去掉最小值和最大值，对剩余值应用校准后取平均，
+ *         最终结果乘以2以补偿分压电阻
  * @pre    需确保DMA传输已完成（g_adc_dma_transfer_complete == 1）
  */
-uint16_t ADC_Get_Buffer_Average_Trimming(void);
+uint16_t ADC_Get_TrimmedAverage(void);
+
+/*============================================================================*/
+/*                          内联工具函数                                       */
+/*============================================================================*/
 
 /**
  * @brief  检查DMA传输是否完成

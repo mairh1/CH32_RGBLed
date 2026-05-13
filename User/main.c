@@ -109,19 +109,19 @@ int main(void)
     WS2812_Effects_Init();
 
     /* 初始化ADC */
-    ADC_Peripheral_Init();
+    ADC_Init_Peripheral();
 
     /* 初始化LED */
     MultiLed_Init();
 
     /* 检查电池电压 (自检三遍防止电压不准) */
-    System_BatVoltage = ADC_DMA_Get_Value();
+    System_BatVoltage = ADC_Get_Voltage();
     printf("电池当前电压1 -> %d\n",System_BatVoltage);
 
-    System_BatVoltage = ADC_DMA_Get_Value();
+    System_BatVoltage = ADC_Get_Voltage();
     printf("电池当前电压2 -> %d\n",System_BatVoltage);
 
-    System_BatVoltage = ADC_DMA_Get_Value();
+    System_BatVoltage = ADC_Get_Voltage();
     printf("电池当前电压3 -> %d\n",System_BatVoltage);
 
     if(System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
@@ -176,13 +176,13 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
         {
             printf("[IDLE] Button : Single Click\n");
 
-            uint16_t T_Bat = ADC_DMA_Get_Value();
-            printf("T_Bat -> %d\n",T_Bat);
+            uint16_t bat_voltage = ADC_Get_Voltage();
+            printf("bat_voltage -> %d\n", bat_voltage);
 
             /* 显示当前电量对应的LED灯 */
             //Display_Current_Power(System_BatVoltage);
 
-            //ADC_Set_Out_Status(DISABLE);
+            //ADC_Set_EnablePin(DISABLE);
 
             break;
         }

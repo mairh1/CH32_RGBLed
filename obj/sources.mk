@@ -30,6 +30,7 @@ SUBDIRS := \
 Core \
 Debug \
 Drivers/adc \
+Drivers/charg \
 Drivers/key \
 Drivers/led \
 Drivers/pwr \

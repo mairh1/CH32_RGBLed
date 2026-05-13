@@ -125,7 +125,7 @@ void CHARG_Check_State(void)
             CHARG.Tick_Cnt = 0;
 
             /* 触发 ADC 采样 */
-            System_BatVoltage = ADC_DMA_Get_Value();
+            System_BatVoltage = ADC_Get_Voltage();
         }
 
         /* 充电模式下持续显示电量 */

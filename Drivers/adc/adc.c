@@ -1,461 +1,182 @@
 /**
  * @file    adc.c
- * @brief   ADC驱动程序实现
- * @details 实现CH32L103 ADC1的初始化、DMA传输、校准和数据转换功能
+ * @brief   ADC业务层实现
+ * @details 实现基于 ADC HAL 层的上层业务逻辑，包括：
+ *          - DMA传输管理（启动/停止/状态查询）
+ *          - 数据校准（带边界保护）
+ *          - ADC数字值 → 电压值转换
+ *          - 缓冲区统计分析（均值、去极值均值）
+ *          - 应用级ADC采样封装（含EN引脚控制、超时保护）
+ *          本文件不包含底层寄存器操作，所有硬件访问通过 adc_hal.h 完成。
  * @author  Maiooo
  * @version 1.0.0
- * @date    2026-03-09
+ * @date    2026-05-13
  * @copyright Copyright (c) 2026
  */
 
 #include "adc.h"
+#include <stdio.h>
 
 /*============================================================================*/
-/*                          全局变量定义区域                                    */
+/*                          业务函数实现                                        */
 /*============================================================================*/
-
-/** 
- * @brief ADC DMA传输完成标志 
- * @note  volatile修饰防止编译器优化，确保中断中正确更新
- */
-volatile uint8_t g_adc_dma_transfer_complete = 0;
-
-/** @brief ADC采样数据缓冲区（DMA目标地址） */
-uint16_t g_adc_buffer[ADC_BUFFER_SIZE] = {0};
-
-/** @brief ADC校准值（工厂校准或运行时校准） */
-int16_t g_adc_calibration_value = 0;
-
-/*============================================================================*/
-/*                          私有函数前置声明                                    */
-/*============================================================================*/
-
-/**
- * @brief  延时函数（毫秒级，外部实现）
- * @param  ms: 延时毫秒数
- * @retval 无
- * @note   需在主程序中实现
- */
-extern void Delay_Ms(uint32_t ms);
-
-/*============================================================================*/
-/*                          中断服务程序                                        */
-/*============================================================================*/
-
-/**
- * @brief  DMA1通道1中断服务程序（ADC DMA传输完成中断）
- * @param  无
- * @retval 无
- * @note   当DMA传输完成时触发，设置完成标志并禁用DMA通道
- * @warning 此函数为中断处理函数，应尽量简短，避免复杂操作
- */
-void DMA1_Channel1_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
-void DMA1_Channel1_IRQHandler(void)
-{
-    /* 检查DMA传输完成中断标志 */
-    if (DMA_GetITStatus(DMA1_IT_TC1) != RESET) 
-    {
-        /* 清除中断标志位 */
-        DMA_ClearITPendingBit(DMA1_IT_TC1);
-        
-        /* 设置传输完成标志（仅在未设置时设置，防止重复触发） */
-        if (g_adc_dma_transfer_complete != 1) 
-        {
-            g_adc_dma_transfer_complete = 1;
-            
-            /* 禁用DMA通道，等待下次启动 */
-            DMA_Cmd(ADC_DMA_CHANNEL, DISABLE);
-            //ADC_SoftwareStartConvCmd(ADC_INSTANCE, DISABLE);
-        }
-    }
-}
-
-/*============================================================================*/
-/*                          私有函数实现                                        */
-/*============================================================================*/
-
-/**
- * @brief  ADC Status引脚初始化
- * @details 配置ADC Status引脚推挽输出
- */
-void ADC_Status_Init(void)
-{
-    GPIO_InitTypeDef GPIO_InitStructure = {0};
-
-    RCC_PB2PeriphClockCmd(ADC_EN_GPIO_RCC,ENABLE);
-
-    GPIO_InitStructure.GPIO_Pin = ADC_EN_GPIO_PIN;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
-    GPIO_InitStructure.GPIO_Speed = GPIO_Speed_10MHz;
-    GPIO_Init(ADC_EN_GPIO_PORT, &GPIO_InitStructure);
-
-    GPIO_ResetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
-
-    Delay_Ms(20);
-}
-
-/**
- * @brief  设置ADC使能引脚输出状态
- */
-void ADC_Set_Out_Status(FunctionalState state)
-{
-    switch (state) 
-    {
-        case DISABLE:
-            GPIO_ResetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
-            Delay_Ms(20);
-            break;
-
-        case ENABLE:
-            GPIO_SetBits(ADC_EN_GPIO_PORT,ADC_EN_GPIO_PIN);
-            Delay_Ms(20);
-            break;
-    }
-}
-
-/**
- * @brief  ADC基础功能初始化
- * @details 配置ADC为独立模式、连续转换、右对齐、软件触发
- */
-void ADC_Base_Init(void)
-{
-    ADC_InitTypeDef adc_init_structure = {0};
-    GPIO_InitTypeDef gpio_init_structure = {0};
-    
-    /* 使能GPIOA时钟 */
-    RCC_PB2PeriphClockCmd(ADC_GPIO_RCC, ENABLE);
-    /* 使能ADC1时钟 */
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_ADC1, ENABLE);
-    /* 配置ADC时钟分频（PCLK2/8，确保ADC时钟不超过14MHz） */
-    RCC_ADCCLKConfig(RCC_PCLK2_Div8);
-
-    /* 配置为模拟输入模式（高阻态，无上下拉） */
-    gpio_init_structure.GPIO_Pin = ADC_GPIO_PIN;
-    gpio_init_structure.GPIO_Mode = GPIO_Mode_AIN;
-    GPIO_Init(ADC_GPIO_PORT, &gpio_init_structure);
-    
-    /* 复位ADC寄存器到默认值 */
-    ADC_DeInit(ADC_INSTANCE);
-
-    /* 保存校准值供后续使用 */
-    g_adc_calibration_value = Get_CalibrationValue(ADC_INSTANCE);
-
-    /* 配置ADC参数 */
-    adc_init_structure.ADC_Mode = ADC_Mode_Independent;         /* 独立模式 */
-    adc_init_structure.ADC_ScanConvMode = DISABLE;              /* 单通道扫描 */
-    adc_init_structure.ADC_ContinuousConvMode = ENABLE;         /* 连续转换 */
-    adc_init_structure.ADC_ExternalTrigConv = ADC_ExternalTrigConv_None; /* 软件触发 */
-    adc_init_structure.ADC_DataAlign = ADC_DataAlign_Right;     /* 右对齐（12位） */
-    adc_init_structure.ADC_NbrOfChannel = 1;                    /* 1个转换通道 */
-    ADC_Init(ADC_INSTANCE, &adc_init_structure);
-    
-    /* 使能DMA请求（转换完成时自动触发DMA） */
-    ADC_DMACmd(ADC_INSTANCE, ENABLE);
-    
-    /* 使能ADC外设 */
-    ADC_Cmd(ADC_INSTANCE, ENABLE);
-
-    /* 启用FIFO模式（CH32L103特有） */
-    ADC_FIFO_Cmd(ADC_INSTANCE, ENABLE);
-    
-    /* 禁用缓冲区模式（使用FIFO替代） */
-    ADC_BufferCmd(ADC_INSTANCE, DISABLE);
-
-    /* 复位校准寄存器 */
-    ADC_ResetCalibration(ADC_INSTANCE);
-    /* 等待复位完成 */
-    while (ADC_GetResetCalibrationStatus(ADC_INSTANCE));
-    
-    /* 启动校准 */
-    ADC_StartCalibration(ADC_INSTANCE);
-    /* 等待校准完成 */
-    while (ADC_GetCalibrationStatus(ADC_INSTANCE));
-}
-
-/**
- * @brief  ADC DMA初始化
- * @param  mem_address: 数据存储内存地址（必须是32位对齐）
- * @details 配置DMA为外设到内存、半字传输、正常模式
- */
-void ADC_DMA_Init(uint32_t mem_address)
-{
-    DMA_InitTypeDef dma_init_structure = {0};
-    NVIC_InitTypeDef nvic_init_structure = {0};
-    
-    /* 使能DMA1时钟 */
-    RCC_HBPeriphClockCmd(ADC_DMA_RCC, ENABLE);
-    
-    /* 复位DMA通道 */
-    DMA_DeInit(ADC_DMA_CHANNEL);
-    
-    /* 配置DMA参数 */
-    dma_init_structure.DMA_PeripheralBaseAddr = ADC_DMA_PERIPH_ADDR;    /* 外设地址：ADC数据寄存器 */
-    dma_init_structure.DMA_MemoryBaseAddr = mem_address;                /* 内存地址：缓冲区 */
-    dma_init_structure.DMA_DIR = DMA_DIR_PeripheralSRC;                 /* 方向：外设到内存 */
-    dma_init_structure.DMA_BufferSize = ADC_BUFFER_SIZE;                /* 传输数据量 */
-    dma_init_structure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;   /* 外设地址固定 */
-    dma_init_structure.DMA_MemoryInc = DMA_MemoryInc_Enable;            /* 内存地址递增 */
-    dma_init_structure.DMA_PeripheralDataSize = DMA_PeripheralDataSize_HalfWord; /* 半字（16位） */
-    dma_init_structure.DMA_MemoryDataSize = DMA_MemoryDataSize_HalfWord;
-    dma_init_structure.DMA_Mode = DMA_Mode_Normal;                      /* 正常模式（非循环） */
-    dma_init_structure.DMA_Priority = DMA_Priority_VeryHigh;            /* 最高优先级 */
-    dma_init_structure.DMA_M2M = DMA_M2M_Disable;                       /* 非内存到内存 */
-    DMA_Init(ADC_DMA_CHANNEL, &dma_init_structure);
-    
-    /* 使能DMA传输完成中断 */
-    DMA_ITConfig(ADC_DMA_CHANNEL, DMA_IT_TC, ENABLE);
-    
-    /* 配置NVIC中断 */
-    nvic_init_structure.NVIC_IRQChannel = ADC_DMA_IRQ_CHANNEL;
-    nvic_init_structure.NVIC_IRQChannelPreemptionPriority = 1;          /* 抢占优先级1 */
-    nvic_init_structure.NVIC_IRQChannelSubPriority = 2;                 /* 子优先级2 */
-    nvic_init_structure.NVIC_IRQChannelCmd = ENABLE;
-    NVIC_Init(&nvic_init_structure);
-}
-
-/*============================================================================*/
-/*                          公有函数实现                                        */
-/*============================================================================*/
-
-/**
- * @brief  ADC外设初始化（不要做任何修改，避免初始化失败）
- * @details 完整的ADC初始化流程，包括GPIO、ADC基础配置、校准和DMA设置
- * @note   初始化完成后自动启动一次DMA转换并打印调试信息
- */
-void ADC_Peripheral_Init(void)
-{  
-    /* ADC EN使能 */
-    ADC_Status_Init();
-
-    /* ADC基础配置 */
-    ADC_Base_Init();
-    
-    /* DMA初始化 */
-    ADC_DMA_Init((uint32_t)g_adc_buffer);
-
-    /* 启动DMA传输 */
-     DMA_Cmd(ADC_DMA_CHANNEL, ENABLE);
-     
-    /* 配置采样通道和采样时间 */
-    ADC_RegularChannelConfig(ADC_INSTANCE, ADC_CHANNEL, 1, ADC_SampleTime_CyclesMode7);
-    
-    /* 启动软件转换 */
-    ADC_SoftwareStartConvCmd(ADC_INSTANCE, ENABLE);
-    
-    /* 延时等待转换稳定（首次转换需要额外时间） */
-    Delay_Ms(50);
-
-    /* 停止连续转换（用户可根据需要选择是否停止） */
-    ADC_SoftwareStartConvCmd(ADC_INSTANCE, DISABLE);
-    
-    /* 调试输出：打印首次采样数据 */
-    // printf("ADC Initialized. First sample data:\r\n");
-    // for (uint8_t i = 0; i < ADC_BUFFER_SIZE; i++) 
-    // {
-    //     printf("  Channel[%d]: %04d (Calibrated: %04d)\r\n", 
-    //            i, 
-    //            g_adc_buffer[i], 
-    //            ADC_Apply_Calibration((int16_t)g_adc_buffer[i]));
-    //     Delay_Ms(10);
-    // }
-
-    // printf("ADC Init Complete. Calibration Value: %d\r\n", g_adc_calibration_value);
-
-    // /* 初始化完成后会启用一次dma传输,并置位g_adc_dma_transfer_complete，初始化完成后一定要清理掉 */
-    // g_adc_dma_transfer_complete = 0;
-}
 
 /**
  * @brief  启动ADC DMA转换
- * @details 检查DMA状态后启动新的转换序列
- * @note   如果DMA正在运行，则忽略本次启动请求
+ * @details 检查DMA空闲状态后执行完整的DMA传输启动流程：
+ *          1. 若DMA正在传输（标志未置位且计数器>0），直接返回
+ *          2. 重新初始化DMA通道
+ *          3. 使能DMA并配置采样通道
+ *          4. 启动软件转换
+ * @note   内部调用 HAL 层 ADC_Init_DMA 重置DMA计数器
  */
-void ADC_Start_DMA_Conversion(void)
+void ADC_Start_DMA(void)
 {
-    /* 检查DMA是否空闲 */
-    if (g_adc_dma_transfer_complete == 0 && 
+    if (g_adc_dma_transfer_complete == 0 &&
         DMA_GetCurrDataCounter(ADC_DMA_CHANNEL) > 0) {
-        /* DMA正在传输中，忽略请求 */
         return;
     }
-    
-    /* 清除完成标志 */
-    //g_adc_dma_transfer_complete = 0;
-    
-    /* 重新初始化DMA（重置计数器） */
-    ADC_DMA_Init((uint32_t)g_adc_buffer);
-    
-    /* 使能DMA通道 */
+
+    ADC_Init_DMA((uint32_t)g_adc_buffer);
+
     DMA_Cmd(ADC_DMA_CHANNEL, ENABLE);
-    
-    /* 配置采样通道 */
+
     ADC_RegularChannelConfig(ADC_INSTANCE, ADC_CHANNEL, 1, ADC_SampleTime_CyclesMode7);
-    
-    /* 启动转换 */
+
     ADC_SoftwareStartConvCmd(ADC_INSTANCE, ENABLE);
 }
 
 /**
  * @brief  停止ADC转换
+ * @details 依次禁用ADC软件转换和DMA通道，清除传输完成标志
  */
-void ADC_Stop_Conversion(void)
+void ADC_Stop_DMA(void)
 {
-    /* 禁用ADC转换 */
     ADC_SoftwareStartConvCmd(ADC_INSTANCE, DISABLE);
-    
-    /* 禁用DMA */
+
     DMA_Cmd(ADC_DMA_CHANNEL, DISABLE);
-    
-    /* 清除标志 */
+
     g_adc_dma_transfer_complete = 0;
 }
 
 /**
- * @brief  获取指定通道的ADC采样值（单次模式）
- */
-uint16_t ADC_Get_Channel_Value(uint8_t channel)
-{
-    /* 参数范围检查 */
-    if (channel > ADC_Channel_17) 
-        return 0;
-    
-    /* 配置通道 */
-    ADC_RegularChannelConfig(ADC_INSTANCE, channel, 1, ADC_SampleTime_CyclesMode7);
-    
-    /* 启动转换 */
-    ADC_SoftwareStartConvCmd(ADC_INSTANCE, ENABLE);
-    
-    /* 等待转换完成（EOC标志） */
-    uint32_t timeout = 10000;
-
-    while (!ADC_GetFlagStatus(ADC_INSTANCE, ADC_FLAG_EOC)) 
-    {
-        if (--timeout == 0) 
-            return 0; /* 超时返回0 */
-    }
-    
-    /* 获取并返回结果 */
-    return ADC_GetConversionValue(ADC_INSTANCE);
-}
-
-/**
- * @brief  应用校准值到原始数据
+ * @brief  应用校准值到原始ADC数据
+ * @param  raw_value: 原始ADC采样值（可为负值以支持负校准）
+ * @retval 校准后的ADC值，自动钳位到 [0, ADC_MAX_DIGITAL_VALUE] 范围
+ * @note   使用 int32_t 中间变量防止溢出
  */
 uint16_t ADC_Apply_Calibration(int16_t raw_value)
 {
     int32_t calibrated = (int32_t)raw_value + g_adc_calibration_value;
-    
-    /* 边界保护 */
-    if (calibrated < 0) 
+
+    if (calibrated < 0)
         return 0;
-    
-    if (calibrated > ADC_MAX_DIGITAL_VALUE) 
+
+    if (calibrated > ADC_MAX_DIGITAL_VALUE)
         return ADC_MAX_DIGITAL_VALUE;
-    
-    
+
     return (uint16_t)calibrated;
 }
 
 /**
- * @brief 获取 ADC通道1 的ADC采样值（DMA模式）
- * 
+ * @brief  获取ADC通道1的电压值（DMA模式，完整流程）
+ * @details 应用级ADC采样封装，完整流程：
+ *          1. 使能EN引脚（开启外部电路供电）
+ *          2. 启动DMA转换
+ *          3. 阻塞等待DMA传输完成（带超时保护）
+ *          4. 对缓冲区数据去极值并取均值
+ *          5. 转换为电压值（mV）
+ *          6. 扣除采样补偿值
+ *          7. 清除传输完成标志
+ * @retval 电压值（单位：mV），超时返回0并打印错误信息
+ * @warning 包含阻塞等待，超时时间约10000个循环周期
  */
-uint16_t ADC_DMA_Get_Value(void)
+uint16_t ADC_Get_Voltage(void)
 {
-    uint16_t t_BAT_VAL;
-    
-    ADC_Set_Out_Status(ENABLE);
+    ADC_Set_EnablePin(ENABLE);
 
-    /* 开启电压采样 */
-    ADC_Start_DMA_Conversion();
-    
-    /* 等待转换完成（EOC标志） */
+    ADC_Start_DMA();
+
     uint32_t timeout = 10000;
 
-    /* 等待ADC采样完成 */
     while (ADC_Is_DMA_Complete() != 1)
     {
-        if (--timeout == 0) 
+        if (--timeout == 0)
         {
             printf("timeout!!!!!");
-            return 0; /* 超时返回0 */
+            return 0;
         }
-            
     }
 
-    /* 转换成物理量（采样电压值 - 补偿值）*2（分压电阻） */
-    t_BAT_VAL = ADC_To_Millivolt(ADC_Get_Buffer_Average_Trimming(),3300);
+    uint16_t voltage_mv = ADC_Convert_ToMillivolt(ADC_Get_TrimmedAverage(), ADC_VREF_MV);
 
-    t_BAT_VAL = t_BAT_VAL - ADC_SAMPLING_COMPENSATION;
+    voltage_mv -= ADC_SAMPLING_COMPENSATION;
 
-    /* 清理ADC传输完成标志位*/
     g_adc_dma_transfer_complete = 0;
 
-    return t_BAT_VAL; 
+    return voltage_mv;
 }
 
 /**
- * @brief  ADC数字值转电压值
+ * @brief  将ADC数字值转换为电压值（mV）
+ * @param  adc_value: ADC数字值（0 ~ ADC_MAX_DIGITAL_VALUE）
+ * @param  vref_mv: 参考电压（单位：mV）
+ * @retval 电压值（单位：mV）
+ * @note   使用 uint32_t 中间变量防止乘法溢出
  */
-uint16_t ADC_To_Millivolt(uint16_t adc_value, uint16_t vref_mv)
+uint16_t ADC_Convert_ToMillivolt(uint16_t adc_value, uint16_t vref_mv)
 {
-    /* 使用32位中间变量防止溢出 */
     uint32_t temp = (uint32_t)adc_value * vref_mv;
     return (uint16_t)(temp / ADC_MAX_DIGITAL_VALUE);
 }
 
 /**
- * @brief  计算缓冲区平均值
+ * @brief  获取DMA缓冲区的平均值（含校准）
+ * @details 遍历缓冲区所有采样值，逐一应用校准后累加取平均
+ * @retval 校准后的缓冲区平均值，数据未就绪返回0
  */
-uint16_t ADC_Get_Buffer_Average(void)
+uint16_t ADC_Get_Average(void)
 {
-    /* 检查数据有效性 */
-    if (g_adc_dma_transfer_complete == 0) 
-        return 0; /* 数据未就绪 */
+    if (g_adc_dma_transfer_complete == 0)
+        return 0;
 
     uint32_t sum = 0;
     for (uint8_t i = 0; i < ADC_BUFFER_SIZE; i++) {
         sum += ADC_Apply_Calibration((int16_t)g_adc_buffer[i]);
     }
-    
+
     return (uint16_t)(sum / ADC_BUFFER_SIZE);
 }
 
 /**
- * @brief 计算缓冲区平均值(去极值)
+ * @brief  获取DMA缓冲区的平均值（去极值，含校准）
+ * @details 通过单次遍历查找最大值和最小值后去除，避免排序，
+ *          对剩余 (ADC_BUFFER_SIZE - 2) 个值应用校准并取平均，
+ *          最终结果乘以2
+ * @retval 去极值校准后的平均值 × 2，数据未就绪返回0
+ * @note   算法复杂度从 O(n?) 优化为 O(n)，无需复制缓冲区
  */
-uint16_t ADC_Get_Buffer_Average_Trimming(void)
+uint16_t ADC_Get_TrimmedAverage(void)
 {
-    /* 检查数据有效性 */
-    if (g_adc_dma_transfer_complete == 0) 
-        return 0; /* 数据未就绪 */
+    if (g_adc_dma_transfer_complete == 0)
+        return 0;
 
-    uint16_t t_adc_buffer[ADC_BUFFER_SIZE];
+    uint16_t min_val = UINT16_MAX;
+    uint16_t max_val = 0;
+    uint8_t min_idx = 0;
+    uint8_t max_idx = 0;
 
-    /* 复制一份数据不破坏原始数据 */
-    memcpy(t_adc_buffer,g_adc_buffer,sizeof(g_adc_buffer));
-    
-    /* 冒泡排序 */
-    for (uint8_t i = 0; i < ADC_BUFFER_SIZE - 1; i++) 
-    {
-        for (uint8_t j = 0; j < ADC_BUFFER_SIZE - i - 1; j++) 
-        {
-            if (t_adc_buffer[j] > t_adc_buffer[j + 1]) 
-            {
-                uint16_t temp = t_adc_buffer[j];
-                t_adc_buffer[j] = t_adc_buffer[j + 1];
-                t_adc_buffer[j + 1] = temp;
-            }
-        }
+    for (uint8_t i = 0; i < ADC_BUFFER_SIZE; i++) {
+        uint16_t val = g_adc_buffer[i];
+        if (val < min_val) { min_val = val; min_idx = i; }
+        if (val > max_val) { max_val = val; max_idx = i; }
     }
 
     uint32_t sum = 0;
+    for (uint8_t i = 0; i < ADC_BUFFER_SIZE; i++) {
+        if (i == min_idx || i == max_idx) continue;
+        sum += ADC_Apply_Calibration((int16_t)g_adc_buffer[i]);
+    }
 
-    /* 去掉最小值和最大值后求平均 */
-    for (uint8_t i = 1; i < (ADC_BUFFER_SIZE - 1); i++) 
-        sum += ADC_Apply_Calibration((int16_t)t_adc_buffer[i]);
-
-    uint16_t t_data = (sum / (ADC_BUFFER_SIZE - 2)) * 2;
-    
-    return t_data;
+    return (uint16_t)((sum / (ADC_BUFFER_SIZE - 2)) * 2);
 }

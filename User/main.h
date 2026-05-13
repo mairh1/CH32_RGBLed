@@ -12,21 +12,23 @@
 #include "fsm.h"
 #include "bubble.h"
 
+#include "adc.h"
+
 #include "tim.h"
 
-#include "key_hal.h"
+#include "pwr.h"
+
 #include "key.h"
+
+#include "led.h"
+
+#include "charg.h"
 
 #include "ws2812_driver.h"
 #include "ws2812.h"
 #include "ws2812_effects.h"
 
-#include "led_hal.h"
-#include "led.h"
 
-#include "adc.h"
-#include "pwr.h"
-#include "charg.h"
 
 // ================= È«¾Ö×´Ì¬»ú =================
 extern fsm_t my_fsm;

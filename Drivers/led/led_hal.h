@@ -13,7 +13,8 @@
 #ifndef LED_HAL_H
 #define LED_HAL_H
 
-#include "main.h"
+#include "ch32l103.h"
+#include <stdbool.h>
 
 /**
  * @defgroup LED_HAL LEDÓ²¼þ³éÏó²ã

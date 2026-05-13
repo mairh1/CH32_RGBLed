@@ -13,7 +13,8 @@
 #ifndef KEY_HAL_H
 #define KEY_HAL_H
 
-#include "main.h"
+#include "ch32l103.h"
+#include <stdbool.h>
 
 /**
  * @defgroup KEY_HAL °´¼üÓ²¼ş³éÏó²ã

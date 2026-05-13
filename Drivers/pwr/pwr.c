@@ -106,7 +106,7 @@ void SYSTEM_Enter_Stop_Mode(void)
         printf("进入休眠模式！\n");
 
         /* 关闭ADC功能 */
-        ADC_Set_Out_Status(DISABLE);
+        ADC_Set_EnablePin(DISABLE);
 
         /* 初始化GPIO EXTI 中断唤醒 */
         EXTI_KEY_INT_Init();
@@ -144,47 +144,47 @@ void SYSTEM_Sleep_Wake_Callback(void)
         EXTI_DeInit();
 
         /* 唤醒后立马重新初始化ADC */
-        ADC_Peripheral_Init();
+        ADC_Init_Peripheral();
 
         // g_adc_dma_transfer_complete = 0;
 
-        System_BatVoltage = ADC_DMA_Get_Value();
+        System_BatVoltage = ADC_Get_Voltage();
         printf("唤醒电压 -> %d\n",System_BatVoltage);
 
         // /* 检测电压 */
-        // ADC_Start_DMA_Conversion();
+        // ADC_Start_DMA();
 
         // /* 等待ADC采样完成 */
         // while (ADC_Is_DMA_Complete() != 1);
 
         // /* 转换成物理电压值 */
-        // ADC_To_Millivolt(ADC_Get_Buffer_Average(),3300);
+        // ADC_Convert_ToMillivolt(ADC_Get_Average(),3300);
         
-        // System_BatVoltage = ADC_To_Millivolt(ADC_Get_Buffer_Average(),3300);
+        // System_BatVoltage = ADC_Convert_ToMillivolt(ADC_Get_Average(),3300);
 
         /* 判断当前电压状态 */
-        if(System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
-        {
-            /* 禁止所有中断 */
-            __disable_irq();
+        // if(System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
+        // {
+        //     /* 禁止所有中断 */
+        //     __disable_irq();
 
-            //电量过低闪烁5次后进入休眠模式
-            for(uint32_t i = 0; i < 5; i++)
-            {
-                MultiLed_On(LED_ID_1);
-                Delay_Ms(200);
-                MultiLed_Off(LED_ID_1);
-                Delay_Ms(200);
-            }
+        //     //电量过低闪烁5次后进入休眠模式
+        //     for(uint32_t i = 0; i < 5; i++)
+        //     {
+        //         MultiLed_On(LED_ID_1);
+        //         Delay_Ms(200);
+        //         MultiLed_Off(LED_ID_1);
+        //         Delay_Ms(200);
+        //     }
 
-            /* 打开所有中断 */
-            __enable_irq();
+        //     /* 打开所有中断 */
+        //     __enable_irq();
 
-            printf("系统电压 -> %d\n",System_BatVoltage);
-            printf("电池电压低,自动进入休眠模式。\n");
-            EXTI_KEY_INT_Init();
-            SLEEP_TIMER_CNT = SLEEP_TIMER;
-        }
+        //     printf("系统电压 -> %d\n",System_BatVoltage);
+        //     printf("电池电压低,自动进入休眠模式。\n");
+        //     EXTI_KEY_INT_Init();
+        //     SLEEP_TIMER_CNT = SLEEP_TIMER;
+        // }
     }
 }
 

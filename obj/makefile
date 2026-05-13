@@ -19,6 +19,7 @@ RM := rm -rf
 -include Drivers/pwr/subdir.mk
 -include Drivers/led/subdir.mk
 -include Drivers/key/subdir.mk
+-include Drivers/charg/subdir.mk
 -include Drivers/adc/subdir.mk
 -include Debug/subdir.mk
 -include Core/subdir.mk

@@ -15,8 +15,8 @@
 #define KEY_H
 
 #include "key_hal.h"
-#include "main.h"
 #include "multi_button.h"
+#include "main.h"
 
 /**
  * @defgroup KEY_APP °´¼üÒµÎñÂß¼­²ã

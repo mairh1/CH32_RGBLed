@@ -14,7 +14,7 @@
 #ifndef LED_H
 #define LED_H
 
-#include "main.h"
+#include "led_hal.h"
 
 /**
  * @defgroup LED_APP LED业务逻辑层
@@ -25,7 +25,7 @@
 /**
  * @brief LED数量定义
  */
-#define LED_COUNT       LED_HW_COUNT
+#define LED_COUNT           LED_HW_COUNT
 
 /**
  * @brief LED状态枚举

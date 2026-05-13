@@ -141,7 +141,8 @@
 							"${project}/Drivers/adc",
 							"${project}/Drivers/led",
 							"${project}/Drivers/pwr",
-							"${project}/Middleware/Sort"
+							"${project}/Middleware/Sort",
+							"${project}/Drivers/charg"
 						],
 						"include_system_paths": [],
 						"include_files": []
