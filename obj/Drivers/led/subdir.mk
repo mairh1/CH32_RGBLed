@@ -6,14 +6,17 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
 ../Drivers/led/led.c \
+../Drivers/led/led_display.c \
 ../Drivers/led/led_hal.c 
 
 C_DEPS += \
 ./Drivers/led/led.d \
+./Drivers/led/led_display.d \
 ./Drivers/led/led_hal.d 
 
 OBJS += \
 ./Drivers/led/led.o \
+./Drivers/led/led_display.o \
 ./Drivers/led/led_hal.o 
 
 DIR_OBJS += \

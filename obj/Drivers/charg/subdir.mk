@@ -5,13 +5,16 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Drivers/charg/charg.c 
+../Drivers/charg/charg.c \
+../Drivers/charg/charg_hal.c 
 
 C_DEPS += \
-./Drivers/charg/charg.d 
+./Drivers/charg/charg.d \
+./Drivers/charg/charg_hal.d 
 
 OBJS += \
-./Drivers/charg/charg.o 
+./Drivers/charg/charg.o \
+./Drivers/charg/charg_hal.o 
 
 DIR_OBJS += \
 ./Drivers/charg/*.o \

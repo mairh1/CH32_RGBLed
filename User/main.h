@@ -21,10 +21,11 @@
 #include "key.h"
 
 #include "led.h"
+#include "led_display.h"
 
 #include "charg.h"
 
-#include "ws2812_driver.h"
+#include "ws2812_hal.h"
 #include "ws2812.h"
 #include "ws2812_effects.h"
 

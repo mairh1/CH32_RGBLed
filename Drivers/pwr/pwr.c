@@ -1,9 +1,11 @@
 /**
  * @file pwr.c
- * @brief 电源管理模块实现（休眠/唤醒控制）
+ * @brief 电源管理模块实现文件（休眠/唤醒控制）
+ * @details 实现系统 STOP 模式休眠控制、EXTI 按键唤醒中断配置、
+ *          唤醒后系统恢复以及 GPIO 低功耗模式设置。
  * @author Maiooo
- * @version 1.0
- * @date 2026-03-09
+ * @version 1.1
+ * @date 2026-05-14
  *
  * This file is licensed under the terms of the WTFPL (Do What The Fuck You Want To Public License).
  * You should have received a copy of the WTFPL license along with this software.
@@ -12,31 +14,44 @@
 
 #include "pwr.h"
 
-bool SLEEP_WAKE_FLAG;           // 休眠唤醒标志位
-FunctionalState SLEEP_TIMER_SWITCH_FLAG;   // 休眠计时器开关标志
-uint32_t SLEEP_TIMER_CNT;       // 休眠计数值
+/** @brief 休眠唤醒标志位，由 EXTI 中断置位，主循环中消费后清零 */
+bool SleepWakeFlag;
+
+/** @brief 休眠计时器开关标志，控制 TIM2 中断中 SleepTimerCnt 的递增使能 */
+FunctionalState SleepTimerSwitchFlag;
+
+/** @brief 休眠计数值，每 10ms 递增一次，达到 SLEEP_TIMER 阈值时触发休眠 */
+uint32_t SleepTimerCnt;
 
 /**
- * @brief EXTI0中断服务函数
- * @note 处理按键唤醒事件，恢复系统时钟并设置唤醒标志
+ * @brief EXTI0 中断服务函数
+ * @details 处理按键唤醒事件：
+ *          1. 检测 EXTI0 中断标志
+ *          2. 重新初始化系统时钟
+ *          3. 更新系统核心时钟频率
+ *          4. 清除中断挂起标志
+ *          5. 设置唤醒标志供主循环处理
+ * @note 使用 WCH-Interrupt-fast 快速中断属性以降低中断延迟
  */
 void EXTI0_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void EXTI0_IRQHandler(void)
 {
-    if(EXTI_GetITStatus(KEY_EXTI_LINE)!=RESET)
+    if (EXTI_GetITStatus(KEY_EXTI_LINE) != RESET)
     {
         SystemInit();
-        SystemCoreClockUpdate();                // 更新系统时钟
-        EXTI_ClearITPendingBit(KEY_EXTI_LINE);     /* Clear Flag */
-        SLEEP_WAKE_FLAG = true;
+        SystemCoreClockUpdate();
+        EXTI_ClearITPendingBit(KEY_EXTI_LINE);
+        SleepWakeFlag = true;
     }
 }
 
 /**
- * @brief EXTI0中断初始化（按键唤醒）
- * @note 配置按键引脚为上拉输入，配置外部中断为下降沿触发
+ * @brief EXTI0 中断初始化（按键唤醒）
+ * @details 配置唤醒按键引脚为上拉输入模式，下降沿触发外部中断，
+ *          并设置 NVIC 抢占优先级和子优先级。
+ * @note 此函数在进入 STOP 模式前调用，确保按键可唤醒系统
  */
-void EXTI_KEY_INT_Init(void)
+void exti_key_int_init(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
     EXTI_InitTypeDef EXTI_InitStructure = {0};
@@ -63,10 +78,12 @@ void EXTI_KEY_INT_Init(void)
 }
 
 /**
- * @brief EXTI0中断去初始化
- * @note 恢复按键引脚为上拉输入模式，关闭外部中断
+ * @brief EXTI0 中断去初始化
+ * @details 将按键引脚恢复为上拉输入模式，移除 EXTI 中断配置，
+ *          并通过串口打印唤醒信息。
+ * @note 在 system_sleep_wake_callback 中调用，用于唤醒后的清理
  */
-void EXTI_KEY_INT_DeInit(void)
+void exti_key_int_deinit(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
@@ -81,120 +98,101 @@ void EXTI_KEY_INT_DeInit(void)
 }
 
 /**
- * @brief 进入STOP休眠模式
- * @note 根据系统状态控制休眠计时器，达到设定时间后进入低功耗模式
+ * @brief 进入 STOP 休眠模式
+ * @details 根据系统状态机当前状态控制休眠流程：
+ *          - STATE_IDLE: 使能休眠计数器开始计时
+ *          - 其他状态: 禁止休眠计数，清零计数值
+ *          当 SleepTimerCnt 达到 SLEEP_TIMER 阈值时：
+ *          1. 关闭 ADC 检测引脚
+ *          2. 初始化按键唤醒和充电唤醒中断
+ *          3. 清零休眠计数器并禁止计数
+ *          4. 进入 STOP_Mode_4（低功耗稳压器模式）
+ * @note 需在主循环中周期性调用
  */
-void SYSTEM_Enter_Stop_Mode(void)
+void system_enter_stop_mode(void)
 {
-    /* 获取系统当前状态 */
     uint8_t state = fsm_get_state(&my_fsm);
 
-    if(state == STATE_IDLE)
+    if (state == STATE_IDLE)
     {
-        /* 开启休眠计数器 */
-        SLEEP_TIMER_SWITCH_FLAG = ENABLE;
+        SleepTimerSwitchFlag = ENABLE;
     }
     else
     {
-        SLEEP_TIMER_SWITCH_FLAG = DISABLE;
-        SLEEP_TIMER_CNT = 0;
+        SleepTimerSwitchFlag = DISABLE;
+        SleepTimerCnt = 0;
     }
 
-    /* 超时进入休眠状态 */
-    if(SLEEP_TIMER_CNT >= SLEEP_TIMER)
+    if (SleepTimerCnt >= SLEEP_TIMER)
     {
         printf("进入休眠模式！\n");
 
-        /* 关闭ADC功能 */
+        for (uint8_t i = 0; i < LED_COUNT; i++)
+        {
+            MultiLed_Off((LedId)i);
+        }
+
         ADC_Set_EnablePin(DISABLE);
 
-        /* 初始化GPIO EXTI 中断唤醒 */
-        EXTI_KEY_INT_Init();
+        exti_key_int_init();
         EXTI_CHARG_INT_Init();
 
-        /* 清零休眠计数值 */
-        SLEEP_TIMER_CNT = 0;  
+        SleepTimerCnt = 0;
+        SleepTimerSwitchFlag = DISABLE;
 
-        /* 关闭休眠计数器标志位 */          
-        SLEEP_TIMER_SWITCH_FLAG = DISABLE;  
-
-        /* 进入 STOP_Mode_4 */
         PWR_EnterSTOPMode(PWR_Regulator_LowPower, PWR_STOPEntry_WFI);
     }
 }
 
 /**
  * @brief 休眠唤醒回调函数
- * @note 处理唤醒后的系统恢复操作，包括ADC重新初始化和电压检测
+ * @details 处理唤醒后的系统恢复操作，按顺序执行：
+ *          1. 清除唤醒标志位
+ *          2. 关闭按键 EXTI 中断
+ *          3. 重新初始化充电检测 GPIO
+ *          4. 关闭所有 EXTI 中断
+ *          5. 重新初始化 ADC 外设
+ *          6. 读取当前电池电压并打印
+ * @note 需在主循环中高频调用，确保唤醒标志及时得到处理
  */
-void SYSTEM_Sleep_Wake_Callback(void)
+void system_sleep_wake_callback(void)
 {
-    if(SLEEP_WAKE_FLAG)
+    if (SleepWakeFlag)
     {
-        /* 清除唤醒标志位 */
-        SLEEP_WAKE_FLAG = false;
+        SleepWakeFlag = false;
 
-        /* 失能KEY EXTI中断 */
-        EXTI_KEY_INT_DeInit();
-        
-        /* 重新初始化 CHARG_GPIO */
+        exti_key_int_deinit();
+
         CHARG_GPIO_Init();
 
-        /* 关闭所有EXTI中断 */
         EXTI_DeInit();
 
         /* 唤醒后立马重新初始化ADC */
         ADC_Init_Peripheral();
 
-        // g_adc_dma_transfer_complete = 0;
-
         System_BatVoltage = ADC_Get_Voltage();
-        printf("唤醒电压 -> %d\n",System_BatVoltage);
-
-        // /* 检测电压 */
-        // ADC_Start_DMA();
-
-        // /* 等待ADC采样完成 */
-        // while (ADC_Is_DMA_Complete() != 1);
-
-        // /* 转换成物理电压值 */
-        // ADC_Convert_ToMillivolt(ADC_Get_Average(),3300);
-        
-        // System_BatVoltage = ADC_Convert_ToMillivolt(ADC_Get_Average(),3300);
-
-        /* 判断当前电压状态 */
-        // if(System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
-        // {
-        //     /* 禁止所有中断 */
-        //     __disable_irq();
-
-        //     //电量过低闪烁5次后进入休眠模式
-        //     for(uint32_t i = 0; i < 5; i++)
-        //     {
-        //         MultiLed_On(LED_ID_1);
-        //         Delay_Ms(200);
-        //         MultiLed_Off(LED_ID_1);
-        //         Delay_Ms(200);
-        //     }
-
-        //     /* 打开所有中断 */
-        //     __enable_irq();
-
-        //     printf("系统电压 -> %d\n",System_BatVoltage);
-        //     printf("电池电压低,自动进入休眠模式。\n");
-        //     EXTI_KEY_INT_Init();
-        //     SLEEP_TIMER_CNT = SLEEP_TIMER;
-        // }
+        printf("唤醒电压 -> %d\n", System_BatVoltage);
     }
 }
 
-void SET_All_GPIO_IPD(void)
+/**
+ * @brief 将所有 GPIO 设置为下拉输入模式
+ * @details 休眠前将所有未使用的 GPIO 引脚配置为下拉输入以降低功耗：
+ *          1. 使能 GPIOA/B/C/D 和 AFIO 时钟
+ *          2. 禁用 SWJ 调试接口
+ *          3. 将所有 GPIO 引脚设为 IPD 模式
+ *          4. 关闭 GPIO 时钟以节省功耗
+ * @warning 禁用 SWJ 后调试器将断开，需硬件复位恢复
+ */
+void set_all_gpio_ipd(void)
 {
     GPIO_InitTypeDef GPIO_InitStructure = {0};
 
-	/* To reduce power consumption, unused GPIOs need to be set as pull-down inputs */
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA|RCC_PB2Periph_GPIOB|
-                          RCC_PB2Periph_GPIOC|RCC_PB2Periph_GPIOD|RCC_PB2Periph_AFIO, ENABLE);
+    RCC_PB2PeriphClockCmd(
+        RCC_PB2Periph_GPIOA | RCC_PB2Periph_GPIOB |
+        RCC_PB2Periph_GPIOC | RCC_PB2Periph_GPIOD | RCC_PB2Periph_AFIO,
+        ENABLE
+    );
     GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
 
     GPIO_InitStructure.GPIO_Pin = GPIO_Pin_All;
@@ -204,76 +202,9 @@ void SET_All_GPIO_IPD(void)
     GPIO_Init(GPIOC, &GPIO_InitStructure);
     GPIO_Init(GPIOD, &GPIO_InitStructure);
 
-    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA|RCC_PB2Periph_GPIOB|
-                          RCC_PB2Periph_GPIOC|RCC_PB2Periph_GPIOD|RCC_PB2Periph_AFIO, DISABLE);
-}
-
-
-/**
- * @brief 系统当前电量
- */
-void Display_Current_Power(uint16_t Value)
-{
-    if(Value < 3300)
-    {
-        MultiLed_BlinkTimes(LED_ID_1,300,5);
-        SLEEP_TIMER_CNT = SLEEP_TIMER;
-    }
-    else if ((Value > 3300) && (Value < 3500)) 
-    {
-        MultiLed_OnFor(LED_ID_1,5000);
-    }
-    else if ((Value > 3500) && (Value < 3800)) 
-    {
-        MultiLed_OnFor(LED_ID_1,5000);
-        MultiLed_OnFor(LED_ID_2,5000);          
-    }
-    else if ((Value > 3800) && (Value < 4000)) 
-    {
-        MultiLed_OnFor(LED_ID_1,5000);
-        MultiLed_OnFor(LED_ID_2,5000);
-        MultiLed_OnFor(LED_ID_3,5000);
-    } 
-    else if (Value > 4000) 
-    {
-        MultiLed_OnFor(LED_ID_1,5000);
-        MultiLed_OnFor(LED_ID_2,5000);
-        MultiLed_OnFor(LED_ID_3,5000);
-        MultiLed_OnFor(LED_ID_4,5000);            
-    }  
-}
-
-/**
- * @brief 充电模式下显示电池当前电量
- */
-void Display_Charging_Battery_Voltage(uint16_t Value)
-{
-    if(Value < 3300)
-    {
-        MultiLed_On(LED_ID_1);
-    }
-    else if ((Value > 3300) && (Value < 3500)) 
-    {
-        MultiLed_On(LED_ID_1);
-    }
-    else if ((Value > 3500) && (Value < 3800)) 
-    {
-        MultiLed_On(LED_ID_1);
-        MultiLed_On(LED_ID_2);
-      
-    }
-    else if ((Value > 3800) && (Value < 4000)) 
-    {
-        MultiLed_On(LED_ID_1);
-        MultiLed_On(LED_ID_2);
-        MultiLed_On(LED_ID_3);
-
-    } 
-    else if (Value > 4000) 
-    {
-        MultiLed_On(LED_ID_1);
-        MultiLed_On(LED_ID_2);
-        MultiLed_On(LED_ID_3);
-        MultiLed_On(LED_ID_4);
-    } 
+    RCC_PB2PeriphClockCmd(
+        RCC_PB2Periph_GPIOA | RCC_PB2Periph_GPIOB |
+        RCC_PB2Periph_GPIOC | RCC_PB2Periph_GPIOD | RCC_PB2Periph_AFIO,
+        DISABLE
+    );
 }

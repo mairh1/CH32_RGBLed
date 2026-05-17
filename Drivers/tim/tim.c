@@ -27,11 +27,11 @@ void TIM2_IRQHandler(void)
             CHARG.Tick_Cnt++;
 
         /* 更新休眠计时器 */
-        if(SLEEP_TIMER_SWITCH_FLAG)
-            SLEEP_TIMER_CNT++;
+        if(SleepTimerSwitchFlag)
+            SleepTimerCnt++;
 
         /* ws2812更新系统时间戳 */
-        //WS2812_Effects_TimerISR();  
+        WS2812_Effects_TimerISR();  
 
         /* 清理TIM2更新中断标志 */
         TIM_ClearITPendingBit(TIM2, TIM_IT_Update);

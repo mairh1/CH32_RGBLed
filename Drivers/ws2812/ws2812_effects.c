@@ -1,42 +1,92 @@
 /**
  * @file ws2812_effects.c
  * @brief WS2812 LED特效控制源文件
- * @version 1.0
+ * @version 3.0
  * @date 2026-03-28
  */
 
 #include "ws2812_effects.h"
 #include "ws2812.h"
-#include <math.h>
+#include <string.h>
+
+/* 正弦查表 (64点, 0~255映射) ------------------------------------------*/
+static const uint8_t sine_table[64] = {
+    128,140,152,164,176,188,198,208,
+    218,226,234,240,245,250,253,255,
+    255,253,250,245,240,234,226,218,
+    208,198,188,176,164,152,140,128,
+    116,104, 92, 80, 68, 58, 48, 38,
+     28, 22, 16, 10,  5,  3,  0,  0,
+      0,  3,  5, 10, 16, 22, 28, 38,
+     48, 58, 68, 80, 92,104,116,128
+};
+
+/* 呼吸灯非线性查表 (100步, ease-in-out曲线, 0~255) ---------------------*/
+static const uint8_t breathing_curve[100] = {
+      0,  0,  0,  1,  1,  2,  3,  4,  5,  7,
+      9, 11, 14, 17, 20, 24, 28, 33, 38, 44,
+     50, 56, 63, 70, 77, 84, 91, 98,105,112,
+    119,125,131,137,142,147,151,155,158,161,
+    163,165,166,167,167,167,166,165,163,161,
+    158,155,151,147,142,137,131,125,119,112,
+    105, 98, 91, 84, 77, 70, 63, 56, 50, 44,
+     38, 33, 28, 24, 20, 17, 14, 11,  9,  7,
+      5,  4,  3,  2,  1,  1,  0,  0,  0,  0,
+      0,  0,  0,  0,  0,  0,  0,  0,  0,  0
+};
+
+/* 特效更新间隔查表 (按EffectType_t枚举索引) ----------------------------*/
+static const uint16_t effect_update_interval[EFFECT_MAX] = {
+    10, 10, 10, 10, 50, 100, 35, 1, 1
+};
+
+/* 关闭颜色常量 ----------------------------------------------------------*/
+static const HSVColor_t off_color = {0, 0, 0};
 
 /* 私有变量 --------------------------------------------------------------*/
-static EffectState_t effect_state = {0};  /**< 特效状态 */
-static volatile uint32_t system_tick = 0; /**< 系统时间戳 (10ms递增) */
-static uint8_t effects_initialized = 0;   /**< 初始化标志 */
-static uint32_t random_seed = 0xACE1;     /**< 初始种子，可任意非零值 */
-/* 私有函数声明 ----------------------------------------------------------*/
-static void ResetEffectState(void);
-static void Effect_ProcessFadeOut(void);
-static uint8_t IsAnyLEDOn(void);
+static EffectState_t effect_state;
+static volatile uint32_t ws2812_effects_tick = 0;
+static uint8_t effects_initialized = 0;
+static uint32_t ws2812_effects_random_seed = 0xACE1;
 
-static void Effect_StaticColor(void);
-static void Effect_Breathing(void);
-static void Effect_Rainbow(void);
-static void Effect_Chase(void);
-static void Effect_RandomBlink(void);
-static void Effect_Wave(void);
-static void Effect_SequentialFadeIn(void);
-static void Effect_WaveFadeIn(void);
+/* 私有函数声明 ----------------------------------------------------------*/
+static void WS2812_Effect_ResetState(void);
+static void WS2812_Effect_ProcessFadeOut(void);
+static uint8_t WS2812_Effect_IsAnyLEDOn(void);
+
+static void WS2812_Effect_StaticColor(void);
+static void WS2812_Effect_Breathing(void);
+static void WS2812_Effect_Rainbow(void);
+static void WS2812_Effect_Chase(void);
+static void WS2812_Effect_RandomBlink(void);
+static void WS2812_Effect_Wave(void);
+static void WS2812_Effect_SequentialFadeIn(void);
+static void WS2812_Effect_WaveFadeIn(void);
+
+/* 特效处理函数指针类型 --------------------------------------------------*/
+typedef void (*WS2812_Effect_Handler_t)(void);
+
+/* 特效处理函数查表 (按EffectType_t枚举索引) ----------------------------*/
+static const WS2812_Effect_Handler_t effect_handler_table[EFFECT_MAX] = {
+    NULL,                           /* EFFECT_NONE */
+    WS2812_Effect_StaticColor,      /* EFFECT_STATIC */
+    WS2812_Effect_Breathing,        /* EFFECT_BREATHING */
+    WS2812_Effect_Rainbow,          /* EFFECT_RAINBOW */
+    WS2812_Effect_Chase,            /* EFFECT_CHASE */
+    WS2812_Effect_RandomBlink,      /* EFFECT_RANDOM_BLINK */
+    WS2812_Effect_Wave,             /* EFFECT_WAVE */
+    WS2812_Effect_SequentialFadeIn, /* EFFECT_SEQUENTIAL_FADEIN */
+    WS2812_Effect_WaveFadeIn        /* EFFECT_WAVE_FADEIN */
+};
 
 /**
  * @brief 简单的32位伪随机数生成器 (LFSR)
- * @return 32位随机数
  */
-static uint32_t SimpleRandom(void)
+static uint32_t WS2812_Effect_Random(void)
 {
-    // 32-bit Galois LFSR
-    random_seed = (random_seed >> 1) ^ (-(random_seed & 1u) & 0xD0000001u);
-    return random_seed;
+    ws2812_effects_random_seed = (ws2812_effects_random_seed >> 1) ^
+                                  (-(ws2812_effects_random_seed & 1u) & 0xD0000001u);
+    return ws2812_effects_random_seed;
 }
 
 /**
@@ -46,11 +96,9 @@ void WS2812_Effects_Init(void)
 {
     if (effects_initialized) return;
 
-    /* 初始化状态 */
-    ResetEffectState();
-    system_tick = 0;
+    WS2812_Effect_ResetState();
+    ws2812_effects_tick = 0;
 
-    /* 确保WS2812驱动已初始化 */
     WS2812_Init();
 
     effects_initialized = 1;
@@ -59,27 +107,9 @@ void WS2812_Effects_Init(void)
 /**
  * @brief 重置特效状态
  */
-static void ResetEffectState(void)
+static void WS2812_Effect_ResetState(void)
 {
-    effect_state.current_effect = EFFECT_NONE;
-    effect_state.last_update_tick = 0;
-    effect_state.current_step = 0;
-    effect_state.is_running = 0;
-    effect_state.direction = 0;
-    effect_state.position = 0;
-
-    /* 清空当前颜色状态 */
-    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) 
-    {
-        effect_state.current_colors[i].hue = 0;
-        effect_state.current_colors[i].saturation = 0;
-        effect_state.current_colors[i].value = 0;
-    }
-
-    /* 新增 */
-    effect_state.fade_out_active = 0;
-    effect_state.fade_out_step = 0;
-    effect_state.pending_effect_active = 0;
+    memset(&effect_state, 0, sizeof(effect_state));
 }
 
 /**
@@ -87,7 +117,7 @@ static void ResetEffectState(void)
  */
 void WS2812_Effects_TimerISR(void)
 {
-    system_tick += 10;  // 每10ms增加10
+    ws2812_effects_tick += 10;
 }
 
 /**
@@ -95,98 +125,36 @@ void WS2812_Effects_TimerISR(void)
  */
 void WS2812_Effects_Update(void)
 {
-    /* ====== 渐变退出优先处理 ====== */
     if (effect_state.fade_out_active)
     {
-        if ((system_tick - effect_state.last_update_tick) >= 20)  // 20ms步进
+        if ((ws2812_effects_tick - effect_state.last_update_tick) >= 20)
         {
-            effect_state.last_update_tick = system_tick;
-            Effect_ProcessFadeOut();
+            effect_state.last_update_tick = ws2812_effects_tick;
+            WS2812_Effect_ProcessFadeOut();
             WS2812_Update();
         }
-        return;  // 渐变退出期间不处理其他特效
+        return;
     }
 
-    if (!effects_initialized || !effect_state.is_running) 
+    if (!effects_initialized || !effect_state.is_running)
         return;
 
-    /* 检查是否到达更新时间 */
-    uint16_t update_interval = 10;  // 默认10ms更新一次
+    EffectType_t type = effect_state.current_effect;
+    uint16_t update_interval = (type < EFFECT_MAX) ? effect_update_interval[type] : 10;
 
-    // 根据特效类型调整更新间隔
-    switch (effect_state.current_effect) 
+    if ((ws2812_effects_tick - effect_state.last_update_tick) >= update_interval)
     {
-        case EFFECT_BREATHING:
-        case EFFECT_RAINBOW:
-            update_interval = 10;  // 10ms更新
-            break;
-        case EFFECT_CHASE:
-            update_interval = 50;  // 50ms更新（追逐效果慢一些）
-            break;
-        case EFFECT_RANDOM_BLINK:
-            update_interval = 100; // 100ms更新（闪烁效果）
-            break;
-        case EFFECT_WAVE:
-            update_interval = 35;  // 35ms更新（波浪效果适中速度）
-            break;
+        effect_state.last_update_tick = ws2812_effects_tick;
 
-        case EFFECT_SEQUENTIAL_FADEIN:
-            update_interval = 1;  // 1ms更新一次，控制渐变速度
-            break;
-
-        case EFFECT_WAVE_FADEIN:
-            update_interval = 1;  // 11ms更新，流畅且不卡顿
-            break;
-
-        default:
-            update_interval = 10;
-            break;
-    }
-
-    if ((system_tick - effect_state.last_update_tick) >= update_interval) {
-        effect_state.last_update_tick = system_tick;
-
-        /* 根据当前特效类型调用相应处理函数 */
-        switch (effect_state.current_effect) 
+        if (type < EFFECT_MAX && effect_handler_table[type] != NULL)
         {
-            case EFFECT_STATIC:
-                Effect_StaticColor();
-                break;
-
-            case EFFECT_BREATHING:
-                Effect_Breathing();
-                break;
-
-            case EFFECT_RAINBOW:
-                Effect_Rainbow();
-                break;
-
-            case EFFECT_CHASE:
-                Effect_Chase();
-                break;
-
-            case EFFECT_RANDOM_BLINK:
-                Effect_RandomBlink();
-                break;
-
-            case EFFECT_WAVE:
-                Effect_Wave();
-                break;
-
-            case EFFECT_SEQUENTIAL_FADEIN:
-                Effect_SequentialFadeIn();
-                break; 
-            
-            case EFFECT_WAVE_FADEIN:
-                Effect_WaveFadeIn();
-                break;
-                            
-            default:
-                effect_state.is_running = 0;
-                break;
+            effect_handler_table[type]();
+        }
+        else
+        {
+            effect_state.is_running = 0;
         }
 
-        /* 更新WS2812显示 */
         WS2812_Update();
     }
 }
@@ -196,23 +164,19 @@ void WS2812_Effects_Update(void)
  */
 void WS2812_Effects_Start(EffectParams_t params)
 {
-    /* 判断是否需要渐变退出 */
     uint8_t need_fadeout = 0;
 
     if (effect_state.is_running || effect_state.fade_out_active)
     {
-        /* 特效正在运行或正在渐变退出中 */
         need_fadeout = 1;
     }
-    else if (IsAnyLEDOn())
+    else if (WS2812_Effect_IsAnyLEDOn())
     {
-        /* 特效已停止但LED仍亮着（如WAVE_FADEIN完成后自动停止） */
         need_fadeout = 1;
     }
 
     if (need_fadeout)
     {
-        /* 保存当前每个LED的实际显示颜色作为渐变起点 */
         for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
             WS2812_GetHSV(i, &effect_state.fade_start_colors[i]);
 
@@ -224,9 +188,8 @@ void WS2812_Effects_Start(EffectParams_t params)
         return;
     }
 
-    /* 全部熄灭 → 直接启动 */
     effect_state.current_effect   = params.type;
-    effect_state.last_update_tick = system_tick;
+    effect_state.last_update_tick = ws2812_effects_tick;
     effect_state.current_step     = 0;
     effect_state.direction        = 0;
     effect_state.position         = 0;
@@ -238,47 +201,13 @@ void WS2812_Effects_Start(EffectParams_t params)
     WS2812_Effects_Update();
 }
 
-//用实际LED状态判断
-// void WS2812_Effects_Start(EffectParams_t params)
-// {
-//     /* 有特效正在运行 或 LED仍然亮着 → 先渐变退出 */
-//     if (effect_state.is_running || effect_state.fade_out_active || IsAnyLEDOn())
-//     {
-//         /* 保存当前每个LED的实际显示颜色作为渐变起点 */
-//         for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
-//             WS2812_GetHSV(i, &effect_state.fade_start_colors[i]);
-
-//         effect_state.fade_out_active       = 1;
-//         effect_state.fade_out_step         = 0;
-//         effect_state.pending_effect        = params;
-//         effect_state.pending_effect_active = 1;
-//         effect_state.is_running            = 0;
-//         return;
-//     }
-
-//     /* 全部熄灭 → 直接启动 */
-//     effect_state.current_effect   = params.type;
-//     effect_state.last_update_tick = system_tick;
-//     effect_state.current_step     = 0;
-//     effect_state.direction        = 0;
-//     effect_state.position         = 0;
-//     effect_state.is_running       = 1;
-
-//     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
-//         effect_state.current_colors[i] = params.color;
-
-//     WS2812_Effects_Update();
-// }
-
-
-
 /**
  * @brief 立即停止当前特效
  */
 void WS2812_Effects_Stop(void)
 {
     effect_state.is_running = 0;
-    ResetEffectState();
+    WS2812_Effect_ResetState();
     WS2812_ClearAll();
     WS2812_Update();
 }
@@ -293,9 +222,8 @@ EffectState_t* WS2812_Effects_GetState(void)
 
 /**
  * @brief 检测是否有LED处于点亮状态
- * @return 1=有点亮的LED, 0=全部熄灭
  */
-static uint8_t IsAnyLEDOn(void)
+static uint8_t WS2812_Effect_IsAnyLEDOn(void)
 {
     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
     {
@@ -316,49 +244,43 @@ void WS2812_Effects_Pause(uint8_t pause)
         effect_state.is_running = 0;
     } else {
         effect_state.is_running = 1;
-        effect_state.last_update_tick = system_tick;
+        effect_state.last_update_tick = ws2812_effects_tick;
     }
 }
 
 /**
- * @brief 渐变退出处理
- * @details 将当前所有LED的亮度逐步衰减至0，完成后自动启动pending特效
+ * @brief 渐变退出处理（定点运算）
  */
-static void Effect_ProcessFadeOut(void)
+static void WS2812_Effect_ProcessFadeOut(void)
 {
-    float factor = 1.0f - (float)effect_state.fade_out_step / FADE_OUT_STEPS;
-    if (factor < 0.0f) factor = 0.0f;
+    uint16_t remaining = WS2812_EFFECT_FADE_STEPS - effect_state.fade_out_step;
 
     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
     {
-        /* 原本就没有亮度的LED，跳过不处理 */
         if (effect_state.fade_start_colors[i].value == 0)
         {
-            HSVColor_t off = {0, 0, 0};
-            WS2812_SetHSV(i, off);
+            WS2812_SetHSV(i, off_color);
             continue;
         }
 
         HSVColor_t c = effect_state.fade_start_colors[i];
-        c.value = (uint8_t)(effect_state.fade_start_colors[i].value * factor);
+        c.value = (uint8_t)((uint32_t)c.value * remaining / WS2812_EFFECT_FADE_STEPS);
         WS2812_SetHSV(i, c);
     }
 
     effect_state.fade_out_step++;
 
-    /* 渐变退出完成 */
-    if (effect_state.fade_out_step > FADE_OUT_STEPS)
+    if (effect_state.fade_out_step > WS2812_EFFECT_FADE_STEPS)
     {
         effect_state.fade_out_active = 0;
         WS2812_ClearAll();
 
-        /* 启动等待中的新特效 */
         if (effect_state.pending_effect_active)
         {
             effect_state.pending_effect_active = 0;
 
             effect_state.current_effect   = effect_state.pending_effect.type;
-            effect_state.last_update_tick = system_tick;
+            effect_state.last_update_tick = ws2812_effects_tick;
             effect_state.current_step     = 0;
             effect_state.direction        = 0;
             effect_state.position         = 0;
@@ -370,45 +292,35 @@ static void Effect_ProcessFadeOut(void)
     }
 }
 
-
 /**
  * @brief 静态颜色特效
  */
-static void Effect_StaticColor(void)
+static void WS2812_Effect_StaticColor(void)
 {
-    /* 一次性设置所有LED为指定颜色 */
     WS2812_SetAllHSV(effect_state.current_colors[0]);
-    effect_state.is_running = 0;  // 静态颜色设置后停止运行
+    effect_state.is_running = 0;
 }
 
 /**
- * @brief 呼吸灯特效
+ * @brief 呼吸灯特效（查表 + 非线性曲线）
  */
-/**
- * @brief 呼吸灯特效
- */
-static void Effect_Breathing(void)
+static void WS2812_Effect_Breathing(void)
 {
-    static const uint16_t BREATHING_STEPS = 100;  // 每个阶段的步数
-    static const uint16_t TOTAL_STEPS = 2 * BREATHING_STEPS;  // 总步数（增加+减少）
+    static const uint16_t BREATHING_STEPS = 100;
+    static const uint16_t TOTAL_STEPS = 2 * BREATHING_STEPS;
 
-    float brightness_factor;
-
-    // 使用模运算确保步数在0到TOTAL_STEPS-1之间循环
     effect_state.current_step = (effect_state.current_step + 1) % TOTAL_STEPS;
 
-    // 计算亮度因子：0→1→0的线性变化
-    if (effect_state.current_step < BREATHING_STEPS) {
-        // 增加阶段：0 → 1
-        brightness_factor = (float)effect_state.current_step / BREATHING_STEPS;
-    } else {
-        // 减少阶段：1 → 0
-        brightness_factor = 1.0f - (float)(effect_state.current_step - BREATHING_STEPS) / BREATHING_STEPS;
-    }
+    uint16_t table_index;
+    if (effect_state.current_step < BREATHING_STEPS)
+        table_index = effect_state.current_step;
+    else
+        table_index = TOTAL_STEPS - 1 - effect_state.current_step;
 
-    // 应用亮度到所有LED
+    uint8_t curve_val = breathing_curve[table_index];
+
     HSVColor_t color = effect_state.current_colors[0];
-    color.value = (uint8_t)(color.value * brightness_factor);
+    color.value = (uint8_t)((uint16_t)color.value * curve_val / 255);
 
     WS2812_SetAllHSV(color);
 }
@@ -416,12 +328,10 @@ static void Effect_Breathing(void)
 /**
  * @brief 彩虹渐变特效
  */
-static void Effect_Rainbow(void)
+static void WS2812_Effect_Rainbow(void)
 {
-    uint8_t i;
-    for (i = 0; i < WS2812_NUM_LEDS; i++) {
+    for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) {
         HSVColor_t color;
-        // 每个LED的hue偏移不同，形成彩虹
         color.hue = (effect_state.current_colors[0].hue + i * 30 + effect_state.current_step) % 360;
         color.saturation = effect_state.current_colors[0].saturation;
         color.value = effect_state.current_colors[0].value;
@@ -431,26 +341,31 @@ static void Effect_Rainbow(void)
 }
 
 /**
- * @brief 追逐特效
+ * @brief 追逐特效（优化：只更新变化的LED）
  */
-static void Effect_Chase(void)
+static void WS2812_Effect_Chase(void)
 {
-    /* 清空所有LED */
-    WS2812_ClearAll();
+    uint16_t prev_pos;
 
-    /* 设置当前位置的LED */
-    HSVColor_t color = effect_state.current_colors[0];
-    WS2812_SetHSV(effect_state.position, color);
+    if (effect_state.direction == 0)
+    {
+        prev_pos = effect_state.position > 0 ? effect_state.position - 1 : WS2812_NUM_LEDS - 1;
+    }
+    else
+    {
+        prev_pos = effect_state.position < WS2812_NUM_LEDS - 1 ?
+                   effect_state.position + 1 : 0;
+    }
 
-    /* 更新位置 */
+    WS2812_SetHSV(prev_pos, off_color);
+    WS2812_SetHSV(effect_state.position, effect_state.current_colors[0]);
+
     if (effect_state.direction == 0) {
-        /* 向右移动 */
         effect_state.position++;
         if (effect_state.position >= WS2812_NUM_LEDS - 1) {
             effect_state.direction = 1;
         }
     } else {
-        /* 向左移动 */
         if (effect_state.position > 0) {
             effect_state.position--;
         } else {
@@ -462,23 +377,19 @@ static void Effect_Chase(void)
 /**
  * @brief 随机闪烁特效
  */
-static void Effect_RandomBlink(void)
+static void WS2812_Effect_RandomBlink(void)
 {
-    /* 为每个LED随机决定是否点亮 */
     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) {
-        /* 使用更好的随机数生成 */
-        uint8_t random_byte = (uint8_t)(SimpleRandom() & 0xFF); // 取低8位
+        uint32_t rand_val = WS2812_Effect_Random();
+        uint8_t random_byte = (uint8_t)(rand_val & 0xFF);
 
-        if (random_byte < 77) {  // 约30%概率 (77/255 ≈ 0.302)
+        if (random_byte < 77) {
             HSVColor_t color = effect_state.current_colors[0];
-            /* 真正的随机亮度变化：在10%到100%目标亮度间随机 */
-            uint8_t brightness_random = 26 + (uint8_t)(SimpleRandom() % 230); // 26 ~ 255
+            uint8_t brightness_random = 26 + (uint8_t)((rand_val >> 8) % 230);
             color.value = (uint8_t)((uint16_t)color.value * brightness_random / 255);
             WS2812_SetHSV(i, color);
         } else {
-            /* 熄灭 */
-            HSVColor_t off = {0, 0, 0};
-            WS2812_SetHSV(i, off);
+            WS2812_SetHSV(i, off_color);
         }
     }
 
@@ -486,28 +397,22 @@ static void Effect_RandomBlink(void)
 }
 
 /**
- * @brief 波浪特效
- * @details 颜色沿LED灯带呈正弦波形流动
+ * @brief 波浪特效（查表替代sinf）
  */
-static void Effect_Wave(void)
+static void WS2812_Effect_Wave(void)
 {
-    static const float WAVE_SPEED = 0.02f; // WAVE_SPEED（波浪速度）
-    static const float WAVE_LENGTH = 20.0f; // WAVE_LENGTH（波长）
-
     HSVColor_t base_color = effect_state.current_colors[0];
-    float time_factor = effect_state.current_step * WAVE_SPEED;
+    uint16_t phase = effect_state.current_step * 2;
 
     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++) {
         HSVColor_t wave_color = base_color;
 
-        // 正弦波值：-1.0 到 1.0
-        float sine_value = sinf(2.0f * M_PI * ((float)i / WAVE_LENGTH + time_factor));
+        uint8_t table_index = (uint8_t)((i * 8 + phase) & 0x3F);
+        uint8_t sine_val = sine_table[table_index];
 
-        // 将正弦波映射到亮度范围：0.3 ~ 1.0 倍基础亮度
-        float brightness_factor = 0.1f + 0.9f * (sine_value + 1.0f) / 2.0f;
+        uint16_t brightness = (uint16_t)26 + (uint16_t)sine_val * 229 / 255;
 
-        // 只改变亮度，不改变色相和饱和度
-        wave_color.value = (uint8_t)(base_color.value * brightness_factor);
+        wave_color.value = (uint8_t)((uint16_t)base_color.value * brightness / 255);
 
         WS2812_SetHSV(i, wave_color);
     }
@@ -516,48 +421,37 @@ static void Effect_Wave(void)
 }
 
 /**
- * @brief 逐个LED顺序渐变点亮特效
- * @details 每个LED从亮度0渐变到100%后，才开始下一个LED的渐变
+ * @brief 逐个LED顺序渐变点亮特效（定点运算）
  */
-static void Effect_SequentialFadeIn(void)
+static void WS2812_Effect_SequentialFadeIn(void)
 {
-    static const uint16_t STEPS_PER_LED = 50;  // 每个LED渐变的步数
+    static const uint16_t STEPS_PER_LED = 50;
 
     uint8_t current_led = (uint8_t)effect_state.position;
 
-    /* 检查是否所有LED都已完成点亮 */
     if (current_led >= WS2812_NUM_LEDS) {
-        effect_state.is_running = 0;  // 停止特效
+        effect_state.is_running = 0;
         return;
     }
 
-    /* 保持已点亮的LED为满亮度 */
     HSVColor_t full_brightness = effect_state.current_colors[0];
     for (uint8_t i = 0; i < current_led; i++) {
         WS2812_SetHSV(i, full_brightness);
     }
 
-    /* 计算当前LED的亮度因子 (0.0 -> 1.0) */
-    float brightness_factor = (float)effect_state.current_step / STEPS_PER_LED;
-    if (brightness_factor > 1.0f) {
-        brightness_factor = 1.0f;
-    }
+    uint16_t step_val = effect_state.current_step;
+    if (step_val > STEPS_PER_LED) step_val = STEPS_PER_LED;
 
-    /* 设置当前正在渐变的LED */
     HSVColor_t current_color = full_brightness;
-    current_color.value = (uint8_t)(full_brightness.value * brightness_factor);
+    current_color.value = (uint8_t)((uint32_t)full_brightness.value * step_val / STEPS_PER_LED);
     WS2812_SetHSV(current_led, current_color);
 
-    /* 熄灭尚未点亮的LED */
-    HSVColor_t off = {0, 0, 0};
     for (uint8_t i = current_led + 1; i < WS2812_NUM_LEDS; i++) {
-        WS2812_SetHSV(i, off);
+        WS2812_SetHSV(i, off_color);
     }
 
-    /* 更新渐变步数 */
     effect_state.current_step++;
 
-    /* 当前LED渐变完成，切换到下一个LED */
     if (effect_state.current_step > STEPS_PER_LED) {
         effect_state.current_step = 0;
         effect_state.position++;
@@ -565,50 +459,41 @@ static void Effect_SequentialFadeIn(void)
 }
 
 /**
- * @brief 流水渐变特效
- * @details 每个LED以固定时间偏移依次开始渐变，形成连续波浪流动
+ * @brief 流水渐变特效（定点运算）
  */
-static void Effect_WaveFadeIn(void)
+static void WS2812_Effect_WaveFadeIn(void)
 {
-    static const uint16_t FADE_STEPS   = 80;   // 单个LED完整渐变步数
-    static const uint16_t STEP_OFFSET  = 12;   // 相邻LED启动偏移步数（越小越密集）
+    static const uint16_t FADE_STEPS   = 80;
+    static const uint16_t STEP_OFFSET  = 12;
 
     uint16_t tick = effect_state.current_step;
     HSVColor_t target = effect_state.current_colors[0];
 
     for (uint8_t i = 0; i < WS2812_NUM_LEDS; i++)
     {
-        /* 计算当前LED已执行的步数（带偏移） */
         int16_t led_tick = (int16_t)tick - (int16_t)(i * STEP_OFFSET);
 
         if (led_tick < 0)
         {
-            /* 还没轮到这个LED，保持熄灭 */
-            HSVColor_t off = {0, 0, 0};
-            WS2812_SetHSV(i, off);
+            WS2812_SetHSV(i, off_color);
         }
-        else if (led_tick < FADE_STEPS)
+        else if ((uint16_t)led_tick < FADE_STEPS)
         {
-            /* 正在渐变中：亮度从 0 线性上升到目标值 */
-            float factor = (float)led_tick / FADE_STEPS;
             HSVColor_t color = target;
-            color.value = (uint8_t)(target.value * factor);
+            color.value = (uint8_t)((uint32_t)target.value * (uint16_t)led_tick / FADE_STEPS);
             WS2812_SetHSV(i, color);
         }
         else
         {
-            /* 渐变完成，保持满亮度 */
             WS2812_SetHSV(i, target);
         }
     }
 
     effect_state.current_step++;
 
-    /* 当最后一个LED也完成渐变后，停止特效 */
     uint16_t total_steps = (WS2812_NUM_LEDS - 1) * STEP_OFFSET + FADE_STEPS;
     if (tick >= total_steps)
     {
-        /* 确保所有LED都处于目标颜色 */
         WS2812_SetAllHSV(target);
         effect_state.is_running = 0;
     }

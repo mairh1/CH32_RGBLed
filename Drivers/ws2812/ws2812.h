@@ -27,7 +27,6 @@ typedef struct {
 
 /**
  * @brief RGB颜色结构体
- * @note 内部使用，用于HSV转RGB
  */
 typedef struct {
     uint8_t r;  /**< 红色分量 (0-255) */
@@ -38,7 +37,9 @@ typedef struct {
 
 /* 私有宏定义 ------------------------------------------------------------*/
 
+#ifndef WS2812_NUM_LEDS
 #define WS2812_NUM_LEDS        8           /**< LED数量 */
+#endif
 
 /** 
  * @brief WS2812时序参数 (800kHz PWM)
@@ -61,7 +62,7 @@ typedef struct {
 #define HSV_H_CYAN      (180)    // 青色
 #define HSV_H_BLUE      (240)    // 蓝色
 #define HSV_H_PURPLE    (270)    // 紫色
-#define HSV_H_PINK      (300)    // 粉红色
+#define HSV_H_PINK      (330)    // 粉红色
 #define HSV_H_MAGENTA   (300)    // 品红色
 
 /* 驱动函数接口 ----------------------------------------------------------*/
@@ -154,5 +155,34 @@ uint16_t WS2812_GetNumLeds(void);
  * @param hsv HSV颜色指针（输出）
  */
 void WS2812_GetHSV(uint16_t index, HSVColor_t *hsv);
+
+/**
+ * @brief 设置单个LED的RGB颜色
+ * 
+ * @param index LED索引 (0 ~ WS2812_NUM_LEDS-1)
+ * @param rgb RGB颜色值
+ */
+void WS2812_SetRGB(uint16_t index, RGBColor_t rgb);
+
+/**
+ * @brief 设置所有LED的RGB颜色
+ * 
+ * @param rgb RGB颜色值
+ */
+void WS2812_SetAllRGB(RGBColor_t rgb);
+
+/**
+ * @brief 获取DMA传输缓冲区指针
+ * @note 供HAL层使用
+ * 
+ * @return 缓冲区指针
+ */
+uint16_t* WS2812_GetBuffer(void);
+
+/**
+ * @brief 通知DMA传输完成
+ * @note 供HAL层DMA中断中调用
+ */
+void WS2812_NotifyDmaComplete(void);
 
 #endif /* WS2812_H */

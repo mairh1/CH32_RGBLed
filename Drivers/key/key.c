@@ -24,7 +24,7 @@ static Button btn1;
  */
 static void btn1_single_click_handler(Button *btn)
 {
-    SLEEP_TIMER_CNT = 0;
+    SleepTimerCnt = 0;
 
     if (fsm_get_state(&my_fsm) != STATE_CHARG)
     {
@@ -40,7 +40,7 @@ static void btn1_single_click_handler(Button *btn)
  */
 static void btn1_double_click_handler(Button *btn)
 {
-    SLEEP_TIMER_CNT = 0;
+    SleepTimerCnt = 0;
 
     if (fsm_get_state(&my_fsm) != STATE_CHARG)
     {
@@ -56,7 +56,7 @@ static void btn1_double_click_handler(Button *btn)
  */
 static void btn1_long_press_start_handler(Button *btn)
 {
-    SLEEP_TIMER_CNT = 0;
+    SleepTimerCnt = 0;
 
     if (fsm_get_state(&my_fsm) != STATE_CHARG)
     {

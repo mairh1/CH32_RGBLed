@@ -83,7 +83,7 @@ int main(void)
     SystemCoreClockUpdate();
 
     /* 设置所有led灯为下拉输入 */
-    SET_All_GPIO_IPD();
+    set_all_gpio_ipd();
 
     Delay_Init();
     USART_Printf_Init(115200);
@@ -135,8 +135,8 @@ int main(void)
             Delay_Ms(200);
         }
         printf("电池电压低,自动进入休眠模式。\n");
-        EXTI_KEY_INT_Init();
-        SLEEP_TIMER_CNT = SLEEP_TIMER;
+        exti_key_int_init();
+        SleepTimerCnt = SLEEP_TIMER;
     }
     else
     {
@@ -149,10 +149,10 @@ int main(void)
     while(1)
     {
         /* 休眠唤醒回调函数 */
-        SYSTEM_Sleep_Wake_Callback();
+        system_sleep_wake_callback();
 
         /* 休眠定时超时进入停止模式 */
-        SYSTEM_Enter_Stop_Mode();
+        system_enter_stop_mode();
 
         /* LED状态机处理函数 */
         MultiLed_Process();
@@ -168,7 +168,7 @@ int main(void)
 void state_idle_handler(fsm_t * fsm, uint8_t event) 
 {
     /* 清零休眠计时器 */
-    SLEEP_TIMER_CNT = 0;             
+    SleepTimerCnt = 0;             
 
     switch (event) 
     {
@@ -180,10 +180,9 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
             printf("bat_voltage -> %d\n", bat_voltage);
 
             /* 显示当前电量对应的LED灯 */
-            //Display_Current_Power(System_BatVoltage);
+            display_current_power(System_BatVoltage);
 
-            //ADC_Set_EnablePin(DISABLE);
-
+            ADC_Set_EnablePin(DISABLE);
             break;
         }
 
@@ -214,7 +213,7 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
 void state_active_handler(fsm_t * fsm, uint8_t event) 
 {
     /* 清零休眠计时器 */
-    SLEEP_TIMER_CNT = 0;            
+    SleepTimerCnt = 0;            
 
     switch (event) 
     {
@@ -258,11 +257,11 @@ void state_charg_handler(fsm_t * fsm, uint8_t event)
     {
         case EVENT_START:
             /* 充电状态下关闭休眠计数器，并清理休眠计数值 */
-            SLEEP_TIMER_SWITCH_FLAG = DISABLE;
-            SLEEP_TIMER_CNT = 0;
+            SleepTimerSwitchFlag = DISABLE;
+            SleepTimerCnt = 0;
             
             /* 充电模式下禁止使用ws2812 */
-            WS2812_POWER_OFF();
+            WS2812_PowerOff();
             
             /* 开启ADC 1s 间隔采样标记 */
             CHARG.Tick_Flag = SET;
@@ -272,7 +271,7 @@ void state_charg_handler(fsm_t * fsm, uint8_t event)
 
         case EVENT_STOP:
             /* 重新启动休眠计数器 */
-            SLEEP_TIMER_SWITCH_FLAG = ENABLE;
+            SleepTimerSwitchFlag = ENABLE;
 
             /* 关闭ADC 1s 间隔采样标记*/
             CHARG.Tick_Flag = RESET;

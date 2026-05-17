@@ -1,5 +1,5 @@
 /**
- * @file ws2812_driver.c
+ * @file ws2812_hal.c
  * @brief WS2812 LED驱动源文件
  * @version 1.0
  * @date 2026-02-05
@@ -10,11 +10,8 @@
  *       数据引脚: PA8 (TIM1_CH1)
  */
 
-#include "ws2812_driver.h"
+#include "ws2812_hal.h"
 #include "ws2812.h"
-
-extern uint16_t ws2812_buffer[WS2812_BUF_SIZE];
-extern volatile uint8_t dma_transfer_complete;
 
 /* DMA中断处理函数声明 */
 void DMA1_Channel5_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
@@ -41,14 +38,14 @@ void WS2812_GPIO_Init(void)
     GPIO_InitStructure.GPIO_Speed = GPIO_Speed_50MHz;
     GPIO_Init(WS2812_POWER_PORT, &GPIO_InitStructure);
 
-    WS2812_POWER_OFF();
-    //WS2812_POWER_ON();
+    WS2812_PowerOff();
+    //WS2812_PowerOn();
 }
 
 /**
  * @brief 关闭WS2812电源
  */
-void WS2812_POWER_OFF(void)
+void WS2812_PowerOff(void)
 {
     WS2812_POWER_PORT->BCR = WS2812_POWER_PIN;
 }
@@ -56,11 +53,10 @@ void WS2812_POWER_OFF(void)
 /**
  * @brief 打开WS2812电源
  */
-void WS2812_POWER_ON(void)
+void WS2812_PowerOn(void)
 {
     WS2812_POWER_PORT->BSHR = WS2812_POWER_PIN;
 }
-
 
 /**
  * @brief 定时器初始化
@@ -97,9 +93,6 @@ void WS2812_TIM_Init(void)
 
     /* 使能TIM1 DMA请求 */
     TIM_DMACmd(WS2812_TIM, TIM_DMA_Update, ENABLE);
-
-    /* 使能TIM1 */
-    TIM_Cmd( TIM1, ENABLE);
 }
 
 /**
@@ -116,9 +109,9 @@ void WS2812_DMA_Init(void)
     
     /* DMA通道5配置 (TIM1_CH1) */
     DMA_DeInit(DMA1_Channel5);
-    DMA_Cmd( DMA1_Channel5, DISABLE);
+    DMA_Cmd(DMA1_Channel5, DISABLE);
     DMA_InitStructure.DMA_PeripheralBaseAddr = (uint32_t)&WS2812_TIM->CH1CVR;
-    DMA_InitStructure.DMA_MemoryBaseAddr = (uint32_t)ws2812_buffer;
+    DMA_InitStructure.DMA_MemoryBaseAddr = (uint32_t)WS2812_GetBuffer();
     DMA_InitStructure.DMA_DIR = DMA_DIR_PeripheralDST;
     DMA_InitStructure.DMA_BufferSize = WS2812_BUF_SIZE;
     DMA_InitStructure.DMA_PeripheralInc = DMA_PeripheralInc_Disable;
@@ -140,7 +133,7 @@ void WS2812_DMA_Init(void)
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
     
-    dma_transfer_complete = 1;
+    WS2812_NotifyDmaComplete();
 }
 
 /**
@@ -158,8 +151,7 @@ void DMA1_Channel5_IRQHandler(void)
         /* 清除中断标志 */
         DMA_ClearITPendingBit(DMA1_IT_TC5);
 
-        /* 设置传输完成标志 */
-        dma_transfer_complete = 1;
+        WS2812_NotifyDmaComplete();
         //printf("dma_transfer_complete -- ok!!!\n");
     }
 }

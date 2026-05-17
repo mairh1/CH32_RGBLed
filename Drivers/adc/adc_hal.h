@@ -54,7 +54,7 @@
 #define ADC_MAX_DIGITAL_VALUE       4095U
 
 /** @brief 关机电压（单位：mV） */
-#define ADC_SHUTDOWN_VOLTAGE        1000
+#define ADC_SHUTDOWN_VOLTAGE        3000
 
 /** @brief 采样补偿值（单位：mV） */
 #define ADC_SAMPLING_COMPENSATION   0
