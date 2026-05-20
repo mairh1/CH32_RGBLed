@@ -188,8 +188,8 @@ void ADC_Init_DMA(uint32_t mem_address)
     DMA_ITConfig(ADC_DMA_CHANNEL, DMA_IT_TC, ENABLE);
 
     nvic_init.NVIC_IRQChannel = ADC_DMA_IRQ_CHANNEL;
-    nvic_init.NVIC_IRQChannelPreemptionPriority = 1;
-    nvic_init.NVIC_IRQChannelSubPriority = 2;
+    nvic_init.NVIC_IRQChannelPreemptionPriority = 0;
+    nvic_init.NVIC_IRQChannelSubPriority = 1;
     nvic_init.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&nvic_init);
 }

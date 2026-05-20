@@ -94,8 +94,6 @@ static uint32_t WS2812_Effect_Random(void)
  */
 void WS2812_Effects_Init(void)
 {
-    if (effects_initialized) return;
-
     WS2812_Effect_ResetState();
     ws2812_effects_tick = 0;
 

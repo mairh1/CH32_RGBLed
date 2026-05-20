@@ -10,7 +10,9 @@
 
 #include "ws2812.h"
 #include "ws2812_hal.h"
+#include "ws2812_effects.h"
 #include <string.h>
+#include <stdio.h>
 
 /* 私有全局变量 ----------------------------------------------------------*/
 static volatile uint8_t dma_transfer_complete = 1;
@@ -398,4 +400,33 @@ static void WS2812_UpdateBuffer(void)
     {
         ws2812_buffer[buf_index++] = 0;
     }
+}
+
+/*============================================================================*/
+/*                          电源时序控制                                        */
+/*============================================================================*/
+
+/** @brief WS2812 电源开启后的稳定等待时间 (ms) */
+#define WS2812_POWERON_DELAY_MS 50
+
+/**
+ * @brief  WS2812 电源开启时序
+ * @details 打开 DCDC 电源后等待电压稳定，再继续后续操作
+ */
+void ws2812_power_on_sequence(void)
+{
+    WS2812_PowerOn();
+    Delay_Ms(WS2812_POWERON_DELAY_MS);
+    printf("DCDC 5V Power--ON \n");
+}
+
+/**
+ * @brief  WS2812 电源关闭时序
+ * @details 先停止特效，再关闭 DCDC 电源
+ */
+void ws2812_power_off_sequence(void)
+{
+    WS2812_Effects_Stop();
+    WS2812_PowerOff();
+    printf("DCDC 5V Power--OFF \n");
 }

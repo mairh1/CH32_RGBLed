@@ -185,4 +185,18 @@ uint16_t* WS2812_GetBuffer(void);
  */
 void WS2812_NotifyDmaComplete(void);
 
+/* 电源时序控制 ----------------------------------------------------------*/
+
+/**
+ * @brief  WS2812 电源开启时序
+ * @details 打开 DCDC 电源后等待电压稳定
+ */
+void ws2812_power_on_sequence(void);
+
+/**
+ * @brief  WS2812 电源关闭时序
+ * @details 先停止特效，再关闭 DCDC 电源
+ */
+void ws2812_power_off_sequence(void);
+
 #endif /* WS2812_H */

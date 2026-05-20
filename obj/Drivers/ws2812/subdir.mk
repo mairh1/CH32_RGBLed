@@ -7,16 +7,19 @@
 C_SRCS += \
 ../Drivers/ws2812/ws2812.c \
 ../Drivers/ws2812/ws2812_effects.c \
+../Drivers/ws2812/ws2812_effects_config.c \
 ../Drivers/ws2812/ws2812_hal.c 
 
 C_DEPS += \
 ./Drivers/ws2812/ws2812.d \
 ./Drivers/ws2812/ws2812_effects.d \
+./Drivers/ws2812/ws2812_effects_config.d \
 ./Drivers/ws2812/ws2812_hal.d 
 
 OBJS += \
 ./Drivers/ws2812/ws2812.o \
 ./Drivers/ws2812/ws2812_effects.o \
+./Drivers/ws2812/ws2812_effects_config.o \
 ./Drivers/ws2812/ws2812_hal.o 
 
 DIR_OBJS += \

@@ -40,8 +40,8 @@ void EXTI0_IRQHandler(void)
     {
         SystemInit();
         SystemCoreClockUpdate();
-        EXTI_ClearITPendingBit(KEY_EXTI_LINE);
         SleepWakeFlag = true;
+        EXTI_ClearITPendingBit(KEY_EXTI_LINE); 
     }
 }
 
@@ -72,7 +72,7 @@ void exti_key_int_init(void)
 
     NVIC_InitStructure.NVIC_IRQChannel = KEY_EXTI_LINE_IRQn;
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 3;
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
 }
@@ -134,6 +134,13 @@ void system_enter_stop_mode(void)
 
         ADC_Set_EnablePin(DISABLE);
 
+        set_all_gpio_ipd();
+
+        RCC_HBPeriphClockCmd(RCC_HBPeriph_USBPD, ENABLE);
+        USBPD->PORT_CC1 &= ~(0x01<<1);
+        USBPD->PORT_CC2 &= ~(0x01<<1);
+        RCC_PB1PeriphClockCmd(RCC_PB1Periph_PWR, ENABLE);
+
         exti_key_int_init();
         EXTI_CHARG_INT_Init();
 
@@ -141,6 +148,7 @@ void system_enter_stop_mode(void)
         SleepTimerSwitchFlag = DISABLE;
 
         PWR_EnterSTOPMode(PWR_Regulator_LowPower, PWR_STOPEntry_WFI);
+        
     }
 }
 
@@ -161,17 +169,31 @@ void system_sleep_wake_callback(void)
     {
         SleepWakeFlag = false;
 
+        EXTI_DeInit();
+
+        TIM2_INT_Init(100,9600);
+
         exti_key_int_deinit();
 
         CHARG_GPIO_Init();
-
-        EXTI_DeInit();
+        
+        Delay_Init();
+        
+        USART_Printf_Init(115200);
 
         /* 唤醒后立马重新初始化ADC */
         ADC_Init_Peripheral();
 
-        System_BatVoltage = ADC_Get_Voltage();
-        printf("唤醒电压 -> %d\n", System_BatVoltage);
+        ADC_Set_EnablePin(ENABLE);
+
+        uint16_t Sys_BatVol = ADC_Get_Voltage();
+        printf("唤醒电压 -> %d\n", Sys_BatVol);
+
+        /* 初始化LED (用于低电量指示) */
+        MultiLed_Init();
+
+        /* 初始化WS2812硬件 (仅配置控制信号，不启动特效) */
+        WS2812_Effects_Init();
     }
 }
 
@@ -193,18 +215,18 @@ void set_all_gpio_ipd(void)
         RCC_PB2Periph_GPIOC | RCC_PB2Periph_GPIOD | RCC_PB2Periph_AFIO,
         ENABLE
     );
-    GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
+    //GPIO_PinRemapConfig(GPIO_Remap_SWJ_Disable, ENABLE);
 
     GPIO_InitStructure.GPIO_Pin = GPIO_Pin_All;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_IPD;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AIN;
     GPIO_Init(GPIOA, &GPIO_InitStructure);
     GPIO_Init(GPIOB, &GPIO_InitStructure);
     GPIO_Init(GPIOC, &GPIO_InitStructure);
     GPIO_Init(GPIOD, &GPIO_InitStructure);
 
-    RCC_PB2PeriphClockCmd(
-        RCC_PB2Periph_GPIOA | RCC_PB2Periph_GPIOB |
-        RCC_PB2Periph_GPIOC | RCC_PB2Periph_GPIOD | RCC_PB2Periph_AFIO,
-        DISABLE
-    );
+    RCC_PB2PeriphClockCmd(RCC_PB2Periph_GPIOA | RCC_PB2Periph_GPIOB |
+                       RCC_PB2Periph_GPIOC | RCC_PB2Periph_GPIOD |
+                       RCC_PB2Periph_AFIO | RCC_PB2Periph_USART1, DISABLE);
+
+    RCC_PB1PeriphClockCmd(RCC_PB1Periph_TIM2, DISABLE);
 }

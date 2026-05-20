@@ -1,18 +1,61 @@
-#include "main.h"
+/**
+ * @file    main.c
+ * @brief   主模块实现文件 — 系统入口与顶层业务逻辑
+ * @details 实现系统初始化流程、主循环调度以及 FSM 各状态处理函数。
+ *          系统架构采用超级循环（Super Loop）配合有限状态机（FSM）的协作式调度：
+ *          - 定时器中断（TIM2, 10ms）驱动按键检测、充电检测 Tick 计数和休眠计时
+ *          - FSM 管理系统四种状态（IDLE / ACTIVE / CHARG / ERROR）间的切换
+ *          - 各业务模块（LED、ADC、WS2812 特效等）均在主循环中非阻塞轮询
+ *
+ * @author  Maiooo
+ * @version 2.0
+ * @date    2026-05-19
+ *
+ * This file is licensed under the terms of the WTFPL (Do What The Fuck You Want To Public License).
+ * You should have received a copy of the WTFPL license along with this software.
+ * If not, see <http://www.wtfpl.net/>.
+ */
 
-// ================= 全局状态机实例 =================
+#include "main.h"
+#include "ws2812_effects_config.h"
+
+/*============================================================================*/
+/*                          配置宏定义                                          */
+/*============================================================================*/
+
+/**
+ * @brief 上电低压检测重复采样次数
+ * @note  多次采样确保等待 ADC 分压电路稳定后的数值可靠
+ */
+#define LOW_BATTERY_SAMPLE_CNT  3
+
+/*============================================================================*/
+/*                          全局变量定义                                        */
+/*============================================================================*/
+
+/**
+ * @brief 系统主状态机实例
+ * @details 在 main 函数中通过 fsm_init() 初始化为 STATE_IDLE，
+ *          绑定 my_state_table 状态处理函数表。
+ */
 fsm_t my_fsm;
 
-// ================= 全局变量 =================
+/**
+ * @brief 系统电池电压（mV）
+ * @details 上电自检时初始化，运行期间由 ADC 模块更新。
+ *          各业务模块（电量显示、低压保护）通过读取此变量获取当前电压。
+ */
 uint16_t System_BatVoltage;
-uint8_t WS2812_style = 0;
 
-// ================= WS2812 HSV颜色 =================
-HSVColor_t RED_Color = {HSV_H_RED,255,64};
-HSVColor_t CYAN_Color = {HSV_H_CYAN,255,10};
+/*============================================================================*/
+/*                          FSM 状态处理函数表                                  */
+/*============================================================================*/
 
-// ================= 状态处理函数表 =================
-// 注意：表的大小必须等于 STATE_COUNT
+/**
+ * @brief FSM 状态处理函数表
+ * @details 按 STATE_xxx 枚举索引映射到对应的处理函数。
+ * @note  数组大小必须等于 STATE_COUNT，否则 fsm_init 会返回错误
+ */
 static const fsm_state_handler_t my_state_table[STATE_COUNT] = {
     [STATE_IDLE]   = state_idle_handler,
     [STATE_ACTIVE] = state_active_handler,
@@ -20,84 +63,56 @@ static const fsm_state_handler_t my_state_table[STATE_COUNT] = {
     [STATE_ERROR]  = state_error_handler
 };
 
-// ================= 函数声明 =================
-void Choose_EffectMode(uint8_t Count);
+/*============================================================================*/
+/*                          静态函数声明                                        */
+/*============================================================================*/
 
-// 无特效
-EffectParams_t nove = {
-    .type = EFFECT_NONE,
-    .color = {.hue = 0, .saturation = 0, .value = 0},  
-    .intensity = 0
-};
+/**
+ * @brief  检查电池电压，低压时进入休眠模式
+ * @retval 1  电池电压低于阈值，已触发休眠
+ * @retval 0  电池电压正常
+ */
+static uint8_t check_low_battery_and_sleep(void);
 
-// 红色静态
-EffectParams_t static_style = {
-    .type = EFFECT_STATIC,
-    .color = {.hue = 0, .saturation = 255, .value = 128},  // 红色
-    .intensity = 128
-};
+/*============================================================================*/
+/*                          主函数 — 系统入口                                  */
+/*============================================================================*/
 
-// 呼吸灯效果
-EffectParams_t breathing = {
-    .type = EFFECT_BREATHING,
-    .color = {.hue = 0, .saturation = 255, .value = 128},  // 红色
-    .speed = 10,  // 10ms/步
-    .steps = 100,
-    .intensity = 200
-};
-
-// 追逐效果
-EffectParams_t chase = {
-    .type = EFFECT_CHASE,
-    .color = {.hue = 0, .saturation = 255, .value = 128},  // 红色
-    .speed = 10,  // 50ms/步
-    .steps = 0,
-    .intensity = 150
-};
-
-// 随机闪烁效果
-EffectParams_t random = {
-    .type = EFFECT_RANDOM_BLINK,
-    .color = {.hue = 0, .saturation = 255, .value = 128},  // 红色
-    .speed = 100,  // 50ms/步
-    .steps = 0,
-    .intensity = 150
-};
-
-// 启动波浪特效
-EffectParams_t wave_params = {
-    .type = EFFECT_WAVE,
-    .color = {.hue = 0, .saturation = 255, .value = 128},  // 红色
-};
-
-// 波浪式点亮
-EffectParams_t wave_fadein = {
-    .type = EFFECT_WAVE_FADEIN,
-    .color = {.hue = 0, .saturation = 255, .value = 128},  // 红色
-};
-
-
+/**
+ * @brief  系统主函数
+ * @details 执行顺序：
+ *          1. 系统级初始化（时钟、延时、串口）
+ *          2. FSM 状态机初始化
+ *          3. 各外设模块初始化（TIM、按键、充电检测、ADC、LED、WS2812）
+ *          4. 电池电压检测与低压判断
+ *          5. 进入超级循环（Super Loop）：
+ *             a. 休眠唤醒后恢复处理
+ *             b. 休眠超时判断与 STOP 模式进入
+ *             c. LED 状态机轮询
+ *             d. 充电插拔检测
+ *             e. WS2812 特效非阻塞更新
+ * @return int 本函数不应返回
+ */
 int main(void)
 {
     NVIC_PriorityGroupConfig(NVIC_PriorityGroup_1);
     SystemCoreClockUpdate();
-
-    /* 设置所有led灯为下拉输入 */
-    set_all_gpio_ipd();
 
     Delay_Init();
     USART_Printf_Init(115200);
     printf("SystemClk:%d\r\n", SystemCoreClock);
     printf("开机自检中。。。\n");
 
-    // 初始化状态机
-    fsm_status_t status = fsm_init(&my_fsm, STATE_IDLE, my_state_table, NULL); 
-    
-    if (status != FSM_OK) 
-        while (1);//系统初始化失败
+    fsm_status_t status = fsm_init(&my_fsm, STATE_IDLE, my_state_table, NULL);
+
+    if (status != FSM_OK)
+    {
+        printf("FSM init failed: %d\n", status);
+        while (1);
+    }
 
     /* TIM2 10ms 定时器初始化 */
-    TIM2_INT_Init(100,9600); 
+    TIM2_INT_Init(100,9600);
 
     /* 初始化按键 */
     Key_Init();
@@ -105,29 +120,26 @@ int main(void)
     /* 初始化充电连接引脚 */
     CHARG_GPIO_Init();
 
-    /* 初始化WS2812驱动 */
-    WS2812_Effects_Init();
-
-    /* 初始化ADC */
+    /* 初始化ADC (先于电池检测) */
     ADC_Init_Peripheral();
 
-    /* 初始化LED */
+    /* 初始化LED (用于低电量指示) */
     MultiLed_Init();
 
-    /* 检查电池电压 (自检三遍防止电压不准) */
-    System_BatVoltage = ADC_Get_Voltage();
-    printf("电池当前电压1 -> %d\n",System_BatVoltage);
+    /* 初始化WS2812硬件 (仅配置控制信号，不启动特效) */
+    WS2812_Effects_Init();
 
-    System_BatVoltage = ADC_Get_Voltage();
-    printf("电池当前电压2 -> %d\n",System_BatVoltage);
-
-    System_BatVoltage = ADC_Get_Voltage();
-    printf("电池当前电压3 -> %d\n",System_BatVoltage);
-
-    if(System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
+    /* 检查电池电压：多次采样取最后的值，等待分压电路稳定 */
+    for (uint8_t i = 0; i < LOW_BATTERY_SAMPLE_CNT; i++)
     {
-        // 电量过低闪烁5次后进入休眠模式
-        for(uint32_t i = 0; i < 5; i++)
+        System_BatVoltage = ADC_Get_Voltage();
+    }
+
+    printf("电池电压 --> %dmV\n", System_BatVoltage);
+
+    if (System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
+    {
+        for (uint32_t i = 0; i < 5; i++)
         {
             MultiLed_On(LED_ID_1);
             Delay_Ms(200);
@@ -135,16 +147,13 @@ int main(void)
             Delay_Ms(200);
         }
         printf("电池电压低,自动进入休眠模式。\n");
-        exti_key_int_init();
         SleepTimerCnt = SLEEP_TIMER;
+        SleepTimerSwitchFlag = ENABLE;
     }
     else
     {
-        printf("电池电压 --> %dmV\n",System_BatVoltage);
         printf("自检结束！\n");
     }
-
-    WS2812_Effects_Start(nove);
 
     while(1)
     {
@@ -165,6 +174,29 @@ int main(void)
     }
 }
 
+/*============================================================================*/
+/*                          静态辅助函数                                        */
+/*============================================================================*/
+
+static uint8_t check_low_battery_and_sleep(void)
+{
+    System_BatVoltage = ADC_Get_Voltage();
+    printf("bat_voltage -> %d\n", System_BatVoltage);
+
+    if (System_BatVoltage < ADC_SHUTDOWN_VOLTAGE)
+    {
+        printf("电池电压低,自动进入休眠模式。\n");
+        SleepTimerCnt = SLEEP_TIMER;
+        SleepTimerSwitchFlag = ENABLE;
+        return 1;
+    }
+    return 0;
+}
+
+/*============================================================================*/
+/*                      FSM 状态处理函数实现                                    */
+/*============================================================================*/
+
 void state_idle_handler(fsm_t * fsm, uint8_t event) 
 {
     /* 清零休眠计时器 */
@@ -172,37 +204,44 @@ void state_idle_handler(fsm_t * fsm, uint8_t event)
 
     switch (event) 
     {
-        case EVENT_SINGLE_CLICK: // 
+        case EVENT_SINGLE_CLICK:
         {
             printf("[IDLE] Button : Single Click\n");
 
-            uint16_t bat_voltage = ADC_Get_Voltage();
-            printf("bat_voltage -> %d\n", bat_voltage);
+            uint16_t voltage = ADC_Get_Voltage();
+            printf("bat_voltage -> %d\n", voltage);
 
-            /* 显示当前电量对应的LED灯 */
-            display_current_power(System_BatVoltage);
-
-            ADC_Set_EnablePin(DISABLE);
+            display_current_power(voltage);
             break;
         }
 
         case EVENT_DOUBLE_CLICK:
+        {
             printf("[IDLE] Button : Double Click\n");
+
+            if (check_low_battery_and_sleep())
+            {
+                break;
+            }
             break;
-
+        }
+ 
         case EVENT_LONG_CLICK:
-            /* 打开WS2812电源 */
-            GPIO_SetBits(GPIOA,GPIO_Pin_6); 
-            Delay_Ms(50);
+        {
+            if (check_low_battery_and_sleep())
+            {
+                break;
+            }
 
-            printf("DCDC 5V Power--ON \n");
+            /* 打开WS2812电源 */
+            ws2812_power_on_sequence();
 
             /* 切换至工作状态 */
             fsm_set_state(fsm,STATE_ACTIVE);
 
-            /* 更新WS2812显示 */
             switch_WS2812_Style(WS2812_style);
             break;
+        }
 
         default:
             printf("[IDLE] Ignore the event: %d\n", event);
@@ -224,7 +263,7 @@ void state_active_handler(fsm_t * fsm, uint8_t event)
         case EVENT_DOUBLE_CLICK:
             printf("[ACTIVE] Button : Double Click\n");
 
-            if(WS2812_style >= 5)
+            if(WS2812_style >= WS2812_STYLE_MAX - 1)
                 WS2812_style = 0;
             else 
                 WS2812_style++;
@@ -233,13 +272,8 @@ void state_active_handler(fsm_t * fsm, uint8_t event)
             break;
 
         case EVENT_LONG_CLICK:
-            printf("DCDC 5V Power--OFF \n");
-
-            /* 关闭ws2812显示 */
-            WS2812_Effects_Stop();
-
-            /* 关闭WS2812电源 */
-            GPIO_ResetBits(GPIOA,GPIO_Pin_6); 
+            /* 关闭ws2812显示和电源 */
+            ws2812_power_off_sequence();
 
             /* 切换至休眠状态 */
             fsm_set_state(fsm,STATE_IDLE);
@@ -304,40 +338,6 @@ void state_error_handler(fsm_t * fsm, uint8_t event)
         //     break;
         default:
             printf("[ERROR] Ignored event: %d (please send the STOP command first)\n", event);
-            break;
-    }
-}
-
-
-void switch_WS2812_Style(uint8_t style)
-{
-    switch (style) 
-    {
-        case 0:
-            WS2812_Effects_Start(static_style);
-            break;
-
-        case 1:
-            WS2812_Effects_Start(breathing);
-            break;
-
-        case 2:
-            WS2812_Effects_Start(chase);
-            break;
-
-        case 3:
-            WS2812_Effects_Start(random);
-            break;
-
-        case 4:
-            WS2812_Effects_Start(wave_params);
-            break;
-
-        case 5:
-            WS2812_Effects_Start(wave_fadein); 
-            break;
-
-        default:    
             break;
     }
 }

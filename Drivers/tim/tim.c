@@ -68,7 +68,7 @@ void TIM2_INT_Init(uint16_t arr, uint16_t psc)
     /* NVIC配置 */
     NVIC_InitStructure.NVIC_IRQChannel = TIM2_IRQn;              // TIM2中断通道
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;    // 抢占优先级
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 1;           // 子优先级
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority = 0;           // 子优先级
     NVIC_InitStructure.NVIC_IRQChannelCmd = ENABLE;              // 使能中断
     NVIC_Init(&NVIC_InitStructure);
 
