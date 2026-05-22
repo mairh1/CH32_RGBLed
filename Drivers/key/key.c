@@ -1,30 +1,25 @@
 /**
- * @file key.c
- * @brief 按键业务逻辑层实现文件
- * @details 基于multi_button中间件实现按键事件检测，通过回调函数
- *          将按键事件分发至FSM状态机。本文件仅包含业务逻辑，
- *          硬件操作通过key_hal.h接口完成。
- * @author Maiooo
+ * @file    key.c
+ * @brief   按键业务逻辑层实现文件
+ * @details 基于 multi_button 中间件实现按键事件检测，通过回调函数
+ *          将按键事件分发至 FSM 状态机。
+ * @author  Maiooo
  * @version 2.0
- * @date 2026-05-12
- *
- * This file is licensed under the terms of the WTFPL.
+ * @date    2026-05-12
  */
 
 #include "key.h"
 
-/** @brief 按键1的Button实例 */
+/** @brief 按键1 的 Button 实例 */
 static Button btn1;
 
 /**
- * @brief 按键1单击事件回调
- * @details 清零休眠计时器，若当前不处于充电状态则向FSM发送单击事件。
- *
- * @param btn 触发事件的按键对象指针
+ * @brief  按键1 单击事件回调
+ * @param  btn  触发事件的按键对象指针
  */
 static void btn1_single_click_handler(Button *btn)
 {
-    SleepTimerCnt = 0;
+    sleep_timer_cnt = 0;
 
     if (fsm_get_state(&my_fsm) != STATE_CHARG)
     {
@@ -33,14 +28,12 @@ static void btn1_single_click_handler(Button *btn)
 }
 
 /**
- * @brief 按键1双击事件回调
- * @details 清零休眠计时器，若当前不处于充电状态则向FSM发送双击事件。
- *
- * @param btn 触发事件的按键对象指针
+ * @brief  按键1 双击事件回调
+ * @param  btn  触发事件的按键对象指针
  */
 static void btn1_double_click_handler(Button *btn)
 {
-    SleepTimerCnt = 0;
+    sleep_timer_cnt = 0;
 
     if (fsm_get_state(&my_fsm) != STATE_CHARG)
     {
@@ -49,14 +42,12 @@ static void btn1_double_click_handler(Button *btn)
 }
 
 /**
- * @brief 按键1长按事件回调
- * @details 清零休眠计时器，若当前不处于充电状态则向FSM发送长按事件。
- *
- * @param btn 触发事件的按键对象指针
+ * @brief  按键1 长按事件回调
+ * @param  btn  触发事件的按键对象指针
  */
 static void btn1_long_press_start_handler(Button *btn)
 {
-    SleepTimerCnt = 0;
+    sleep_timer_cnt = 0;
 
     if (fsm_get_state(&my_fsm) != STATE_CHARG)
     {
@@ -65,18 +56,14 @@ static void btn1_long_press_start_handler(Button *btn)
 }
 
 /**
- * @brief 初始化按键模块
- * @details 按顺序完成：
- *          1. 调用HAL层初始化GPIO硬件
- *          2. 使用multi_button库初始化按键对象
- *          3. 绑定单击、双击、长按三种事件回调
- *          4. 启动按键检测
+ * @brief  初始化按键模块
+ * @details 初始化 GPIO 硬件、multi_button 按键对象并绑定事件回调
  */
-void Key_Init(void)
+void key_init(void)
 {
-    KEY_HAL_GPIO_Init();
+    key_hal_gpio_init();
 
-    button_init(&btn1, KEY_HAL_ReadLevel, Bit_RESET, Key_1);
+    button_init(&btn1, key_hal_read_level, Bit_RESET, KEY_1);
 
     button_attach(&btn1, BTN_SINGLE_CLICK, btn1_single_click_handler);
     button_attach(&btn1, BTN_DOUBLE_CLICK, btn1_double_click_handler);

@@ -1,11 +1,8 @@
 /**
- * @file ws2812.c
- * @brief WS2812 LED驱动源文件
+ * @file    ws2812.c
+ * @brief   WS2812 LED 驱动源文件
  * @version 2.0
- * @date 2026-02-05
- * 
- * @copyright Copyright (c) 2026
- * 
+ * @date    2026-02-05
  */
 
 #include "ws2812.h"
@@ -14,27 +11,69 @@
 #include <string.h>
 #include <stdio.h>
 
-/* 私有全局变量 ----------------------------------------------------------*/
 static volatile uint8_t dma_transfer_complete = 1;
 
 static uint16_t ws2812_buffer[WS2812_BUF_SIZE];
 
-static HSVColor_t led_colors[WS2812_NUM_LEDS];
+static hsv_color_t led_colors[WS2812_NUM_LEDS];
 
 static const uint8_t bit_to_pwm[2] = { WS2812_T0H_CYCLES, WS2812_T1H_CYCLES };
 
-/* 私有函数声明 ----------------------------------------------------------*/
-static void WS2812_HSVtoRGB(HSVColor_t hsv, RGBColor_t *rgb);
-static void WS2812_UpdateBuffer(void);
-static HSVColor_t WS2812_ClampHSV(HSVColor_t hsv);
+static hsv_color_t ws2812_clamp_hsv(hsv_color_t hsv);
+
+static void ws2812_hsv_to_rgb(hsv_color_t hsv, rgb_color_t *rgb)
+{
+    uint8_t region, remainder_p, p, q, t;
+
+    if (hsv.saturation == 0) {
+        rgb->r = hsv.value;
+        rgb->g = hsv.value;
+        rgb->b = hsv.value;
+        return;
+    }
+
+    region = (uint8_t)(hsv.hue / 60);
+    remainder_p = (uint8_t)((uint32_t)(hsv.hue % 60) * 255 / 60);
+
+    p = (uint8_t)((uint32_t)hsv.value * (255 - hsv.saturation) / 255);
+    q = (uint8_t)((uint32_t)hsv.value * (255 - ((uint32_t)hsv.saturation * remainder_p / 255)) / 255);
+    t = (uint8_t)((uint32_t)hsv.value * (255 - ((uint32_t)hsv.saturation * (255 - remainder_p) / 255)) / 255);
+
+    switch (region) {
+        case 0: rgb->r = hsv.value; rgb->g = t; rgb->b = p; break;
+        case 1: rgb->r = q; rgb->g = hsv.value; rgb->b = p; break;
+        case 2: rgb->r = p; rgb->g = hsv.value; rgb->b = t; break;
+        case 3: rgb->r = p; rgb->g = q; rgb->b = hsv.value; break;
+        case 4: rgb->r = t; rgb->g = p; rgb->b = hsv.value; break;
+        default: rgb->r = hsv.value; rgb->g = p; rgb->b = q; break;
+    }
+}
+
+static void ws2812_update_buffer(void)
+{
+    uint32_t buf_idx = 0;
+    rgb_color_t rgb;
+
+    for (uint16_t led = 0; led < WS2812_NUM_LEDS; led++)
+    {
+        ws2812_hsv_to_rgb(led_colors[led], &rgb);
+
+        for (int8_t bit = 7; bit >= 0; bit--)
+            ws2812_buffer[buf_idx++] = bit_to_pwm[(rgb.g >> bit) & 1];
+        for (int8_t bit = 7; bit >= 0; bit--)
+            ws2812_buffer[buf_idx++] = bit_to_pwm[(rgb.r >> bit) & 1];
+        for (int8_t bit = 7; bit >= 0; bit--)
+            ws2812_buffer[buf_idx++] = bit_to_pwm[(rgb.b >> bit) & 1];
+    }
+
+    for (uint16_t i = 0; i < WS2812_RESET_CYCLES; i++)
+        ws2812_buffer[buf_idx++] = 0;
+}
 
 /**
- * @brief 限制HSV颜色范围
- * 
- * @param hsv 输入HSV颜色
- * @return 限制后的HSV颜色
+ * @brief  限制 HSV 颜色范围
  */
-static HSVColor_t WS2812_ClampHSV(HSVColor_t hsv)
+static hsv_color_t ws2812_clamp_hsv(hsv_color_t hsv)
 {
     hsv.hue = hsv.hue % 360;
     if (hsv.saturation > 255) hsv.saturation = 255;
@@ -43,55 +82,55 @@ static HSVColor_t WS2812_ClampHSV(HSVColor_t hsv)
 }
 
 /**
- * @brief WS2812驱动初始化
+ * @brief  WS2812 驱动初始化
  */
-void WS2812_Init(void)
-{ 
-    WS2812_GPIO_Init();
-    WS2812_TIM_Init();
-    WS2812_DMA_Init();
-    
+void ws2812_init(void)
+{
+    ws2812_gpio_init();
+    ws2812_tim_init();
+    ws2812_dma_init();
+
     memset(led_colors, 0, sizeof(led_colors));
-    
-    WS2812_UpdateBuffer();
-    WS2812_Update();
+
+    ws2812_update_buffer();
+    ws2812_update();
 }
 
 /**
- * @brief 设置单个LED的HSV颜色
+ * @brief  设置单个 LED 的 HSV 颜色
  */
-void WS2812_SetHSV(uint16_t index, HSVColor_t hsv)
+void ws2812_set_hsv(uint16_t index, hsv_color_t hsv)
 {
-    if (index >= WS2812_NUM_LEDS) 
+    if (index >= WS2812_NUM_LEDS)
         return;
-    
-    led_colors[index] = WS2812_ClampHSV(hsv);
+
+    led_colors[index] = ws2812_clamp_hsv(hsv);
 }
 
 /**
- * @brief 设置所有LED的HSV颜色
+ * @brief  设置所有 LED 的 HSV 颜色
  */
-void WS2812_SetAllHSV(HSVColor_t hsv)
+void ws2812_set_all_hsv(hsv_color_t hsv)
 {
-    hsv = WS2812_ClampHSV(hsv);
-    
-    for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++) 
+    hsv = ws2812_clamp_hsv(hsv);
+
+    for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
         led_colors[i] = hsv;
 }
 
 /**
- * @brief 设置单个LED的RGB颜色
+ * @brief  设置单个 LED 的 RGB 颜色
  */
-void WS2812_SetRGB(uint16_t index, RGBColor_t rgb)
+void ws2812_set_rgb(uint16_t index, rgb_color_t rgb)
 {
-    if (index >= WS2812_NUM_LEDS) 
+    if (index >= WS2812_NUM_LEDS)
         return;
-    
-    HSVColor_t hsv;
+
+    hsv_color_t hsv;
     hsv.hue = 0;
     hsv.saturation = 0;
     hsv.value = rgb.r;
-    
+
     if (rgb.r == rgb.g && rgb.g == rgb.b)
     {
         hsv.hue = 0;
@@ -103,207 +142,135 @@ void WS2812_SetRGB(uint16_t index, RGBColor_t rgb)
         uint8_t rgb_max = rgb.r > rgb.g ? (rgb.r > rgb.b ? rgb.r : rgb.b) : (rgb.g > rgb.b ? rgb.g : rgb.b);
         uint8_t rgb_min = rgb.r < rgb.g ? (rgb.r < rgb.b ? rgb.r : rgb.b) : (rgb.g < rgb.b ? rgb.g : rgb.b);
         uint8_t delta = rgb_max - rgb_min;
-        
+
         hsv.value = rgb_max;
         hsv.saturation = (uint8_t)((uint16_t)delta * 255 / rgb_max);
-        
+
         if (rgb_max == rgb.r)
             hsv.hue = (uint16_t)(rgb.g - rgb.b) * 60 / delta;
         else if (rgb_max == rgb.g)
             hsv.hue = 120 + (uint16_t)(rgb.b - rgb.r) * 60 / delta;
         else
             hsv.hue = 240 + (uint16_t)(rgb.r - rgb.g) * 60 / delta;
-        
+
         if ((int16_t)hsv.hue < 0)
             hsv.hue += 360;
     }
-    
-    led_colors[index] = WS2812_ClampHSV(hsv);
+
+    led_colors[index] = ws2812_clamp_hsv(hsv);
 }
 
 /**
- * @brief 设置所有LED的RGB颜色
+ * @brief  设置所有 LED 的 RGB 颜色
  */
-void WS2812_SetAllRGB(RGBColor_t rgb)
+void ws2812_set_all_rgb(rgb_color_t rgb)
 {
     for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
-        WS2812_SetRGB(i, rgb);
+        ws2812_set_rgb(i, rgb);
 }
 
 /**
- * @brief 清除所有LED（关闭）
+ * @brief  清除所有 LED（关闭）
  */
-void WS2812_ClearAll(void)
+void ws2812_clear_all(void)
 {
-    HSVColor_t black = {0, 0, 0};
-    WS2812_SetAllHSV(black);
+    hsv_color_t black = {0, 0, 0};
+    ws2812_set_all_hsv(black);
 }
 
 /**
- * @brief LED灯串亮度从零渐变到目标值（定点运算）
+ * @brief  LED 灯串亮度从零渐变到目标值（定点运算）
  */
-void WS2812_BrightnessFadeIn(HSVColor_t target_hsv, uint16_t steps, uint16_t delay_ms)
-{
-    if (steps == 0) 
-        steps = 1;
-    
-    target_hsv = WS2812_ClampHSV(target_hsv);
-    
-    for (uint16_t step = 0; step <= steps; step++) 
-    {
-        for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++) 
-        {
-            HSVColor_t current_color;
-            current_color.hue = target_hsv.hue;
-            current_color.saturation = target_hsv.saturation;
-            current_color.value = (uint8_t)((uint32_t)target_hsv.value * step / steps);
-            
-            WS2812_SetHSV(i, current_color);
-        }
-        
-        WS2812_Update();
-        
-        if (delay_ms > 0) 
-            Delay_Ms(delay_ms);
-    }
-}
-
-/**
- * @brief LED灯串亮度渐变熄灭（定点运算）
- */
-void WS2812_FadeOut(uint16_t steps, uint16_t delay_ms)
-{
-    if (steps == 0) 
-        steps = 1;  
-    
-    HSVColor_t current_colors[WS2812_NUM_LEDS];
-    for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++) 
-        current_colors[i] = led_colors[i];
-    
-    for (uint16_t step = 1; step <= steps; step++) 
-    {
-        for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++) 
-        {
-            HSVColor_t hsv = current_colors[i];
-            hsv.value = (uint8_t)((uint32_t)current_colors[i].value * (steps - step) / steps);
-            WS2812_SetHSV(i, hsv);
-        }
-        
-        WS2812_Update();
-        
-        if (delay_ms > 0) 
-            Delay_Ms(delay_ms);
-    }
-    
-    WS2812_ClearAll();
-    WS2812_Update();
-}
-
-/**
- * @brief 单个LED亮度从零渐变到目标值（定点运算）
- */
-void WS2812_LED_BrightnessFadeIn(uint16_t index, HSVColor_t target_hsv, 
-                                  uint16_t steps, uint16_t delay_ms)
-{
-    if (index >= WS2812_NUM_LEDS || steps == 0)
-        return;
-    
-    target_hsv = WS2812_ClampHSV(target_hsv);
-    
-    for (uint16_t step = 0; step <= steps; step++) 
-    {
-        HSVColor_t current_color;
-        current_color.hue = target_hsv.hue;
-        current_color.saturation = target_hsv.saturation;
-        current_color.value = (uint8_t)((uint32_t)target_hsv.value * step / steps);
-        
-        WS2812_SetHSV(index, current_color);
-        WS2812_Update();
-        
-        if (delay_ms > 0) 
-            Delay_Ms(delay_ms);
-    }
-}
-
-/**
- * @brief 渐变设置所有LED的颜色（定点运算 + 最短弧色相插值）
- */
-void WS2812_FadeToColor(HSVColor_t target_hsv, uint16_t steps, uint16_t delay_ms)
+void ws2812_brightness_fade_in(hsv_color_t target_hsv, uint16_t steps, uint16_t delay_ms)
 {
     if (steps == 0)
         steps = 1;
-    
-    HSVColor_t start_colors[WS2812_NUM_LEDS];
-    for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
-        start_colors[i] = led_colors[i];
-    
-    target_hsv = WS2812_ClampHSV(target_hsv);
-    
+
+    target_hsv = ws2812_clamp_hsv(target_hsv);
+
     for (uint16_t step = 0; step <= steps; step++)
     {
         for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
         {
-            HSVColor_t hsv;
-            
-            int16_t delta_hue = (int16_t)target_hsv.hue - (int16_t)start_colors[i].hue;
-            if (delta_hue > 180)  delta_hue -= 360;
-            if (delta_hue < -180) delta_hue += 360;
-            
-            hsv.hue = (uint16_t)((int32_t)start_colors[i].hue + 
-                                  (int32_t)delta_hue * step / steps + 360) % 360;
-            hsv.saturation = (uint8_t)((uint32_t)start_colors[i].saturation + 
-                                       (int32_t)((int16_t)target_hsv.saturation - (int16_t)start_colors[i].saturation) * step / steps);
-            hsv.value = (uint8_t)((uint32_t)start_colors[i].value + 
-                                   (int32_t)((int16_t)target_hsv.value - (int16_t)start_colors[i].value) * step / steps);
-            
-            WS2812_SetHSV(i, hsv);
+            hsv_color_t cur;
+            cur.hue = target_hsv.hue;
+            cur.saturation = target_hsv.saturation;
+            cur.value = (uint8_t)((uint32_t)target_hsv.value * step / steps);
+
+            ws2812_set_hsv(i, cur);
         }
-        
-        WS2812_Update();
-        
-        if (delay_ms > 0) 
+
+        ws2812_update();
+
+        if (delay_ms > 0)
             Delay_Ms(delay_ms);
     }
 }
 
 /**
- * @brief 更新LED显示（带DMA超时保护）
+ * @brief  LED 灯串亮度渐变熄灭（定点运算）
  */
-void WS2812_Update(void)
+void ws2812_fade_out(uint16_t steps, uint16_t delay_ms)
 {
-    uint32_t timeout = 100000;
-    while (!dma_transfer_complete) 
+    if (steps == 0)
+        steps = 1;
+
+    hsv_color_t cur_colors[WS2812_NUM_LEDS];
+    for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
+        cur_colors[i] = led_colors[i];
+
+    for (uint16_t step = 1; step <= steps; step++)
     {
-        if (--timeout == 0)
+        for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
         {
-            dma_transfer_complete = 1;
-            break;
+            hsv_color_t hsv = cur_colors[i];
+            hsv.value = (uint8_t)((uint32_t)cur_colors[i].value * (steps - step) / steps);
+            ws2812_set_hsv(i, hsv);
         }
+
+        ws2812_update();
+
+        if (delay_ms > 0)
+            Delay_Ms(delay_ms);
     }
-    
-    DMA_Cmd(DMA1_Channel5, DISABLE);
-    TIM_Cmd(WS2812_TIM, DISABLE);
-    
-    WS2812_UpdateBuffer();
-    
+
+    ws2812_clear_all();
+    ws2812_update();
+}
+
+/**
+ * @brief  更新 LED 显示
+ * @details 将内存中的颜色数据转换并发送到 LED 灯带
+ */
+void ws2812_update(void)
+{
+    while (dma_transfer_complete == 0);
+
     dma_transfer_complete = 0;
+
+    ws2812_update_buffer();
+
+    DMA_Cmd(DMA1_Channel5, DISABLE);
     DMA_SetCurrDataCounter(DMA1_Channel5, WS2812_BUF_SIZE);
     DMA_Cmd(DMA1_Channel5, ENABLE);
+
+    TIM_Cmd(WS2812_TIM, DISABLE);
+    TIM_SetCounter(WS2812_TIM, 0);
     TIM_Cmd(WS2812_TIM, ENABLE);
 }
 
 /**
- * @brief 获取LED数量
+ * @brief  获取 LED 数量
  */
-uint16_t WS2812_GetNumLeds(void)
+uint16_t ws2812_get_num_leds(void)
 {
     return WS2812_NUM_LEDS;
 }
 
 /**
- * @brief 获取单个LED的HSV颜色
+ * @brief  获取单个 LED 的 HSV 颜色
  */
-void WS2812_GetHSV(uint16_t index, HSVColor_t *hsv)
+void ws2812_get_hsv(uint16_t index, hsv_color_t *hsv)
 {
     if (index >= WS2812_NUM_LEDS || hsv == NULL)
         return;
@@ -312,121 +279,94 @@ void WS2812_GetHSV(uint16_t index, HSVColor_t *hsv)
 }
 
 /**
- * @brief 获取DMA传输缓冲区指针
+ * @brief  获取 DMA 传输缓冲区指针
  */
-uint16_t* WS2812_GetBuffer(void)
+uint16_t* ws2812_get_buffer(void)
 {
     return ws2812_buffer;
 }
 
 /**
- * @brief 通知DMA传输完成
+ * @brief  通知 DMA 传输完成
  */
-void WS2812_NotifyDmaComplete(void)
+void ws2812_notify_dma_complete(void)
 {
     dma_transfer_complete = 1;
 }
 
 /**
- * @brief HSV转RGB颜色
+ * @brief  单个 LED 亮度从零渐变到目标值
  */
-static void WS2812_HSVtoRGB(HSVColor_t hsv, RGBColor_t *rgb)
+void ws2812_led_brightness_fade_in(uint16_t index, hsv_color_t target_hsv,
+                                   uint16_t steps, uint16_t delay_ms)
 {
-    uint8_t region, remainder, p, q, t;
-    uint16_t h = hsv.hue;
-    uint8_t s = hsv.saturation;
-    uint8_t v = hsv.value;
+    if (steps == 0) steps = 1;
+    if (index >= WS2812_NUM_LEDS) return;
 
-    if (s == 0) {
-        rgb->r = v;
-        rgb->g = v;
-        rgb->b = v;
-        return;
-    }
+    target_hsv = ws2812_clamp_hsv(target_hsv);
 
-    region = h / 60;
-    remainder = (h % 60) * 4;
+    for (uint16_t step = 0; step <= steps; step++)
+    {
+        hsv_color_t cur;
+        cur.hue = target_hsv.hue;
+        cur.saturation = target_hsv.saturation;
+        cur.value = (uint8_t)((uint32_t)target_hsv.value * step / steps);
 
-    p = (v * (255 - s)) >> 8;
-    q = (v * (255 - ((s * remainder) >> 8))) >> 8;
-    t = (v * (255 - ((s * (255 - remainder)) >> 8))) >> 8;
+        ws2812_set_hsv(index, cur);
+        ws2812_update();
 
-    switch (region) {
-        case 0:
-            rgb->r = v; rgb->g = t; rgb->b = p;
-            break;
-        case 1:
-            rgb->r = q; rgb->g = v; rgb->b = p;
-            break;
-        case 2:
-            rgb->r = p; rgb->g = v; rgb->b = t;
-            break;
-        case 3:
-            rgb->r = p; rgb->g = q; rgb->b = v;
-            break;
-        case 4:
-            rgb->r = t; rgb->g = p; rgb->b = v;
-            break;
-        default:
-            rgb->r = v; rgb->g = p; rgb->b = q;
-            break;
+        if (delay_ms > 0)
+            Delay_Ms(delay_ms);
     }
 }
 
 /**
- * @brief 更新DMA缓冲区（查表优化）
+ * @brief  渐变设置所有 LED 的颜色
  */
-static void WS2812_UpdateBuffer(void)
+void ws2812_fade_to_color(hsv_color_t target_hsv, uint16_t steps, uint16_t delay_ms)
 {
-    uint32_t buf_index = 0;
-    
-    for (uint16_t led = 0; led < WS2812_NUM_LEDS; led++) 
+    if (steps == 0) steps = 1;
+
+    target_hsv = ws2812_clamp_hsv(target_hsv);
+
+    hsv_color_t start_colors[WS2812_NUM_LEDS];
+    for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
+        start_colors[i] = led_colors[i];
+
+    for (uint16_t step = 0; step <= steps; step++)
     {
-        RGBColor_t rgb;
-        
-        WS2812_HSVtoRGB(led_colors[led], &rgb);
-        
-        uint32_t color_data = ((uint32_t)rgb.g << 16) | 
-                              ((uint32_t)rgb.r << 8) | 
-                               (uint32_t)rgb.b;
-        
-        for (int8_t bit = 23; bit >= 0; bit--) 
+        for (uint16_t i = 0; i < WS2812_NUM_LEDS; i++)
         {
-            ws2812_buffer[buf_index++] = bit_to_pwm[(color_data >> bit) & 1];
+            hsv_color_t cur;
+            cur.hue = start_colors[i].hue +
+                (uint16_t)((int16_t)(target_hsv.hue - start_colors[i].hue) * step / steps);
+            cur.saturation = start_colors[i].saturation +
+                (uint8_t)((int16_t)(target_hsv.saturation - start_colors[i].saturation) * step / steps);
+            cur.value = start_colors[i].value +
+                (uint8_t)((int16_t)(target_hsv.value - start_colors[i].value) * step / steps);
+            ws2812_set_hsv(i, cur);
         }
-    }
-    
-    for (uint16_t i = 0; i < WS2812_RESET_CYCLES; i++) 
-    {
-        ws2812_buffer[buf_index++] = 0;
+        ws2812_update();
+
+        if (delay_ms > 0)
+            Delay_Ms(delay_ms);
     }
 }
-
-/*============================================================================*/
-/*                          电源时序控制                                        */
-/*============================================================================*/
-
-/** @brief WS2812 电源开启后的稳定等待时间 (ms) */
-#define WS2812_POWERON_DELAY_MS 50
 
 /**
  * @brief  WS2812 电源开启时序
- * @details 打开 DCDC 电源后等待电压稳定，再继续后续操作
  */
 void ws2812_power_on_sequence(void)
 {
-    WS2812_PowerOn();
-    Delay_Ms(WS2812_POWERON_DELAY_MS);
-    printf("DCDC 5V Power--ON \n");
+    ws2812_power_on();
+    Delay_Ms(5);
 }
 
 /**
  * @brief  WS2812 电源关闭时序
- * @details 先停止特效，再关闭 DCDC 电源
  */
 void ws2812_power_off_sequence(void)
 {
-    WS2812_Effects_Stop();
-    WS2812_PowerOff();
-    printf("DCDC 5V Power--OFF \n");
+    ws2812_effects_stop();
+    ws2812_power_off();
 }

@@ -1,13 +1,11 @@
 /**
- * @file led_hal.h
- * @brief LED硬件抽象层头文件
- * @details 封装LED相关的MCU底层GPIO操作，屏蔽硬件差异，
+ * @file    led_hal.h
+ * @brief   LED 硬件抽象层头文件
+ * @details 封装 LED 相关的 MCU 底层 GPIO 操作，屏蔽硬件差异，
  *          为上层业务逻辑提供统一的硬件访问接口。
- * @author Maiooo
+ * @author  Maiooo
  * @version 2.0
- * @date 2026-05-12
- *
- * This file is licensed under the terms of the WTFPL.
+ * @date    2026-05-12
  */
 
 #ifndef LED_HAL_H
@@ -17,37 +15,30 @@
 #include <stdbool.h>
 
 /**
- * @defgroup LED_HAL LED硬件抽象层
- * @brief MCU底层GPIO驱动，提供LED硬件初始化和状态控制功能
+ * @defgroup LED_HAL  LED 硬件抽象层
+ * @brief   MCU 底层 GPIO 驱动
  * @{
  */
 
-/**
- * @name LED GPIO硬件配置
- * @{
- */
-#define LED_GPIO_GROUP          GPIOA               /**< LED GPIO端口组 */
-#define LED_GPIO_CLK            RCC_PB2Periph_GPIOA /**< GPIO外设时钟 */
-/** @} */
+/** @brief LED GPIO 端口组 */
+#define LED_GPIO_GROUP          GPIOA
+/** @brief LED GPIO 外设时钟 */
+#define LED_GPIO_CLK            RCC_PB2Periph_GPIOA
 
-/**
- * @name LED GPIO引脚定义
- * @{
- */
-#define LED1_GPIO_PIN           GPIO_Pin_2          /**< LED1 GPIO引脚 */
-#define LED2_GPIO_PIN           GPIO_Pin_3          /**< LED2 GPIO引脚 */
-#define LED3_GPIO_PIN           GPIO_Pin_4          /**< LED3 GPIO引脚 */
-#define LED4_GPIO_PIN           GPIO_Pin_5          /**< LED4 GPIO引脚 */
-/** @} */
+/** @brief LED1 GPIO 引脚 */
+#define LED1_GPIO_PIN           GPIO_Pin_2
+/** @brief LED2 GPIO 引脚 */
+#define LED2_GPIO_PIN           GPIO_Pin_3
+/** @brief LED3 GPIO 引脚 */
+#define LED3_GPIO_PIN           GPIO_Pin_4
+/** @brief LED4 GPIO 引脚 */
+#define LED4_GPIO_PIN           GPIO_Pin_5
 
-/**
- * @brief LED硬件数量
- */
+/** @brief LED 硬件数量 */
 #define LED_HW_COUNT            4
 
 /**
- * @brief LED编号枚举
- * @details 定义系统中所有的LED硬件标识，对应PA2-PA5引脚
+ * @brief LED 编号枚举
  */
 typedef enum {
     LED_ID_1 = 0,   /**< LED1 (PA2) */
@@ -57,19 +48,17 @@ typedef enum {
 } LedId;
 
 /**
- * @brief 初始化LED硬件（GPIO）
- * @details 配置PA2-PA5为推挽输出模式，初始状态全部熄灭（低电平熄灭，高电平点亮）
+ * @brief  初始化 LED 硬件（GPIO）
+ * @details 配置 PA2-PA5 为推挽输出模式，初始状态全部熄灭
  */
-void LED_HAL_GPIO_Init(void);
+void led_hal_gpio_init(void);
 
 /**
- * @brief 硬件层设置单个LED状态
- * @details 通过GPIO寄存器直接控制LED亮灭，无业务逻辑
- *
- * @param led_id LED编号
- * @param state true为点亮，false为熄灭
+ * @brief  硬件层设置单个 LED 状态
+ * @param  led_id  LED 编号
+ * @param  state   true 为点亮，false 为熄灭
  */
-void LED_HAL_SetState(LedId led_id, bool state);
+void led_hal_set_state(LedId led_id, bool state);
 
 /** @} */
 

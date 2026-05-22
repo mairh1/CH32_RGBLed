@@ -1,13 +1,11 @@
 /**
- * @file key_hal.h
- * @brief 按键硬件抽象层头文件
- * @details 封装按键相关的MCU底层GPIO操作，屏蔽硬件差异，
+ * @file    key_hal.h
+ * @brief   按键硬件抽象层头文件
+ * @details 封装按键相关的 MCU 底层 GPIO 操作，屏蔽硬件差异，
  *          为上层业务逻辑提供统一的硬件访问接口。
- * @author Maiooo
+ * @author  Maiooo
  * @version 2.0
- * @date 2026-05-12
- *
- * This file is licensed under the terms of the WTFPL.
+ * @date    2026-05-12
  */
 
 #ifndef KEY_HAL_H
@@ -17,51 +15,47 @@
 #include <stdbool.h>
 
 /**
- * @defgroup KEY_HAL 按键硬件抽象层
- * @brief MCU底层GPIO驱动，提供按键硬件初始化和电平读取功能
+ * @defgroup KEY_HAL  按键硬件抽象层
+ * @brief   MCU 底层 GPIO 驱动
  * @{
  */
 
-/**
- * @name 按键GPIO硬件配置
- * @{
- */
-#define KEY_GPIO_GROUP          GPIOB           /**< 按键GPIO端口组 */
-#define KEY_GPIO_CLK            RCC_PB2Periph_GPIOB /**< GPIO外设时钟 */
-#define KEY_GPIO_PIN            GPIO_Pin_0      /**< 按键GPIO引脚 */
-/** @} */
+/** @brief 按键 GPIO 端口组 */
+#define KEY_GPIO_GROUP          GPIOB
+/** @brief 按键 GPIO 外设时钟 */
+#define KEY_GPIO_CLK            RCC_PB2Periph_GPIOB
+/** @brief 按键 GPIO 引脚 */
+#define KEY_GPIO_PIN            GPIO_Pin_0
+
+/** @brief 按键外部中断线 */
+#define KEY_EXTI_LINE           EXTI_Line0
+/** @brief 按键外部中断向量号 */
+#define KEY_EXTI_LINE_IRQn      EXTI0_IRQn
+/** @brief 按键端口源 */
+#define KEY_PORT_SOURCE         GPIO_PortSourceGPIOB
+/** @brief 按键引脚源 */
+#define KEY_PIN_SOURCE          GPIO_PinSource0
 
 /**
- * @name 按键EXTI中断配置（备用）
- * @{
- */
-#define KEY_EXTI_LINE           EXTI_Line0      /**< 外部中断线 */
-#define KEY_EXTI_LINE_IRQn      EXTI0_IRQn      /**< 外部中断线中断向量号 */
-#define KEY_PORT_SOURCE         GPIO_PortSourceGPIOB /**< 端口源 */
-#define KEY_PIN_SOURCE          GPIO_PinSource0 /**< 引脚源 */
-/** @} */
-
-/**
- * @brief 按键GPIO引脚电平值
+ * @brief 按键 GPIO 引脚电平值
  */
 typedef enum {
-    KEY_LEVEL_RELEASED = 1,     /**< 按键释放（高电平） */
-    KEY_LEVEL_PRESSED  = 0      /**< 按键按下（低电平） */
-} KEY_Level_t;
+    KEY_LEVEL_RELEASED = 1,   /**< 按键释放（高电平） */
+    KEY_LEVEL_PRESSED  = 0    /**< 按键按下（低电平） */
+} key_level_t;
 
 /**
- * @brief 初始化按键硬件（GPIO）
- * @details 配置按键GPIO引脚为上拉输入模式，使能外设时钟
+ * @brief  初始化按键硬件（GPIO）
+ * @details 配置按键 GPIO 引脚为上拉输入模式，使能外设时钟
  */
-void KEY_HAL_GPIO_Init(void);
+void key_hal_gpio_init(void);
 
 /**
- * @brief 读取按键GPIO电平
- * @details 读取指定按键ID对应的GPIO引脚电平状态
- * @param button_id 按键ID标识
- * @return 0: 按键按下(active电平), 1: 按键释放(inactive电平)
+ * @brief  读取按键 GPIO 电平
+ * @param  button_id  按键 ID 标识
+ * @retval 0: 按键按下(active电平), 1: 按键释放(inactive电平)
  */
-uint8_t KEY_HAL_ReadLevel(uint8_t button_id);
+uint8_t key_hal_read_level(uint8_t button_id);
 
 /** @} */
 

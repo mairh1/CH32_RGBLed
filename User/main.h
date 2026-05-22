@@ -2,8 +2,8 @@
  * @file    main.h
  * @brief   主模块头文件
  * @details 集中包含所有外设/中间件头文件，定义全局状态机实例与状态/事件枚举，
- *          声明状态处理函数。
- *          本文件是项目的顶层头文件，各业务模块通过包含 main.h 访问全局资源。
+ *          声明状态处理函数。本文件是项目的顶层头文件，各业务模块通过包含
+ *          main.h 访问全局资源。
  * @author  Maiooo
  * @version 2.0
  * @date    2026-05-19
@@ -55,19 +55,11 @@
 /*                          全局变量声明                                        */
 /*============================================================================*/
 
-/**
- * @brief 系统主状态机实例
- * @details 由 fsm 中间件管理，在 main.c 中定义，业务模块通过此实例切换状态和分发事件。
- * @see    fsm_init, fsm_dispatch_event, fsm_set_state
- */
+/** @brief 系统主状态机实例 */
 extern fsm_t my_fsm;
 
-/**
- * @brief 系统电池电压（mV）
- * @details 由 ADC 模块周期性更新，各业务模块通过读取此变量获取当前电压值。
- * @note   单位：mV，典型范围 2500 ~ 4200 mV
- */
-extern uint16_t System_BatVoltage;
+/** @brief 系统电池电压（mV） */
+extern uint16_t system_bat_voltage;
 
 /*============================================================================*/
 /*                          状态枚举定义                                        */
@@ -116,7 +108,7 @@ typedef enum {
  * @param  event  触发的事件值
  * @note   该状态下：单击显示电量，双击检测低电量后休眠，长按启动 WS2812
  */
-void state_idle_handler(fsm_t * fsm, uint8_t event);
+void main_state_idle(fsm_t *fsm, uint8_t event);
 
 /**
  * @brief  工作状态处理函数
@@ -124,7 +116,7 @@ void state_idle_handler(fsm_t * fsm, uint8_t event);
  * @param  event  触发的事件值
  * @note   该状态下：双击切换特效，长按关闭 WS2812 返回空闲状态
  */
-void state_active_handler(fsm_t * fsm, uint8_t event);
+void main_state_active(fsm_t *fsm, uint8_t event);
 
 /**
  * @brief  充电状态处理函数
@@ -133,13 +125,13 @@ void state_active_handler(fsm_t * fsm, uint8_t event);
  * @note   该状态下：EVENT_START 禁用休眠和 WS2812、开启 ADC 周期采样；
  *                  EVENT_STOP 恢复休眠、关闭 LED
  */
-void state_charg_handler(fsm_t * fsm, uint8_t event);
+void main_state_charg(fsm_t *fsm, uint8_t event);
 
 /**
  * @brief  错误状态处理函数
  * @param  fsm    状态机实例指针
  * @param  event  触发的事件值
  */
-void state_error_handler(fsm_t * fsm, uint8_t event);
+void main_state_error(fsm_t *fsm, uint8_t event);
 
 #endif /* MAIN_H */

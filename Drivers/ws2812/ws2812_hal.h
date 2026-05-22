@@ -1,10 +1,8 @@
 /**
- * @file ws2812_hal.h
- * @brief WS2812 LED驱动头文件
+ * @file    ws2812_hal.h
+ * @brief   WS2812 LED 驱动 HAL 头文件
  * @version 1.0
- * @date 2024-01-15
- * 
- * @copyright Copyright (c) 2024
+ * @date    2024-01-15
  */
 
 #ifndef WS2812_HAL_H
@@ -12,44 +10,41 @@
 
 #include "ch32l103.h"
 
-/* 硬件配置 --------------------------------------------------------------*/
+/** @brief 数据引脚 */
+#define WS2812_DATA_PIN        GPIO_Pin_8
+/** @brief 数据端口 */
+#define WS2812_DATA_PORT       GPIOA
+/** @brief 使用的定时器 */
+#define WS2812_TIM             TIM1
+
+/** @brief 电源控制引脚 */
+#define WS2812_POWER_PIN       GPIO_Pin_6
+/** @brief 电源控制端口 */
+#define WS2812_POWER_PORT      GPIOA
 
 /**
- * @brief WS2812硬件引脚及外设配置
- * @note 根据实际硬件连接调整引脚定义
+ * @brief  GPIO 初始化
  */
-#define WS2812_DATA_PIN        GPIO_Pin_8  /**< 数据引脚           */
-#define WS2812_DATA_PORT       GPIOA       /**< 数据端口           */
-#define WS2812_TIM             TIM1        /**< 使用的定时器       */
-
-#define WS2812_POWER_PIN       GPIO_Pin_6  /**< 电源控制引脚       */
-#define WS2812_POWER_PORT      GPIOA       /**< 电源控制端口       */
-
-/* 硬件初始化函数声明 ----------------------------------------------------*/
+void ws2812_gpio_init(void);
 
 /**
- * @brief GPIO初始化
+ * @brief  定时器初始化
  */
-void WS2812_GPIO_Init(void);
+void ws2812_tim_init(void);
 
 /**
- * @brief 定时器初始化
+ * @brief  DMA 初始化
  */
-void WS2812_TIM_Init(void);
+void ws2812_dma_init(void);
 
 /**
- * @brief DMA初始化
+ * @brief  关闭 WS2812 电源
  */
-void WS2812_DMA_Init(void);
+void ws2812_power_off(void);
 
 /**
- * @brief 关闭WS2812电源
+ * @brief  打开 WS2812 电源
  */
-void WS2812_PowerOff(void);
-
-/**
- * @brief 打开WS2812电源
- */
-void WS2812_PowerOn(void);
+void ws2812_power_on(void);
 
 #endif /* WS2812_HAL_H */
