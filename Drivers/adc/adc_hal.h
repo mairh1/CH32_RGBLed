@@ -52,6 +52,12 @@
 /** @brief 采样补偿值（单位：mV） */
 #define ADC_SAMPLING_COMPENSATION   0
 
+/** @brief 内部 VREFINT 标称电压（mV），CH32L103 典型值 1200mV */
+#define ADC_VREFINT_MV               1200U
+
+/** @brief 内部参考电压 ADC 通道 */
+#define ADC_VREFINT_CHANNEL          ADC_Channel_17
+
 /** @} */
 
 /**

@@ -41,6 +41,26 @@ void charg_check_state(void)
 
             charg.tick_cnt = 0;
 
+            led_display_charging_reset();
+
+            system_bat_voltage = adc_get_voltage();
+
+            if (system_bat_voltage < LOW_BATTERY_THRESHOLD_MV)
+            {
+                multi_led_blink_times(LED_ID_1, 500, LOW_BATTERY_BLINK_COUNT);
+            }
+            else
+            {
+                uint8_t count = led_get_power_level(system_bat_voltage);
+                for (uint8_t i = 0; i < LED_COUNT; i++)
+                {
+                    if (i < count)
+                        multi_led_on_for((LedId)i, POWER_DISPLAY_DURATION_MS);
+                    else
+                        multi_led_off((LedId)i);
+                }
+            }
+
             return;
         }
 

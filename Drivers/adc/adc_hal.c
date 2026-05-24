@@ -115,6 +115,8 @@ void adc_init_base(void)
 
     ADC_Cmd(ADC_INSTANCE, ENABLE);
 
+    ADC_TempSensorVrefintCmd(ENABLE);
+
     ADC_FIFO_Cmd(ADC_INSTANCE, ENABLE);
 
     ADC_BufferCmd(ADC_INSTANCE, DISABLE);

@@ -67,7 +67,10 @@ uint16_t adc_apply_calibration(int16_t raw_value)
 }
 
 /**
- * @brief  获取 ADC 通道1 的电压值（DMA 模式，完整流程）
+ * @brief  获取 ADC 的电压值（mV），使用内部 VREFINT 校准
+ * @details 先通过 DMA 采样电池通道获取原始 ADC 值，再单次采样内部
+ *          VREFINT（通道 17）反算真实 VDDA，最终用真实 VDDA 换算电压。
+ *          若 VREFINT 采样异常则回退到固定参考电压 ADC_VREF_MV。
  * @retval 电压值（单位：mV），超时返回 0
  */
 uint16_t adc_get_voltage(void)
@@ -82,16 +85,30 @@ uint16_t adc_get_voltage(void)
     {
         if (--timeout == 0)
         {
-            // printf("timeout!!!!!");
             return 0;
         }
     }
 
-    uint16_t voltage_mv = adc_convert_to_millivolt(adc_get_trimmed_average(), ADC_VREF_MV);
-
-    voltage_mv -= ADC_SAMPLING_COMPENSATION;
+    uint16_t battery_raw = adc_get_trimmed_average();
 
     g_adc_dma_transfer_complete = 0;
+
+    uint16_t vrefint_raw = adc_get_channel_value(ADC_VREFINT_CHANNEL);
+
+    uint16_t vdda_mv;
+
+    if (vrefint_raw > 0)
+    {
+        vdda_mv = (uint32_t)ADC_VREFINT_MV * ADC_MAX_DIGITAL_VALUE / vrefint_raw;
+    }
+    else
+    {
+        vdda_mv = ADC_VREF_MV;
+    }
+
+    uint16_t voltage_mv = adc_convert_to_millivolt(battery_raw, vdda_mv);
+
+    voltage_mv -= ADC_SAMPLING_COMPENSATION;
 
     return voltage_mv;
 }

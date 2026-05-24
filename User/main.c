@@ -197,7 +197,7 @@ void main_state_idle(fsm_t *fsm, uint8_t event)
             uint16_t voltage = adc_get_voltage();
             // printf("bat_voltage -> %d\n", voltage);
 
-            led_display_current_power(voltage);
+            led_display_current_power(voltage, 500);
             break;
         }
 
@@ -321,6 +321,7 @@ void main_state_charg(fsm_t *fsm, uint8_t event)
 
         case EVENT_STOP:
             sleep_timer_switch_flag = ENABLE;
+            sleep_timer_cnt = 0;
 
             charg.tick_flag = RESET;
 

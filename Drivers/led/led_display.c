@@ -45,19 +45,20 @@ static void led_set_display_count(uint8_t count, uint32_t duration_ms)
 
 /**
  * @brief  显示系统当前电量
- * @param  value  电池电压值（mV）
+ * @param  value       电池电压值（mV）
+ * @param  blink_delay 低电量闪烁周期（ms），0 则使用默认值
  */
-void led_display_current_power(uint16_t value)
+void led_display_current_power(uint16_t value, uint32_t blink_delay)
 {
+    uint32_t period = blink_delay ? blink_delay : LOW_BATTERY_BLINK_PERIOD_MS;
+
     if (value < LOW_BATTERY_THRESHOLD_MV)
     {
-        multi_led_blink_times(LED_ID_1, LOW_BATTERY_BLINK_PERIOD_MS, LOW_BATTERY_BLINK_COUNT);
+        multi_led_blink_times(LED_ID_1, period, LOW_BATTERY_BLINK_COUNT);
 
-        uint32_t blink_ticks = (uint32_t)LOW_BATTERY_BLINK_COUNT * LOW_BATTERY_BLINK_PERIOD_MS / 10;
+        uint32_t blink_ticks = (uint32_t)LOW_BATTERY_BLINK_COUNT * period / 10;
         if (SLEEP_TIMER > blink_ticks + 50)
             sleep_timer_cnt = SLEEP_TIMER - blink_ticks - 50;
-        else
-            sleep_timer_cnt = SLEEP_TIMER;
 
         return;
     }
@@ -70,9 +71,28 @@ void led_display_current_power(uint16_t value)
  * @brief  充电模式下显示电池当前电量
  * @param  value  电池电压值（mV）
  */
+static uint8_t s_charging_last_count = 0;
+
+/**
+ * @brief  重置充电显示的静态状态
+ */
+void led_display_charging_reset(void)
+{
+    s_charging_last_count = 0;
+}
+
+/**
+ * @brief  显示充电模式下的电池当前电量
+ * @param  value  电池电压值（mV）
+ */
 void led_display_charging_voltage(uint16_t value)
 {
     uint8_t count = led_get_power_level(value);
+
+    if (count == s_charging_last_count)
+        return;
+
+    s_charging_last_count = count;
 
     for (uint8_t i = 0; i < LED_COUNT; i++)
     {

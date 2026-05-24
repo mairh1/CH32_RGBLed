@@ -31,7 +31,7 @@
 /** @brief 电量显示持续时间（ms） */
 #define POWER_DISPLAY_DURATION_MS   5000
 /** @brief 低电量闪烁周期（ms） */
-#define LOW_BATTERY_BLINK_PERIOD_MS 500
+#define LOW_BATTERY_BLINK_PERIOD_MS 2000
 /** @brief 低电量闪烁次数 */
 #define LOW_BATTERY_BLINK_COUNT     5
 
@@ -44,15 +44,22 @@ uint8_t led_get_power_level(uint16_t voltage_mv);
 
 /**
  * @brief  显示系统当前电量
- * @param  value  电池电压值（mV）
+ * @param  value       电池电压值（mV）
+ * @param  blink_delay 低电量闪烁周期（ms），0 则使用默认值
  */
-void led_display_current_power(uint16_t value);
+void led_display_current_power(uint16_t value, uint32_t blink_delay);
 
 /**
  * @brief  充电模式下显示电池当前电量
  * @param  value  电池电压值（mV）
  */
 void led_display_charging_voltage(uint16_t value);
+
+/**
+ * @brief  重置充电显示的静态状态
+ * @details 充电器断开时调用，确保下次插入充电器时显示能正确更新
+ */
+void led_display_charging_reset(void);
 
 /** @} */
 
