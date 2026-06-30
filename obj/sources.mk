@@ -1,5 +1,5 @@
 ################################################################################
-# MRS Version: 2.4.0
+# MRS Version: 2.5.0
 # Automatically-generated file. Do not edit!
 ################################################################################
 
@@ -29,15 +29,21 @@ CALLGRAPH_DOT := callgraph.dot \
 SUBDIRS := \
 Core \
 Debug \
-Drivers/adc \
-Drivers/key \
-Drivers/led \
-Drivers/pwr \
-Drivers/tim \
-Drivers/ws2812 \
-Middleware/Sort \
-Middleware/fsm \
-Middleware/multi_button \
 Peripheral/src \
 Startup \
 User \
+app/charging \
+app/key \
+app/led_display \
+app/power \
+app/system \
+bsp \
+driver/adc \
+driver/charg \
+driver/key \
+driver/led \
+driver/pwr \
+driver/tim \
+driver/ws2812 \
+middleware/fsm \
+middleware/multi_button \

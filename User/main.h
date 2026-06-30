@@ -1,57 +1,32 @@
+/**
+ * @file    main.h
+ * @brief   程序入口头文件
+ * @details 仅声明 main() 原型与版本信息。本文件不再包含任何驱动/中间件
+ *          头文件（"上帝头文件"已拆分到 app/ 与 driver/ 各自的头文件）。
+ * @author  Maiooo
+ * @version 2.0.0
+ * @date    2026-06-23
+ *
+ * This file is licensed under the terms of the WTFPL (Do What The F*** You Want To Public License).
+ */
+
 #ifndef MAIN_H
 #define MAIN_H
 
-#include <stdio.h>
-#include <stdbool.h>
-#include <string.h>
-
-#include "ch32l103.h"
-#include "debug.h"
-
-#include "multi_button.h"
-#include "fsm.h"
-#include "bubble.h"
-
-#include "tim.h"
-#include "key.h"
-#include "fsm.h"
-#include "ws2812_driver.h"
-#include "ws2812.h"
-#include "ws2812_effects.h"
-#include "adc.h"
-#include "led.h"
-#include "pwr.h"
-#include "charg.h"
-
-// ================= 全局状态机 =================
-extern fsm_t my_fsm;
-extern uint16_t System_BatVoltage;
-
-// 状态枚举
-typedef enum {
-    STATE_IDLE,       // 0
-    STATE_ACTIVE,     // 1
-    STATE_CHARG,      // 2
-    STATE_ERROR,      // 3
-    STATE_COUNT       // 4
-} my_states_t;
-
-// 事件枚举
-typedef enum {
-    EVENT_START,        // 0
-    EVENT_STOP,         // 1
-    EVENT_FAULT,        // 2 故障
-    EVENT_TIMEOUT,      // 3 超时事件
-    EVENT_SINGLE_CLICK,  // 单击事件
-    EVENT_DOUBLE_CLICK,  // 双击事件
-    EVENT_LONG_CLICK    // 长按事件
-} my_events_t;
-
-// 声明为全局函数
-void state_idle_handler(fsm_t * fsm, uint8_t event);
-void state_active_handler(fsm_t * fsm, uint8_t event);
-void state_charg_handler(fsm_t * fsm, uint8_t event);
-void state_error_handler(fsm_t * fsm, uint8_t event);
-
-void switch_WS2812_Style(uint8_t style);
+#ifdef __cplusplus
+extern "C" {
 #endif
+
+#include <stdint.h>
+#include "config_global.h"
+
+/**
+ * @brief  程序入口
+ * @retval int 本函数不应返回
+ */
+int main(void);
+
+#ifdef __cplusplus
+}
+#endif
+#endif /* MAIN_H */
