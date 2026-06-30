@@ -2,7 +2,11 @@
 	"details": [
 		{
 			"file": "User/main.c",
-			"encoding": "gbk"
+			"encoding": "utf-8"
+		},
+		{
+			"file": "User/main.h",
+			"encoding": "utf-8"
 		}
 	]
 }

@@ -1,29 +1,29 @@
 ################################################################################
-# MRS Version: 2.4.0
+# MRS Version: 2.5.0
 # Automatically-generated file. Do not edit!
 ################################################################################
 
 # Add inputs and outputs from these tool invocations to the build variables 
 C_SRCS += \
-../Middleware/multi_button/multi_button.c 
+../middleware/multi_button/multi_button.c 
 
 C_DEPS += \
-./Middleware/multi_button/multi_button.d 
+./middleware/multi_button/multi_button.d 
 
 OBJS += \
-./Middleware/multi_button/multi_button.o 
+./middleware/multi_button/multi_button.o 
 
 DIR_OBJS += \
-./Middleware/multi_button/*.o \
+./middleware/multi_button/*.o \
 
 DIR_DEPS += \
-./Middleware/multi_button/*.d \
+./middleware/multi_button/*.d \
 
 DIR_EXPANDS += \
-./Middleware/multi_button/*.234r.expand \
+./middleware/multi_button/*.234r.expand \
 
 
 # Each subdirectory must supply rules for building sources it contributes
-Middleware/multi_button/%.o: ../Middleware/multi_button/%.c
-	@	riscv-none-embed-gcc -march=rv32imacxw -mabi=ilp32 -msmall-data-limit=8 -msave-restore -fmax-errors=20 -O0 -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -fno-common -Wunused -Wuninitialized -g -I"e:/program/WS2812/CH32L103F8U/Debug" -I"e:/program/WS2812/CH32L103F8U/Core" -I"e:/program/WS2812/CH32L103F8U/User" -I"e:/program/WS2812/CH32L103F8U/Peripheral/inc" -I"e:/program/WS2812/CH32L103F8U/Drivers/key" -I"e:/program/WS2812/CH32L103F8U/Drivers/tim" -I"e:/program/WS2812/CH32L103F8U/Drivers/ws2812" -I"e:/program/WS2812/CH32L103F8U/Middleware/fsm" -I"e:/program/WS2812/CH32L103F8U/Middleware/multi_button" -I"e:/program/WS2812/CH32L103F8U/Drivers/adc" -I"e:/program/WS2812/CH32L103F8U/Drivers/led" -I"e:/program/WS2812/CH32L103F8U/Drivers/pwr" -I"e:/program/WS2812/CH32L103F8U/Middleware/Sort" -I"e:/program/WS2812/CH32L103F8U/Drivers/charg" -std=gnu11 -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -c -o "$@" "$<"
+middleware/multi_button/%.o: ../middleware/multi_button/%.c
+	@	riscv-none-embed-gcc -march=rv32imacxw -mabi=ilp32 -msmall-data-limit=8 -msave-restore -fmax-errors=20 -O0 -fmessage-length=0 -fsigned-char -ffunction-sections -fdata-sections -fno-common -Wunused -Wuninitialized -g -I"c:/Users/Mai/Desktop/CH32L103F8U/Debug" -I"c:/Users/Mai/Desktop/CH32L103F8U/Core" -I"c:/Users/Mai/Desktop/CH32L103F8U/User" -I"c:/Users/Mai/Desktop/CH32L103F8U/Peripheral/inc" -I"c:/Users/Mai/Desktop/CH32L103F8U/config" -I"c:/Users/Mai/Desktop/CH32L103F8U/bsp" -I"c:/Users/Mai/Desktop/CH32L103F8U/app" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/adc" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/key" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/led" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/charg" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/pwr" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/tim" -I"c:/Users/Mai/Desktop/CH32L103F8U/driver/ws2812" -I"c:/Users/Mai/Desktop/CH32L103F8U/Middleware/fsm" -I"c:/Users/Mai/Desktop/CH32L103F8U/Middleware/multi_button" -I"c:/Users/Mai/Desktop/CH32L103F8U/app/charging" -I"c:/Users/Mai/Desktop/CH32L103F8U/app/key" -I"c:/Users/Mai/Desktop/CH32L103F8U/app/led_display" -I"c:/Users/Mai/Desktop/CH32L103F8U/app/power" -I"c:/Users/Mai/Desktop/CH32L103F8U/app/system" -std=gnu11 -MMD -MP -MF"$(@:%.o=%.d)" -MT"$(@)" -c -o "$@" "$<"
 

@@ -15,7 +15,10 @@
 			"link": "WCH-Link",
 			"peripheral_version": "1.6",
 			"calibrateSupport": false,
-			"calibrateCommand": ""
+			"calibrateCommand": "",
+			"UIConfigSupport": false,
+			"UIConfigCommand": "",
+			"externalFlashSupport": false
 		},
 		"linkedFolders": [],
 		"removedResources": [
@@ -133,16 +136,23 @@
 							"${project}/Core",
 							"${project}/User",
 							"${project}/Peripheral/inc",
-							"${project}/Drivers/key",
-							"${project}/Drivers/tim",
-							"${project}/Drivers/ws2812",
+							"${project}/config",
+							"${project}/bsp",
+							"${project}/app",
+							"${project}/driver/adc",
+							"${project}/driver/key",
+							"${project}/driver/led",
+							"${project}/driver/charg",
+							"${project}/driver/pwr",
+							"${project}/driver/tim",
+							"${project}/driver/ws2812",
 							"${project}/Middleware/fsm",
 							"${project}/Middleware/multi_button",
-							"${project}/Drivers/adc",
-							"${project}/Drivers/led",
-							"${project}/Drivers/pwr",
-							"${project}/Middleware/Sort",
-							"${project}/Drivers/charg"
+							"${project}/app/charging",
+							"${project}/app/key",
+							"${project}/app/led_display",
+							"${project}/app/power",
+							"${project}/app/system"
 						],
 						"include_system_paths": [],
 						"include_files": []
@@ -281,6 +291,7 @@
 					"copy_only_section_text": false,
 					"copy_only_section_data": false,
 					"copy_only_sections": [],
+					"create_algorithm_file": false,
 					"other_flags": ""
 				},
 				"createList": {
@@ -343,6 +354,8 @@
 		"disablepowerout": false,
 		"clearcodeflash": false,
 		"disablecodeprotect": false,
+		"flashType": "",
+		"asmFile_path": "",
 		"exepath": "",
 		"exearguments": ""
 	},
