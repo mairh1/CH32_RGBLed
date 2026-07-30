@@ -26,6 +26,7 @@ Build/
 # MounRiver Studio / Eclipse 缓存
 .mrs/snapshots/
 .mrs/*.snapshot
+.mrs/*.mrs-workspace
 .metadata/
 
 # -----------------------------------------------------------------------------

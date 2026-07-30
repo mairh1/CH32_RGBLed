@@ -123,7 +123,7 @@ void App_LedDisplay_ChargingVoltage(uint16_t value)
     {
         if (i == count - 1)
         {
-            LED_Blink((LedId)i, LOW_BATTERY_BLINK_PERIOD_MS);
+            LED_Blink((LedId)i, CHARGE_BLINK_PERIOD_MS);
         }
         else
         {

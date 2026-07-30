@@ -43,33 +43,11 @@ void App_Charging_Check(void)
 
             App_LedDisplay_ChargingReset();
 
-            g_system_bat_voltage = ADC_GetVoltage();
-
-            if (g_system_bat_voltage < LOW_BATTERY_THRESHOLD_MV)
-            {
-                LED_BlinkTimes(LED_ID_1, LOW_BATTERY_BLINK_PERIOD_MS, LOW_BATTERY_BLINK_COUNT);
-            }
-            else
-            {
-                uint8_t count = App_LedDisplay_GetPowerLevel(g_system_bat_voltage);
-                for (uint8_t i = 0; i < LED_COUNT; i++)
-                {
-                    if (i == count - 1)
-                    {
-                        LED_OnFor((LedId)i, POWER_DISPLAY_DURATION_MS);
-                    }
-                    else
-                    {
-                        LED_Off((LedId)i);
-                    }
-                }
-            }
-
             return;
         }
 
         /* 充电中：周期采样电压 */
-        if (CHARG_GetTickCnt() == CHARG_TICK_THRESHOLD)
+        if (CHARG_GetTickCnt() >= CHARG_TICK_THRESHOLD)
         {
             CHARG_SetTickCnt(0);
             g_system_bat_voltage = ADC_GetVoltage();

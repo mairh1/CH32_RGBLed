@@ -40,7 +40,7 @@
 - `app_state` — 共享状态 extern 与访问函数声明
 
 ### bsp/（板级支持包）
-- `bsp_init` — 板级总初始化 `BSP_Init()`（幂等，STOP 唤醒可复用）
+- `bsp_init` — 板级初始化 `BSP_Init()`、心跳启动 `BSP_Start()`、STOP 恢复 `BSP_RestoreAfterStop()`
 - `bsp_pinmap` — 全板引脚映射宏
 - `bsp_irq_priority` — 中断优先级统一表
 
@@ -50,7 +50,7 @@
 - `led` — 4 颗指示 LED 状态机（常亮/定时关/闪烁）
 - `charg` — 充电器检测 GPIO 状态访问
 - `pwr` — STOP 模式硬件序列、EXTI 唤醒配置
-- `tim` — TIM2 10ms 心跳，ISR 调用各模块 tick 回调
+- `tim` — TIM2 10ms 心跳；配置与启动分离，确保应用 tick 回调已注册后才启用中断
 - `ws2812` — TIM1 PWM+DMA 驱动 + 特效引擎
 
 ### config/（全局配置宏）
@@ -82,4 +82,4 @@
 - 驱动内部状态改 `static` + 访问函数（`led_get_tick`、`charg_get_state`、`ws2812_get_brightness` 等）
 - 应用层共享状态集中到 `app_state.h`
 - HAL→上层倒挂修正：`ws2812_hal.c` 通过 `_ws2812_priv.h` 访问 DMA 缓冲区
-- STOP 唤醒外设恢复复用 `BSP_Init()`，消除与 main 的重复初始化代码
+- STOP 唤醒通过 `BSP_RestoreAfterStop()` 复位板级外设并恢复 TIM2 心跳，避免重新注册应用回调

@@ -1,10 +1,10 @@
 /**
  * @file    app_init.c
  * @brief   应用层统一初始化与主循环入口实现
- * @details App_Init() 注册应用层回调并完成板级硬件初始化、FSM 初始化
- *          与上电自检；App_Run() 执行单轮主循环调度。
+ * @details App_Init() 注册应用层回调、初始化 FSM 与按键事件，并完成上电
+ *          自检；板级硬件初始化由 User/main.c 调度。
  * @note    依赖：app_init.h, app_fsm.h, app_power.h, app_key.h,
- *          app_charging.h, app_state.h, bsp_init.h, tim.h, pwr.h,
+ *          app_charging.h, app_state.h, tim.h, pwr.h,
  *          charg_hal.h, config_feature.h。
  * @author  Maiooo
  * @version 2.0.0
@@ -17,7 +17,6 @@
 #include "app_key.h"
 #include "app_charging.h"
 #include "app_state.h"
-#include "bsp_init.h"
 #include "tim.h"
 #include "pwr.h"
 #include "charg.h"
@@ -30,13 +29,10 @@
  */
 void App_Init(void)
 {
-    /* 注册应用层回调（须在 BSP_Init 启动 TIM2 前完成 tick 回调注册） */
-    tim_register_tick_callback(App_Power_SleepTickIsr);
+    /* BSP_Start() 启动 TIM2 前完成回调注册。 */
+    TIM2_RegisterTickCallback(App_Power_SleepTickIsr);
     CHARG_SetWakeCallback(App_Power_NotifyWake);
     PWR_SetKeyWakeCallback(App_Power_NotifyWake);
-
-    /* 板级硬件初始化（NVIC、调试串口、TIM2、按键、充电、ADC、LED、WS2812） */
-    BSP_Init();
 
     /* 系统状态机初始化 */
     App_Fsm_Init();

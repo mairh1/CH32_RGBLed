@@ -28,10 +28,12 @@ extern "C" {
 
 /* ═══════════════════════════════════════════════════
  *  系统 10ms 心跳（TIM2）
- *  tim2_int_init(100, 9600): 96MHz / 9600 / 100 = 100Hz = 10ms
+ *  96MHz / 9600 / 100 = 100Hz = 10ms
  * ═══════════════════════════════════════════════════ */
-#define SYSTEM_TICK_HZ      100UL                       /**< 心跳频率 100Hz */
-#define SYSTEM_TICK_MS      (1000UL / SYSTEM_TICK_HZ)   /**< 每心跳 10ms */
+#define SYSTEM_TICK_HZ          100UL                       /**< 心跳频率 100Hz */
+#define SYSTEM_TICK_MS          (1000UL / SYSTEM_TICK_HZ)   /**< 每心跳 10ms */
+#define SYSTEM_TICK_PERIOD      100U                        /**< TIM2 自动重装载值 */
+#define SYSTEM_TICK_PRESCALER   9600U                       /**< TIM2 预分频值 */
 
 /* ═══════════════════════════════════════════════════
  *  调试串口

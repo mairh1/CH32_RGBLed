@@ -67,8 +67,8 @@ void App_Power_SelfTest(void)
         g_system_bat_voltage = ADC_GetVoltage();
     }
 
-    printf("SystemClk:%d\r\n", SystemCoreClock);
-    printf("battery voltage --> %dmV\n", g_system_bat_voltage);
+    printf("SystemClk:%lu\r\n", (unsigned long)SystemCoreClock);
+    printf("battery voltage --> %u mV\n", (unsigned int)g_system_bat_voltage);
 }
 
 /**
@@ -159,7 +159,8 @@ void App_Power_EnterStop(void)
 
 /**
  * @brief  休眠唤醒恢复（应用层编排）
- * @details 复用 BSP_Init() 重新初始化全部外设，消除与 main 的重复代码
+ * @details 通过 BSP_RestoreAfterStop() 重新初始化 STOP 模式失效的外设并
+ *          恢复系统心跳，不重新注册应用层回调。
  */
 void App_Power_WakeCallback(void)
 {
@@ -167,8 +168,8 @@ void App_Power_WakeCallback(void)
     {
         g_sleep_wake_flag = false;
 
-        /* 重新初始化全部外设（复用板级初始化序列） */
-        BSP_Init();
+        /* 重新初始化全部外设并恢复系统心跳。 */
+        BSP_RestoreAfterStop();
 
         /* 读取一次电压，刷新 DMA 缓冲区 */
         (void)ADC_GetVoltage();

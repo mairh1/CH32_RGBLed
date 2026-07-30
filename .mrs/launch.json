@@ -5,7 +5,7 @@
 			"type": "mrs-debugger",
 			"request": "launch",
 			"name": "CH32L103F8U",
-			"cwd": "e:\\program\\WS2812\\CH32L103F8U",
+			"cwd": "e:\\project\\迅刀\\程序\\CH32L103F8U",
 			"openOCDCfg": {
 				"useLocalOpenOCD": true,
 				"executable": "e:/MounRiver/MounRiver_Studio2/resources/app/resources/win32/components/WCH/OpenOCD/OpenOCD/bin/openocd.exe",
@@ -39,8 +39,8 @@
 					"additionalCommands": []
 				},
 				"loadedFiles": {
-					"executableFile": "e:\\program\\WS2812\\CH32L103F8U\\obj\\CH32L103F8U.elf",
-					"symbolFile": "e:\\program\\WS2812\\CH32L103F8U\\obj\\CH32L103F8U.elf",
+					"executableFile": "e:\\project\\迅刀\\程序\\CH32L103F8U\\obj\\CH32L103F8U.elf",
+					"symbolFile": "e:\\project\\迅刀\\程序\\CH32L103F8U\\obj\\CH32L103F8U.elf",
 					"executableFileOffset": 0,
 					"symbolFileOffset": 0
 				},

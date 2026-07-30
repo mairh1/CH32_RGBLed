@@ -65,7 +65,7 @@ extern volatile uint32_t g_sleep_timer_cnt;    /**< 休眠计数值 */
 
 /**
  * @brief  休眠定时器 10ms tick 回调
- * @details 由 TIM2 中断（tim_register_tick_callback）调用，
+ * @details 由 TIM2 中断（TIM2_RegisterTickCallback）调用，
  *          当休眠计时器开关使能时递增计数
  */
 void App_Power_SleepTickIsr(void);

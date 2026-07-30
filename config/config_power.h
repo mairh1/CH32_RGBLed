@@ -44,6 +44,7 @@ extern "C" {
  * ═══════════════════════════════════════════════════ */
 #define POWER_DISPLAY_DURATION_MS   5000U   /**< 电量显示持续 5 秒 */
 #define LOW_BATTERY_BLINK_PERIOD_MS 500U   /**< 低电闪烁周期 0.5 秒 */
+#define CHARGE_BLINK_PERIOD_MS     2000U  /**< 充电中电量指示灯闪烁周期 2 秒 */
 #define LOW_BATTERY_BLINK_COUNT     5U      /**< 低电闪烁 5 次 */
 
 /* ═══════════════════════════════════════════════════

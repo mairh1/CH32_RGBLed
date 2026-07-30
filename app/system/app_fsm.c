@@ -115,8 +115,21 @@ void App_Fsm_StateIdle(fsm_t *fsm, uint8_t event)
         {
             APP_LOG("[IDLE] Button : Long Click\n");
 
+            /* 极低电量（<1.0V）：直接强制休眠 */
             if (App_Power_CheckLowBatterySleep())
             {
+                break;
+            }
+
+            /* 进入 ACTIVE 前二次确认：电压必须 ≥ 3.3V
+             * CheckLowBatterySleep() 内部已采样并更新 g_system_bat_voltage，
+             * 此处复用该值，无需重复 ADC 读取 */
+            if (g_system_bat_voltage < ACTIVE_BAT_LOW_THRESHOLD_MV)
+            {
+                APP_LOG("[IDLE] Battery %dmV < %dmV, refuse ACTIVE\n",
+                        g_system_bat_voltage, ACTIVE_BAT_LOW_THRESHOLD_MV);
+                App_LedDisplay_CurrentPower(g_system_bat_voltage,
+                                            LOW_BATTERY_BLINK_PERIOD_MS);
                 break;
             }
 
