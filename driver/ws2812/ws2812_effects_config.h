@@ -1,10 +1,10 @@
 /**
  * @file    ws2812_effects_config.h
- * @brief   WS2812 ÌØĞ§²ÎÊıÅäÖÃÍ·ÎÄ¼ş
- * @details ¶¨ÒåËùÓĞÔ¤ÖÃÌØĞ§µÄ³£Á¿²ÎÊı¡¢ÌØĞ§ÑùÊ½¹ÜÀíÓëÇĞ»»½Ó¿Ú
+ * @brief   WS2812 ç‰¹æ•ˆå‚æ•°é…ç½®å¤´æ–‡ä»¶
+ * @details å®šä¹‰æ‰€æœ‰é¢„ç½®ç‰¹æ•ˆçš„å¸¸é‡å‚æ•°ã€ç‰¹æ•ˆæ ·å¼ç®¡ç†ä¸åˆ‡æ¢æ¥å£
  * @author  Maiooo
- * @version 1.0
- * @date    2026-05-19
+ * @version 2.0.0
+ * @date    2026-07-31
  */
 
 #ifndef WS2812_EFFECTS_CONFIG_H
@@ -16,66 +16,66 @@
 extern "C" {
 #endif
 
-/** @brief WS2812 ÌØĞ§ÑùÊ½×ÜÊı */
+/** @brief WS2812 ç‰¹æ•ˆæ ·å¼æ€»æ•° */
 #define WS2812_STYLE_MAX        6
 
-/** @brief éÙ½ğÉ«¾²Ì¬Ğ§¹û²ÎÊı */
+/** @brief æ©˜é‡‘è‰²é™æ€æ•ˆæœå‚æ•° */
 extern const effect_params_t static_style;
 
-/** @brief ºôÎüµÆĞ§¹û²ÎÊı */
+/** @brief å‘¼å¸ç¯æ•ˆæœå‚æ•° */
 extern const effect_params_t breathing;
 
-/** @brief Ëæ»úÉÁË¸Ğ§¹û²ÎÊı */
+/** @brief éšæœºé—ªçƒæ•ˆæœå‚æ•° */
 extern const effect_params_t random_blink;
 
-/** @brief ĞÄÌøĞ§¹û²ÎÊı */
+/** @brief å¿ƒè·³æ•ˆæœå‚æ•° */
 extern const effect_params_t heartbeat;
 
-/** @brief ²¨ÀËÌØĞ§²ÎÊı */
+/** @brief æ³¢æµªç‰¹æ•ˆå‚æ•° */
 extern const effect_params_t wave_params;
 
-/** @brief ²¨ÀËÊ½½¥±äµãÁÁÌØĞ§²ÎÊı */
+/** @brief æ³¢æµªå¼æ¸å˜ç‚¹äº®ç‰¹æ•ˆå‚æ•° */
 extern const effect_params_t wave_fadein;
 
-/** @brief µ±Ç° WS2812 ÌØĞ§ÑùÊ½Ë÷Òı */
+/** @brief å½“å‰ WS2812 ç‰¹æ•ˆæ ·å¼ç´¢å¼• */
 extern uint8_t ws2812_style;
 
-/** @brief ÓÃ»§×Ô¶¨ÒåÁÁ¶È (0-255)£¬¹Ø±ÕÔÙ´ò¿ªºóÈÔ±£Áô */
+/** @brief ç”¨æˆ·è‡ªå®šä¹‰äº®åº¦ (0-255)ï¼Œå…³é—­å†æ‰“å¼€åä»ä¿ç•™ */
 extern uint8_t ws2812_brightness;
 
 /**
- * @brief  ÇĞ»» WS2812 ÌØĞ§ÑùÊ½
- * @param  style  ÑùÊ½Ë÷Òı£¨0 ~ WS2812_STYLE_MAX - 1£©
+ * @brief  åˆ‡æ¢ WS2812 ç‰¹æ•ˆæ ·å¼
+ * @param  style  æ ·å¼ç´¢å¼•ï¼ˆ0 ~ WS2812_STYLE_MAX - 1ï¼‰
  */
 void ws2812_switch_style(uint8_t style);
 
 /**
- * @brief  »ñÈ¡µ±Ç°ÌØĞ§ÑùÊ½Ë÷Òı
- * @retval ÑùÊ½Ë÷Òı£¨0 ~ WS2812_STYLE_MAX - 1£©
+ * @brief  è·å–å½“å‰ç‰¹æ•ˆæ ·å¼ç´¢å¼•
+ * @retval æ ·å¼ç´¢å¼•ï¼ˆ0 ~ WS2812_STYLE_MAX - 1ï¼‰
  */
 uint8_t ws2812_get_style(void);
 
 /**
- * @brief  ÉèÖÃµ±Ç°ÌØĞ§ÑùÊ½Ë÷Òı²¢ÇĞ»»
- * @param  style  ÑùÊ½Ë÷Òı£¨0 ~ WS2812_STYLE_MAX - 1£©
+ * @brief  è®¾ç½®å½“å‰ç‰¹æ•ˆæ ·å¼ç´¢å¼•å¹¶åˆ‡æ¢
+ * @param  style  æ ·å¼ç´¢å¼•ï¼ˆ0 ~ WS2812_STYLE_MAX - 1ï¼‰
  */
 void ws2812_set_style(uint8_t style);
 
 /**
- * @brief  Ñ­»·ÇĞ»»µ½ÏÂÒ»¸öÌØĞ§ÑùÊ½
- * @details ÔÚ 0 ~ WS2812_STYLE_MAX-1 ·¶Î§ÄÚÑ­»·µİÔö
+ * @brief  å¾ªç¯åˆ‡æ¢åˆ°ä¸‹ä¸€ä¸ªç‰¹æ•ˆæ ·å¼
+ * @details åœ¨ 0 ~ WS2812_STYLE_MAX-1 èŒƒå›´å†…å¾ªç¯é€’å¢
  */
 void ws2812_cycle_next_style(void);
 
 /**
- * @brief  »ñÈ¡ÓÃ»§×Ô¶¨ÒåÁÁ¶È
- * @retval ÁÁ¶ÈÖµ£¨0-255£©
+ * @brief  è·å–ç”¨æˆ·è‡ªå®šä¹‰äº®åº¦
+ * @retval äº®åº¦å€¼ï¼ˆ0-255ï¼‰
  */
 uint8_t ws2812_get_brightness(void);
 
 /**
- * @brief  ÉèÖÃÓÃ»§×Ô¶¨ÒåÁÁ¶È
- * @param  brightness  ÁÁ¶ÈÖµ£¨0-255£©
+ * @brief  è®¾ç½®ç”¨æˆ·è‡ªå®šä¹‰äº®åº¦
+ * @param  brightness  äº®åº¦å€¼ï¼ˆ0-255ï¼‰
  */
 void ws2812_set_brightness(uint8_t brightness);
 

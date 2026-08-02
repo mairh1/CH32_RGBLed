@@ -6,7 +6,7 @@
  * @note    依赖：app_state.h, fsm.h, ws2812_effects.h 等。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #ifndef APP_FSM_H

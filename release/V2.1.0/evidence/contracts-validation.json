@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "mode": "target",
+  "project_root": "E:\\project\\迅刀\\程序\\CH32L103F8U",
+  "artifacts": {
+    "hardware_contract": "docs/ch32/hardware-contract.v1.json",
+    "evidence_ledger": "docs/ch32/evidence-ledger.v1.json"
+  },
+  "evidence_ids": [
+    "EVD-ACCEPTANCE-001",
+    "EVD-BUILD-V3-001",
+    "EVD-CLOCK-001",
+    "EVD-FRESH-AGENT-V3-001",
+    "EVD-IRQ-DMA-001",
+    "EVD-MEMORY-001",
+    "EVD-PACKAGE-V3-001",
+    "EVD-PINS-001",
+    "EVD-RELEASE-INPUT-001",
+    "EVD-STATIC-V3-001",
+    "EVD-TARGET-001",
+    "EVD-TOOLCHAIN-001"
+  ],
+  "acceptance_claim": "V3"
+}

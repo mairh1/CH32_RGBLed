@@ -6,7 +6,7 @@
  * @note    依赖：stdbool.h, ch32l103.h, fsm.h。仅声明，定义分散在各 app_*.c。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #ifndef APP_STATE_H
@@ -55,8 +55,8 @@ typedef enum {
 extern fsm_t g_app_fsm;                /**< 系统主状态机实例 */
 extern uint16_t g_system_bat_voltage;  /**< 系统电池电压（mV） */
 
-extern bool g_sleep_wake_flag;                 /**< 休眠唤醒标志位 */
-extern FunctionalState g_sleep_timer_switch;   /**< 休眠计时器开关 */
+extern volatile bool g_sleep_wake_flag;                 /**< 休眠唤醒标志位 */
+extern volatile FunctionalState g_sleep_timer_switch;   /**< 休眠计时器开关 */
 extern volatile uint32_t g_sleep_timer_cnt;    /**< 休眠计数值 */
 
 /* ═══════════════════════════════════════════════════
@@ -71,7 +71,7 @@ extern volatile uint32_t g_sleep_timer_cnt;    /**< 休眠计数值 */
 void App_Power_SleepTickIsr(void);
 
 /**
- * @brief  置位休眠唤醒标志（由 pwr/charg HAL 的唤醒回调调用）
+ * @brief  置位休眠唤醒标志（由 pwr/charg 驱动的唤醒回调调用）
  */
 void App_Power_NotifyWake(void);
 

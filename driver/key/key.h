@@ -1,12 +1,12 @@
 /**
  * @file    key.h
- * @brief   °´¼üÇı¶¯Í·ÎÄ¼ş
- * @details »ùÓÚ multi_button ÖĞ¼ä¼şÊµÏÖ°´¼üÊÂ¼ş¼ì²â¡£°üº¬Ó²¼ş³éÏó²ã
- *          £¨GPIO ³õÊ¼»¯ºÍµçÆ½¶ÁÈ¡£©ÓëÉÏ²ã°´¼ü¶ÔÏó°ó¶¨½Ó¿Ú¡£
- * @note    ÒÀÀµ£ºch32l103.h, multi_button.h¡£²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş¡£
+ * @brief   æŒ‰é”®é©±åŠ¨å¤´æ–‡ä»¶
+ * @details åŸºäº multi_button ä¸­é—´ä»¶å®ç°æŒ‰é”®äº‹ä»¶æ£€æµ‹ã€‚åŒ…å«ç¡¬ä»¶æŠ½è±¡å±‚
+ *          ï¼ˆGPIO åˆå§‹åŒ–å’Œç”µå¹³è¯»å–ï¼‰ä¸ä¸Šå±‚æŒ‰é”®å¯¹è±¡ç»‘å®šæ¥å£ã€‚
+ * @note    ä¾èµ–ï¼šch32l103.h, multi_button.hã€‚ä¸ä¾èµ–ä»»ä½• app/ å±‚å¤´æ–‡ä»¶ã€‚
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-26
+ * @date    2026-07-31
  */
 
 #ifndef KEY_H
@@ -20,67 +20,67 @@ extern "C" {
 #include "multi_button.h"
 #include <stdbool.h>
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  GPIO ÅäÖÃºê
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
-#define KEY_GPIO_GROUP          GPIOB               /**< °´¼ü GPIO ¶Ë¿Ú×é */
-#define KEY_GPIO_CLK            RCC_PB2Periph_GPIOB /**< °´¼ü GPIO ÍâÉèÊ±ÖÓ */
-#define KEY_GPIO_PIN            GPIO_Pin_0          /**< °´¼ü GPIO Òı½Å */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  GPIO é…ç½®å®
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+#define KEY_GPIO_GROUP          GPIOB               /**< æŒ‰é”® GPIO ç«¯å£ç»„ */
+#define KEY_GPIO_CLK            RCC_PB2Periph_GPIOB /**< æŒ‰é”® GPIO å¤–è®¾æ—¶é’Ÿ */
+#define KEY_GPIO_PIN            GPIO_Pin_0          /**< æŒ‰é”® GPIO å¼•è„š */
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  EXTI ÅäÖÃºê
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
-#define KEY_EXTI_LINE           EXTI_Line0          /**< °´¼üÍâ²¿ÖĞ¶ÏÏß */
-#define KEY_EXTI_LINE_IRQn      EXTI0_IRQn           /**< °´¼ü EXTI ÖĞ¶ÏÏòÁ¿£¨pwr Çı¶¯Ò²Ê¹ÓÃ£© */
-#define KEY_PORT_SOURCE         GPIO_PortSourceGPIOB /**< °´¼ü¶Ë¿ÚÔ´ */
-#define KEY_PIN_SOURCE          GPIO_PinSource0     /**< °´¼üÒı½ÅÔ´ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  EXTI é…ç½®å®
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+#define KEY_EXTI_LINE           EXTI_Line0          /**< æŒ‰é”®å¤–éƒ¨ä¸­æ–­çº¿ */
+#define KEY_EXTI_LINE_IRQn      EXTI0_IRQn           /**< æŒ‰é”® EXTI ä¸­æ–­å‘é‡ï¼ˆpwr é©±åŠ¨ä¹Ÿä½¿ç”¨ï¼‰ */
+#define KEY_PORT_SOURCE         GPIO_PortSourceGPIOB /**< æŒ‰é”®ç«¯å£æº */
+#define KEY_PIN_SOURCE          GPIO_PinSource0     /**< æŒ‰é”®å¼•è„šæº */
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  ³£Á¿
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
-#define KEY_1       0U   /**< °´¼ü1 ID */
-#define KEY_MAX     1U   /**< °´¼üÊıÁ¿ÉÏÏŞ */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  å¸¸é‡
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+#define KEY_1       0U   /**< æŒ‰é”®1 ID */
+#define KEY_MAX     1U   /**< æŒ‰é”®æ•°é‡ä¸Šé™ */
 
 /**
- * @brief °´¼ü GPIO Òı½ÅµçÆ½Öµ
+ * @brief æŒ‰é”® GPIO å¼•è„šç”µå¹³å€¼
  */
 typedef enum {
-    KEY_LEVEL_RELEASED = 1,   /**< °´¼üÊÍ·Å£¨¸ßµçÆ½£© */
-    KEY_LEVEL_PRESSED  = 0    /**< °´¼ü°´ÏÂ£¨µÍµçÆ½£© */
+    KEY_LEVEL_RELEASED = 1,   /**< æŒ‰é”®é‡Šæ”¾ï¼ˆé«˜ç”µå¹³ï¼‰ */
+    KEY_LEVEL_PRESSED  = 0    /**< æŒ‰é”®æŒ‰ä¸‹ï¼ˆä½ç”µå¹³ï¼‰ */
 } key_level_t;
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  API ÉùÃ÷
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  API å£°æ˜
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/* --- Ó²¼ş³éÏó²ã --- */
+/* --- ç¡¬ä»¶æŠ½è±¡å±‚ --- */
 
 /**
- * @brief  ³õÊ¼»¯°´¼üÓ²¼ş£¨GPIO£©
- * @details ÅäÖÃ°´¼ü GPIO Òı½ÅÎªÉÏÀ­ÊäÈëÄ£Ê½£¬Ê¹ÄÜÍâÉèÊ±ÖÓ
+ * @brief  åˆå§‹åŒ–æŒ‰é”®ç¡¬ä»¶ï¼ˆGPIOï¼‰
+ * @details é…ç½®æŒ‰é”® GPIO å¼•è„šä¸ºä¸Šæ‹‰è¾“å…¥æ¨¡å¼ï¼Œä½¿èƒ½å¤–è®¾æ—¶é’Ÿ
  */
 void KEY_GpioInit(void);
 
 /**
- * @brief  ¶ÁÈ¡°´¼ü GPIO µçÆ½
- * @param  button_id  °´¼ü ID ±êÊ¶
- * @retval 0: °´¼ü°´ÏÂ(activeµçÆ½), 1: °´¼üÊÍ·Å(inactiveµçÆ½)
+ * @brief  è¯»å–æŒ‰é”® GPIO ç”µå¹³
+ * @param  button_id  æŒ‰é”® ID æ ‡è¯†
+ * @retval 0: æŒ‰é”®æŒ‰ä¸‹(activeç”µå¹³), 1: æŒ‰é”®é‡Šæ”¾(inactiveç”µå¹³)
  */
 uint8_t KEY_ReadLevel(uint8_t button_id);
 
-/* --- °´¼üÇı¶¯ --- */
+/* --- æŒ‰é”®é©±åŠ¨ --- */
 
 /**
- * @brief  ³õÊ¼»¯°´¼üÇı¶¯
- * @details ³õÊ¼»¯ GPIO Ó²¼ş¡¢multi_button °´¼ü¶ÔÏó¡£ÊÂ¼ş»Øµ÷Í¨¹ı
- *          KEY_Attach() ÓÉÓ¦ÓÃ²ã×¢²á¡£
+ * @brief  åˆå§‹åŒ–æŒ‰é”®é©±åŠ¨
+ * @details åˆå§‹åŒ– GPIO ç¡¬ä»¶ã€multi_button æŒ‰é”®å¯¹è±¡ã€‚äº‹ä»¶å›è°ƒé€šè¿‡
+ *          KEY_Attach() ç”±åº”ç”¨å±‚æ³¨å†Œã€‚
  */
 void KEY_Init(void);
 
 /**
- * @brief  ×¢²á°´¼üÊÂ¼ş»Øµ÷
- * @param  event  °´¼üÊÂ¼şÀàĞÍ£¨BTN_SINGLE_CLICK / BTN_DOUBLE_CLICK / ...£©
- * @param  cb     »Øµ÷º¯ÊıÖ¸Õë£¨¿ÉÎª NULL È¡Ïû×¢²á£©
+ * @brief  æ³¨å†ŒæŒ‰é”®äº‹ä»¶å›è°ƒ
+ * @param  event  æŒ‰é”®äº‹ä»¶ç±»å‹ï¼ˆBTN_SINGLE_CLICK / BTN_DOUBLE_CLICK / ...ï¼‰
+ * @param  cb     å›è°ƒå‡½æ•°æŒ‡é’ˆï¼ˆå¯ä¸º NULL å–æ¶ˆæ³¨å†Œï¼‰
  */
 void KEY_Attach(ButtonEvent event, BtnCallback cb);
 

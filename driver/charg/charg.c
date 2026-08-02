@@ -1,59 +1,56 @@
 /**
  * @file    charg.c
- * @brief   ³äµç¼ì²âÇı¶¯ÊµÏÖ
- * @details ºÏ²¢ HAL ²ãÓë³äµç×´Ì¬¹ÜÀí£¬»ùÓÚ CH32L103£º
- *          - GPIO/EXTI ³õÊ¼»¯ÓëÖĞ¶Ï·şÎñ
- *          - STOP Ä£Ê½»½ĞÑ»Øµ÷»úÖÆ
- *          - ³äµç×´Ì¬Î¬»¤Óë¶¨Ê±¼ÆÊı
- * @note    ÒÀÀµ£ºcharg.h, _charg_priv.h¡£²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş¡£
+ * @brief   å……ç”µæ£€æµ‹é©±åŠ¨å®ç°
+ * @details åˆå¹¶ HAL å±‚ä¸å……ç”µçŠ¶æ€ç®¡ç†ï¼ŒåŸºäº CH32L103ï¼š
+ *          - GPIO/EXTI åˆå§‹åŒ–ä¸ä¸­æ–­æœåŠ¡
+ *          - STOP æ¨¡å¼å”¤é†’å›è°ƒæœºåˆ¶
+ *          - å……ç”µçŠ¶æ€ç»´æŠ¤ä¸å®šæ—¶è®¡æ•°
+ * @note    ä¾èµ–ï¼šcharg.h, _charg_priv.hã€‚ä¸ä¾èµ–ä»»ä½• app/ å±‚å¤´æ–‡ä»¶ã€‚
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-26
+ * @date    2026-07-31
  */
 
 #include "charg.h"
 #include "_charg_priv.h"
 #include <stdbool.h>
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  ³äµç¼ì²âË½ÓĞÊµÀı
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
-static charg_t s_charg = { RESET, RESET, 0 };
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  å……ç”µæ£€æµ‹ç§æœ‰å®ä¾‹
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+static volatile charg_t s_charg = { RESET, RESET, 0 };
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  STOP »½ĞÑ»Øµ÷
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  STOP å”¤é†’å›è°ƒ
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/** @brief STOP »½ĞÑ»Øµ÷ÀàĞÍ */
+/** @brief STOP å”¤é†’å›è°ƒç±»å‹ */
 typedef void (*charg_wake_cb_t)(void);
 static charg_wake_cb_t s_wake_cb = NULL;
 
 /**
- * @brief  ×¢²á STOP »½ĞÑ»Øµ÷
- * @param  cb  »½ĞÑ»Øµ÷º¯ÊıÖ¸Õë
+ * @brief  æ³¨å†Œ STOP å”¤é†’å›è°ƒ
+ * @param  cb  å”¤é†’å›è°ƒå‡½æ•°æŒ‡é’ˆ
  */
 void CHARG_SetWakeCallback(void (*cb)(void))
 {
     s_wake_cb = cb;
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  ÖĞ¶Ï·şÎñ³ÌĞò
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  ä¸­æ–­æœåŠ¡ç¨‹åº
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  EXTI9_5 ÖĞ¶Ï·şÎñº¯Êı£¨³äµçÆ÷²åÈë»½ĞÑÖĞ¶Ï£©
- * @note   ´¦Àí CHARG_GPIO_PIN£¨EXTI Line7£©ÏÂ½µÑØ´¥·¢µÄÖĞ¶Ï¡£
- *         STOP Ä£Ê½»½ĞÑºóĞèÖØÅäÊ±ÖÓ£¨WCH ¹ßÀı£©£¬¹ÊÔÚ ISR ÄÚµ÷ÓÃ SystemInit¡£
+ * @brief  EXTI9_5 ä¸­æ–­æœåŠ¡å‡½æ•°ï¼ˆå……ç”µå™¨æ’å…¥å”¤é†’ä¸­æ–­ï¼‰
+ * @note   å¤„ç† CHARG_GPIO_PINï¼ˆEXTI Line7ï¼‰ä¸‹é™æ²¿è§¦å‘çš„ä¸­æ–­ã€‚
+ *         ISR ä»…æ¸…é™¤æŒ‚èµ·ä½å¹¶é€šçŸ¥åº”ç”¨å±‚ï¼›æ—¶é’Ÿä¸å¤–è®¾åœ¨çº¿ç¨‹ä¸Šä¸‹æ–‡æ¢å¤ã€‚
  */
 void EXTI9_5_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void EXTI9_5_IRQHandler(void)
 {
     if (EXTI_GetITStatus(CHARG_EXTI_LINE) != RESET)
     {
-        /* STOP »½ĞÑºóÖØÅäÏµÍ³Ê±ÖÓ£¨WCH ¹ßÀı£¬ĞèÔÚ WFI ·µ»ØÇ°Íê³É£© */
-        SystemInit();
-        SystemCoreClockUpdate();
         EXTI_ClearITPendingBit(CHARG_EXTI_LINE);
 
         if (s_wake_cb != NULL)
@@ -63,13 +60,13 @@ void EXTI9_5_IRQHandler(void)
     }
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  HAL ²ã³õÊ¼»¯
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  HAL å±‚åˆå§‹åŒ–
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  ³õÊ¼»¯³äµç¼ì²â GPIO
- * @details ÅäÖÃ CHARG_GPIO_PIN ÎªÉÏÀ­ÊäÈëÄ£Ê½£¨IPU£©
+ * @brief  åˆå§‹åŒ–å……ç”µæ£€æµ‹ GPIO
+ * @details é…ç½® CHARG_GPIO_PIN ä¸ºä¸Šæ‹‰è¾“å…¥æ¨¡å¼ï¼ˆIPUï¼‰
  */
 void CHARG_GpioInit(void)
 {
@@ -84,8 +81,8 @@ void CHARG_GpioInit(void)
 }
 
 /**
- * @brief  ³õÊ¼»¯³äµç¼ì²âÍâ²¿ÖĞ¶Ï£¨STOP Ä£Ê½»½ĞÑ£©
- * @details ÅäÖÃ EXTI Line7 ÎªÏÂ½µÑØ´¥·¢ÖĞ¶ÏÄ£Ê½
+ * @brief  åˆå§‹åŒ–å……ç”µæ£€æµ‹å¤–éƒ¨ä¸­æ–­ï¼ˆSTOP æ¨¡å¼å”¤é†’ï¼‰
+ * @details é…ç½® EXTI Line7 ä¸ºä¸‹é™æ²¿è§¦å‘ä¸­æ–­æ¨¡å¼
  */
 void CHARG_ExtiIntInit(void)
 {
@@ -114,20 +111,20 @@ void CHARG_ExtiIntInit(void)
 }
 
 /**
- * @brief  ¶ÁÈ¡³äµç¼ì²âÒı½ÅµçÆ½
- * @retval FlagStatus: SET£¨¸ßµçÆ½£©-³äµçÆ÷ÒÑÒÆ³ı, RESET£¨µÍµçÆ½£©-³äµçÆ÷ÒÑ²åÈë
+ * @brief  è¯»å–å……ç”µæ£€æµ‹å¼•è„šç”µå¹³
+ * @retval FlagStatus: SETï¼ˆé«˜ç”µå¹³ï¼‰-å……ç”µå™¨å·²ç§»é™¤, RESETï¼ˆä½ç”µå¹³ï¼‰-å……ç”µå™¨å·²æ’å…¥
  */
 FlagStatus CHARG_GpioReadPin(void)
 {
     return GPIO_ReadInputDataBit(CHARG_GPIO_PORT, CHARG_GPIO_PIN);
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  ³äµç×´Ì¬¹ÜÀí
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  å……ç”µçŠ¶æ€ç®¡ç†
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  ³õÊ¼»¯³äµç¼ì²âÇı¶¯
+ * @brief  åˆå§‹åŒ–å……ç”µæ£€æµ‹é©±åŠ¨
  */
 void CHARG_Init(void)
 {
@@ -135,8 +132,8 @@ void CHARG_Init(void)
 }
 
 /**
- * @brief  ³äµç¶¨Ê±ÖĞ¶Ï»Øµ÷
- * @details ÓÉ TIM2 ÖĞ¶Ïµ÷ÓÃ£¬µ±²ÉÑùÊ¹ÄÜ±êÖ¾ÖÃÎ»Ê±µİÔö tick ¼ÆÊı
+ * @brief  å……ç”µå®šæ—¶ä¸­æ–­å›è°ƒ
+ * @details ç”± TIM2 ä¸­æ–­è°ƒç”¨ï¼Œå½“é‡‡æ ·ä½¿èƒ½æ ‡å¿—ç½®ä½æ—¶é€’å¢ tick è®¡æ•°
  */
 void CHARG_TickIsr(void)
 {
@@ -147,7 +144,7 @@ void CHARG_TickIsr(void)
 }
 
 /**
- * @brief  »ñÈ¡³äµçÆ÷²åÈë×´Ì¬
+ * @brief  è·å–å……ç”µå™¨æ’å…¥çŠ¶æ€
  */
 FlagStatus CHARG_GetState(void)
 {
@@ -155,7 +152,7 @@ FlagStatus CHARG_GetState(void)
 }
 
 /**
- * @brief  ÉèÖÃ³äµçÆ÷²åÈë×´Ì¬
+ * @brief  è®¾ç½®å……ç”µå™¨æ’å…¥çŠ¶æ€
  */
 void CHARG_SetState(FlagStatus state)
 {
@@ -163,7 +160,7 @@ void CHARG_SetState(FlagStatus state)
 }
 
 /**
- * @brief  »ñÈ¡²ÉÑùÊ¹ÄÜ±êÖ¾
+ * @brief  è·å–é‡‡æ ·ä½¿èƒ½æ ‡å¿—
  */
 FlagStatus CHARG_GetTickFlag(void)
 {
@@ -171,7 +168,7 @@ FlagStatus CHARG_GetTickFlag(void)
 }
 
 /**
- * @brief  ÉèÖÃ²ÉÑùÊ¹ÄÜ±êÖ¾
+ * @brief  è®¾ç½®é‡‡æ ·ä½¿èƒ½æ ‡å¿—
  */
 void CHARG_SetTickFlag(FlagStatus flag)
 {
@@ -179,7 +176,7 @@ void CHARG_SetTickFlag(FlagStatus flag)
 }
 
 /**
- * @brief  »ñÈ¡ tick ¼ÆÊıÖµ
+ * @brief  è·å– tick è®¡æ•°å€¼
  */
 uint32_t CHARG_GetTickCnt(void)
 {
@@ -187,7 +184,7 @@ uint32_t CHARG_GetTickCnt(void)
 }
 
 /**
- * @brief  ÉèÖÃ tick ¼ÆÊıÖµ
+ * @brief  è®¾ç½® tick è®¡æ•°å€¼
  */
 void CHARG_SetTickCnt(uint32_t cnt)
 {
@@ -195,7 +192,7 @@ void CHARG_SetTickCnt(uint32_t cnt)
 }
 
 /**
- * @brief  ¶ÁÈ¡³äµç¼ì²âÒı½ÅµçÆ½
+ * @brief  è¯»å–å……ç”µæ£€æµ‹å¼•è„šç”µå¹³
  */
 FlagStatus CHARG_ReadPin(void)
 {

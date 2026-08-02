@@ -5,10 +5,10 @@
  *          自检；板级硬件初始化由 User/main.c 调度。
  * @note    依赖：app_init.h, app_fsm.h, app_power.h, app_key.h,
  *          app_charging.h, app_state.h, tim.h, pwr.h,
- *          charg_hal.h, config_feature.h。
+ *          charg.h, config_feature.h。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #include "app_init.h"
@@ -52,9 +52,6 @@ void App_Run(void)
     /* 休眠唤醒恢复 */
     App_Power_WakeCallback();
 
-    /* 休眠进入判定 */
-    App_Power_EnterStop();
-
     /* 按键事件轮询（消费 ISR 置位的事件标志） */
     App_Key_Poll();
 
@@ -64,8 +61,14 @@ void App_Run(void)
     /* 充电器插入/移除检测与充电显示 */
     App_Charging_Check();
 
+    /* 休眠进入判定：所有输入处理完成后再决定是否进入 STOP */
+    App_Power_EnterStop();
+
     /* WS2812 特效非阻塞更新 */
-    ws2812_effects_update();
+    if (ws2812_effects_update() != WS2812_STATUS_OK)
+    {
+        App_Fsm_SetState(STATE_ERROR);
+    }
 
     /* ACTIVE 状态电池周期检测 */
     App_Power_ActiveBatteryCheck();

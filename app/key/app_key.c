@@ -7,7 +7,7 @@
  *          config_feature.h, stdio.h。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #include "app_key.h"
@@ -72,14 +72,18 @@ void App_Key_Init(void)
  */
 void App_Key_Poll(void)
 {
-    key_pending_t pending = s_pending;
+    key_pending_t pending;
+
+    /* 主循环上下文：使用 U-mode 可访问的 gintenr，避免访问 mstatus。 */
+    __disable_irq();
+    pending = s_pending;
+    s_pending = KEY_PENDING_NONE;
+    __enable_irq();
+
     if (pending == KEY_PENDING_NONE)
     {
         return;
     }
-
-    /* 清除标志（消费事件） */
-    s_pending = KEY_PENDING_NONE;
 
     /* 重置休眠计时器（任意按键活动） */
     g_sleep_timer_cnt = 0;
@@ -93,17 +97,17 @@ void App_Key_Poll(void)
     switch (pending)
     {
         case KEY_PENDING_SINGLE:
-            printf("btn1_single_click_handler\n");
+            APP_LOG("btn1_single_click_handler\n");
             App_Fsm_Dispatch(EVENT_SINGLE_CLICK);
             break;
 
         case KEY_PENDING_DOUBLE:
-            printf("btn1_double_click_handler\n");
+            APP_LOG("btn1_double_click_handler\n");
             App_Fsm_Dispatch(EVENT_DOUBLE_CLICK);
             break;
 
         case KEY_PENDING_LONG:
-            printf("btn1_long_press_start_handler\n");
+            APP_LOG("btn1_long_press_start_handler\n");
             App_Fsm_Dispatch(EVENT_LONG_CLICK);
             break;
 

@@ -1,0 +1,211 @@
+{
+  "deleted": [],
+  "exit_code": 0,
+  "findings": [],
+  "input_mode": "working-tree",
+  "rule_version": "2.0",
+  "scanned": [
+    {
+      "path": "User/main.c",
+      "sha256": "5cee5421131b5cdb0352517bc7fe522ab0064a82cda3807bd0f00d223dc910e3"
+    },
+    {
+      "path": "User/main.h",
+      "sha256": "b3443550a72b0d5181683c244611db97095caf4b69cc76b2b1078dd89dfbcce7"
+    },
+    {
+      "path": "app/charging/app_charging.c",
+      "sha256": "1aacdf7ae19db271b93f6690a6639b7f72b35d34c27604853512662f38277f9c"
+    },
+    {
+      "path": "app/charging/app_charging.h",
+      "sha256": "93d9290e5cb11aaac166079aac07ab3c453079d7074dc9a9798cd93bb24cd306"
+    },
+    {
+      "path": "app/key/app_key.c",
+      "sha256": "c0edbc4cddd80c832ad5bbef2d0ddead8ca18c8c0e3ab6bae2d9a439c6a468ae"
+    },
+    {
+      "path": "app/key/app_key.h",
+      "sha256": "db180fd12b4d408cefa811dee4af923930b1a484ecbf0a2d53c4244ca28be9bc"
+    },
+    {
+      "path": "app/led_display/app_led_display.c",
+      "sha256": "c78f9dfb35f4b50b78a8ca14889b0df92e37e59507443b27f3aac305d7b96c96"
+    },
+    {
+      "path": "app/led_display/app_led_display.h",
+      "sha256": "8e06d48e1f456f8cc2488b74f3d05f65cfcc4ea91fad9f1a2b8fe2a0d93857cc"
+    },
+    {
+      "path": "app/power/app_power.c",
+      "sha256": "b0f8400bafbd8e0fe9db149be603cb21349d085a9289e6c6615e43c54dc7b43c"
+    },
+    {
+      "path": "app/power/app_power.h",
+      "sha256": "e231f74201585b13f99088f5a7ffd3f8ee58dfd6cbf3eb42a3f45b5b88daf32a"
+    },
+    {
+      "path": "app/system/app_fsm.c",
+      "sha256": "1246f678c7ddcf43114db700df9f954f953326400124e5910bdd2ae3612c6471"
+    },
+    {
+      "path": "app/system/app_fsm.h",
+      "sha256": "a356b504be3e29d94f0907864322856537fdf4c95c61cad4ef4e3d83ff196348"
+    },
+    {
+      "path": "app/system/app_init.c",
+      "sha256": "2226c342e5845e416e8ff953c712fd7b5503c862309bd53290cd7020b816acdb"
+    },
+    {
+      "path": "app/system/app_init.h",
+      "sha256": "603ebb3b31427fe91abdf6371d0cd302180558ad97f1bb4918b0cca58fa9862c"
+    },
+    {
+      "path": "app/system/app_state.h",
+      "sha256": "f78b7230ba47fe701f4978886b42d03c40ba3e878b2ac35cdabab20c5b5cd928"
+    },
+    {
+      "path": "bsp/bsp_init.c",
+      "sha256": "13b3c69e29a120955548cd3322c833d166bb065bfb23f048a4235087995e23eb"
+    },
+    {
+      "path": "bsp/bsp_init.h",
+      "sha256": "43665b8bae398eff34f9b9e7a437828caf312bf76aead21b12c916d17d8944eb"
+    },
+    {
+      "path": "bsp/bsp_irq_priority.h",
+      "sha256": "9e7a71afccda5bb2bfa415f76060d67150c4d72ab76455b0d0ec0204eca8f0d7"
+    },
+    {
+      "path": "bsp/bsp_pinmap.h",
+      "sha256": "eaa05527db9e2e98c044ecfff1aa7e5d09b74c08dc6d50a2e33ad20527fcbd49"
+    },
+    {
+      "path": "config/config_clock.h",
+      "sha256": "4a67212b3dd94b24adfa2b7a3a005e3cb56845691a11c1c88553e29c8358833a"
+    },
+    {
+      "path": "config/config_feature.h",
+      "sha256": "5abb144468388b6f1af6784f57e1bba8e1d299eb7684984b6f66dfc17962058e"
+    },
+    {
+      "path": "config/config_global.h",
+      "sha256": "f199d048867cabae5b6f9d7bbff8c64b599da7ca24ab229e103e16b3b7047b4c"
+    },
+    {
+      "path": "config/config_power.h",
+      "sha256": "0bcfea9f7d3bbc22e45274f2004740de565c753b48543d1565e46b862910598b"
+    },
+    {
+      "path": "driver/adc/_adc_priv.h",
+      "sha256": "93f77ddce2cfa38df74f2ab90c99c32a7c5d904a8152ac2d1c55d28309e5b74a"
+    },
+    {
+      "path": "driver/adc/adc.c",
+      "sha256": "6e909a6b774db427841e590c72e896bd0ecfb85adca623fa32013d792df9e175"
+    },
+    {
+      "path": "driver/adc/adc.h",
+      "sha256": "5f1462f9f201a420aa00b6d04ff6226fffad39a01c6e550421e37ce633bd50c1"
+    },
+    {
+      "path": "driver/charg/_charg_priv.h",
+      "sha256": "1c5667e63f1f64da7537c6030a22ce0984d76e6d9ddac42456fda9f8699907cd"
+    },
+    {
+      "path": "driver/charg/charg.c",
+      "sha256": "6f0df281708e1eeec4e3d3a7a79e7d87735e20a25b40e67a67998aa08533af96"
+    },
+    {
+      "path": "driver/charg/charg.h",
+      "sha256": "27efa67550991a2a73a3f23db2b6b87055a8e800a7e9031705824c1b02fc7303"
+    },
+    {
+      "path": "driver/key/_key_priv.h",
+      "sha256": "74ccc7096d2c617ed025ef90a988544ed55e4bfa21e4b35a5ece478708af9367"
+    },
+    {
+      "path": "driver/key/key.c",
+      "sha256": "e199382602b44f7233f4b903aaae23dcaf6513e76b9221e1eac19f3b41895c7a"
+    },
+    {
+      "path": "driver/key/key.h",
+      "sha256": "ac3f1000c1702e53397b5fab5384ec453df9977c7f8ce0853f4fe4ae4b2ddc0c"
+    },
+    {
+      "path": "driver/led/_led_priv.h",
+      "sha256": "d15f5064a36ebd04927c028840462541a55b529baeb15746e4f0bd65cb87781e"
+    },
+    {
+      "path": "driver/led/led.c",
+      "sha256": "f6a71f0f11f039a464a0ed53a23a92f66f1de4391084b91e39ed06fed3606767"
+    },
+    {
+      "path": "driver/led/led.h",
+      "sha256": "b01399c0f64d293f0ee89a2baad51521331552a60c50db1663d597565bfbfe13"
+    },
+    {
+      "path": "driver/pwr/_pwr_priv.h",
+      "sha256": "7dd25a5fcc372079ef47da277799e0a9bb9b351610dbc62234230c1f97feafb2"
+    },
+    {
+      "path": "driver/pwr/pwr.c",
+      "sha256": "0350ee7aab57dceadfd298fa795066ba5181197c536b62e9a5f5f3583e4a7c82"
+    },
+    {
+      "path": "driver/pwr/pwr.h",
+      "sha256": "59092ce8b524be4f6c0fc0b865243b7f05ef161b6a609d9c0daf6791c1660b22"
+    },
+    {
+      "path": "driver/tim/_tim_priv.h",
+      "sha256": "18ce199ff25b6814d56f774b4ca314307c2cce0fd1310ba5a6672d2b54d7b3d5"
+    },
+    {
+      "path": "driver/tim/tim.c",
+      "sha256": "74718f7060089d8c6f57e7055e025f0f79327a1f5c332750f8e9c1bab8503dc7"
+    },
+    {
+      "path": "driver/tim/tim.h",
+      "sha256": "d289a2c877734b4b168cb17e49b18a13c9dcb3166c14d202cf5fd0a786f6a641"
+    },
+    {
+      "path": "driver/ws2812/_ws2812_priv.h",
+      "sha256": "da42a79e44c30d24f96ea2f44a5e0f4a5557a370d2a682c0977441ca5d1e271c"
+    },
+    {
+      "path": "driver/ws2812/ws2812.c",
+      "sha256": "54189bf9cf32be1c3d74967476088ddfb88ba7a623f0b12c65a9a1560cb60e51"
+    },
+    {
+      "path": "driver/ws2812/ws2812.h",
+      "sha256": "cbab163b673ec97067731e1dba856e6e66e187cef5012571c51abced366b0074"
+    },
+    {
+      "path": "driver/ws2812/ws2812_effects.c",
+      "sha256": "2651abeb15668cb552039515b4a29e60b30923c589a6598e6c8ac076e8b5c2b1"
+    },
+    {
+      "path": "driver/ws2812/ws2812_effects.h",
+      "sha256": "03037ce40650408dcdf273547ab6af683b5028f8c10f7f15c24df6a74d29c808"
+    },
+    {
+      "path": "driver/ws2812/ws2812_effects_config.c",
+      "sha256": "e3a3c47e5e3e615e1fd5bb54dd20f16b5054b7a80d135d5b0762fc627191ae1e"
+    },
+    {
+      "path": "driver/ws2812/ws2812_effects_config.h",
+      "sha256": "0ad32f750289073db4876c9308440f16a6d4e53e112b65ca312c381c43900fe9"
+    },
+    {
+      "path": "middleware/fsm/fsm.c",
+      "sha256": "1e2f154b097fb9172a033024c05ed935e726678fe66188aad72d9edd8fde7730"
+    },
+    {
+      "path": "middleware/fsm/fsm.h",
+      "sha256": "7086371a245a35b8f9569b1bd270c63a3cd411f59406f87aaf36fe732e3b3a07"
+    }
+  ],
+  "schema_version": "2.0",
+  "status": "PASS"
+}

@@ -6,7 +6,7 @@
  * @note    由 User/main.c 调用。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #ifndef APP_INIT_H

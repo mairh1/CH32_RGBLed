@@ -1,7 +1,7 @@
 /**
  * @file    config_clock.h
- * @version v1.0.0
- * @date    2026-06-23
+ * @version 2.0.0
+ * @date    2026-07-31
  * @brief   时钟频率相关宏
  * @note    实际时钟树配置在 User/system_ch32l103.c 中完成，本文件仅提供
  *          频率常量供各驱动计算分频/预分频使用。

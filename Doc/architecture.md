@@ -5,28 +5,20 @@
 ## 分层依赖
 
 ```text
-        ┌──────────┐
-        │   User   │  main.c（纯编排）
-        └────┬─────┘
-             ▼
-        ┌──────────┐
-        │   app    │  业务逻辑（FSM、电源策略、充电/按键/显示业务）
-        └────┬─────┘
-             ▼
-        ┌──────────┐        ┌───────────┐
-        │   bsp    │ ◄────  │  config   │
-        └────┬─────┘        └───────────┘
-             ▼
-        ┌──────────┐
-        │  driver  │  底层驱动（每驱动独立子目录）
-        └────┬─────┘
-             ▼
-        ┌──────────────┐
-        │ Peripheral   │  WCH 官方库
-        └──────────────┘
+启动调用（User/main.c）：
+    BSP_Init() → App_Init() → BSP_Start() → while (1) { App_Run(); }
+
+模块依赖（→ 表示依赖或调用）：
+    User       → bsp
+    User       → app
+    bsp        → driver → Peripheral
+    app        → driver
+    driver/key、driver/tim → middleware
+    app_power  → bsp（STOP 唤醒恢复）
+    bsp、app、driver → config
 ```
 
-依赖严格单向：`User → app → bsp → driver → Peripheral`。`config` 为公共依赖。`Middleware`（fsm、multi_button）仅依赖标准库，被 app/driver 引用。
+`bsp` 负责板级资源组合，`app` 负责业务编排；二者均由 `User` 入口调度。`config` 为公共配置层，`middleware`（`fsm`、`multi_button`）为纯软件组件。
 
 ## 模块职责
 
@@ -45,7 +37,7 @@
 - `bsp_irq_priority` — 中断优先级统一表
 
 ### driver/（底层驱动，每驱动独立子目录）
-- `adc` — 电池电压采样（DMA + 内部 VREFINT 校准）
+- `adc` — 电池电压采样（DMA + ADC 内部校准通道校准）
 - `key` — 按键 GPIO + multi_button 绑定
 - `led` — 4 颗指示 LED 状态机（常亮/定时关/闪烁）
 - `charg` — 充电器检测 GPIO 状态访问
@@ -54,7 +46,7 @@
 - `ws2812` — TIM1 PWM+DMA 驱动 + 特效引擎
 
 ### config/（全局配置宏）
-- `config_global` — DEBUG 开关、芯片型号、固件版本、通用宏
+- `config_global` — APP_DEBUG 开关、芯片型号、固件版本、通用宏
 - `config_clock` — 时钟频率常量
 - `config_power` — 休眠阈值、电池电压阈值
 - `config_feature` — 功能裁剪总开关、日志宏
@@ -72,14 +64,14 @@
 
 ## ISR 安全性
 
-- `TIM2_IRQHandler`（driver/tim）调用各模块 `*_tick_isr()` 与应用层 tick 回调，回调链中禁止 printf/延时
+- `TIM2_IRQHandler`（driver/tim）依次调用 `button_ticks()`、`LED_TickIsr()`、`CHARG_TickIsr()`、`ws2812_effects_timer_isr()` 和应用层 tick 回调，回调链中禁止 printf/延时
 - 按键 multi_button 回调运行在 TIM2 ISR 上下文，仅置位事件标志（`app_key`），由主循环 `App_Key_Poll` 消费并 printf/分发
-- STOP 唤醒 EXTI ISR（driver/pwr、driver/charg）仅重配时钟并调用唤醒回调（置位 `g_sleep_wake_flag`），外设恢复在主循环 `App_Power_WakeCallback` 完成
+- STOP 唤醒 EXTI ISR（driver/pwr、driver/charg）仅清除中断并调用轻量唤醒回调（置位 `g_sleep_wake_flag`）；WFI 返回后由线程上下文中的 `App_Power_WakeCallback` 恢复系统时钟和外设
 
 ## 解耦要点
 
-- 消除「上帝头文件」`main.h`：各驱动 `.h` 仅依赖 `ch32l103.h` + `config`，不 include `main.h`/`app/*.h`
-- 驱动内部状态改 `static` + 访问函数（`led_get_tick`、`charg_get_state`、`ws2812_get_brightness` 等）
+- 消除「上帝头文件」`main.h`：各驱动公共头不 include `main.h`/`app/*.h`，按模块需要引入 `ch32l103.h`、配置头、中间件或其他驱动接口
+- 驱动内部状态改 `static` + 访问函数（`LED_GetTick`、`CHARG_GetState`、`ws2812_get_brightness` 等）
 - 应用层共享状态集中到 `app_state.h`
-- HAL→上层倒挂修正：`ws2812_hal.c` 通过 `_ws2812_priv.h` 访问 DMA 缓冲区
+- WS2812 的 HAL 与上层 API 合并在 `driver/ws2812/ws2812.c`，通过 `_ws2812_priv.h` 访问驱动私有定义
 - STOP 唤醒通过 `BSP_RestoreAfterStop()` 复位板级外设并恢复 TIM2 心跳，避免重新注册应用回调

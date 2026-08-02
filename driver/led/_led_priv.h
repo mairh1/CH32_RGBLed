@@ -3,7 +3,7 @@
  * @brief   LED 驱动私有定义（仅供 driver/led/ 内部使用）
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-26
+ * @date    2026-07-31
  */
 
 #ifndef LED_PRIV_H

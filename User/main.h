@@ -1,11 +1,11 @@
 /**
  * @file    main.h
- * @brief   ³ÌĞòÈë¿ÚÍ·ÎÄ¼ş
- * @details ½öÉùÃ÷ main() Ô­ĞÍÓë°æ±¾ĞÅÏ¢¡£±¾ÎÄ¼ş²»ÔÙ°üº¬ÈÎºÎÇı¶¯/ÖĞ¼ä¼ş
- *          Í·ÎÄ¼ş£¨"ÉÏµÛÍ·ÎÄ¼ş"ÒÑ²ğ·Öµ½ app/ Óë driver/ ¸÷×ÔµÄÍ·ÎÄ¼ş£©¡£
+ * @brief   ç¨‹åºå…¥å£å¤´æ–‡ä»¶
+ * @details ä»…å£°æ˜ main() åŸå‹ä¸ç‰ˆæœ¬ä¿¡æ¯ã€‚æœ¬æ–‡ä»¶ä¸å†åŒ…å«ä»»ä½•é©±åŠ¨/ä¸­é—´ä»¶
+ *          å¤´æ–‡ä»¶ï¼ˆ"ä¸Šå¸å¤´æ–‡ä»¶"å·²æ‹†åˆ†åˆ° app/ ä¸ driver/ å„è‡ªçš„å¤´æ–‡ä»¶ï¼‰ã€‚
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  *
  * This file is licensed under the terms of the WTFPL (Do What The F*** You Want To Public License).
  */
@@ -21,8 +21,8 @@ extern "C" {
 #include "config_global.h"
 
 /**
- * @brief  ³ÌĞòÈë¿Ú
- * @retval int ±¾º¯Êı²»Ó¦·µ»Ø
+ * @brief  ç¨‹åºå…¥å£
+ * @retval int æœ¬å‡½æ•°ä¸åº”è¿”å›
  */
 int main(void);
 

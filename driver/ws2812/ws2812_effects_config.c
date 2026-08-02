@@ -1,28 +1,28 @@
 /**
  * @file    ws2812_effects_config.c
- * @brief   WS2812 ÌØĞ§²ÎÊıÅäÖÃÔ´ÎÄ¼ş
- * @details ´æ·ÅËùÓĞÔ¤ÖÃÌØĞ§µÄ³£Á¿¶¨Òå¼°ÑùÊ½ÇĞ»»½Ó¿Ú
+ * @brief   WS2812 ç‰¹æ•ˆå‚æ•°é…ç½®æºæ–‡ä»¶
+ * @details å­˜æ”¾æ‰€æœ‰é¢„ç½®ç‰¹æ•ˆçš„å¸¸é‡å®šä¹‰åŠæ ·å¼åˆ‡æ¢æ¥å£
  * @author  Maiooo
- * @version 1.0
- * @date    2026-05-19
+ * @version 2.0.0
+ * @date    2026-07-31
  */
 
 #include "ws2812_effects_config.h"
 
-/** @brief µ±Ç° WS2812 ÌØĞ§ÑùÊ½Ë÷Òı */
+/** @brief å½“å‰ WS2812 ç‰¹æ•ˆæ ·å¼ç´¢å¼• */
 uint8_t ws2812_style = 0;
 
-/** @brief ÓÃ»§×Ô¶¨ÒåÁÁ¶È (0-255)£¬Ä¬ÈÏÓëÔ¤ÖÃ²ÎÊı±£³ÖÒ»ÖÂ */
+/** @brief ç”¨æˆ·è‡ªå®šä¹‰äº®åº¦ (0-255)ï¼Œé»˜è®¤ä¸é¢„ç½®å‚æ•°ä¿æŒä¸€è‡´ */
 uint8_t ws2812_brightness = 128;
 
-/** @brief éÙ½ğÉ«¾²Ì¬Ğ§¹û²ÎÊı */
+/** @brief æ©˜é‡‘è‰²é™æ€æ•ˆæœå‚æ•° */
 const effect_params_t static_style = {
     .type = EFFECT_STATIC,
     .color = {.hue = 35, .saturation = 255, .value = 128},
     .intensity = 128
 };
 
-/** @brief ºôÎüµÆĞ§¹û²ÎÊı */
+/** @brief å‘¼å¸ç¯æ•ˆæœå‚æ•° */
 const effect_params_t breathing = {
     .type = EFFECT_BREATHING,
     .color = {.hue = 35, .saturation = 255, .value = 128},
@@ -31,7 +31,7 @@ const effect_params_t breathing = {
     .intensity = 200
 };
 
-/** @brief Ëæ»úÉÁË¸Ğ§¹û²ÎÊı */
+/** @brief éšæœºé—ªçƒæ•ˆæœå‚æ•° */
 const effect_params_t random_blink = {
     .type = EFFECT_RANDOM_BLINK,
     .color = {.hue = 35, .saturation = 255, .value = 128},
@@ -40,7 +40,7 @@ const effect_params_t random_blink = {
     .intensity = 150
 };
 
-/** @brief ĞÄÌøĞ§¹û²ÎÊı */
+/** @brief å¿ƒè·³æ•ˆæœå‚æ•° */
 const effect_params_t heartbeat = {
     .type = EFFECT_HEARTBEAT,
     .color = {.hue = 35, .saturation = 255, .value = 128},
@@ -49,21 +49,21 @@ const effect_params_t heartbeat = {
     .intensity = 200
 };
 
-/** @brief ²¨ÀËÌØĞ§²ÎÊı */
+/** @brief æ³¢æµªç‰¹æ•ˆå‚æ•° */
 const effect_params_t wave_params = {
     .type = EFFECT_WAVE,
     .color = {.hue = 35, .saturation = 255, .value = 128},
 };
 
-/** @brief ²¨ÀËÊ½½¥±äµãÁÁÌØĞ§²ÎÊı */
+/** @brief æ³¢æµªå¼æ¸å˜ç‚¹äº®ç‰¹æ•ˆå‚æ•° */
 const effect_params_t wave_fadein = {
     .type = EFFECT_WAVE_FADEIN,
     .color = {.hue = 35, .saturation = 255, .value = 128},
 };
 
 /**
- * @brief  ÇĞ»» WS2812 ÌØĞ§ÑùÊ½
- * @param  style  ÑùÊ½Ë÷Òı
+ * @brief  åˆ‡æ¢ WS2812 ç‰¹æ•ˆæ ·å¼
+ * @param  style  æ ·å¼ç´¢å¼•
  */
 void ws2812_switch_style(uint8_t style)
 {
@@ -99,7 +99,7 @@ void ws2812_switch_style(uint8_t style)
 }
 
 /**
- * @brief  »ñÈ¡µ±Ç°ÌØĞ§ÑùÊ½Ë÷Òı
+ * @brief  è·å–å½“å‰ç‰¹æ•ˆæ ·å¼ç´¢å¼•
  */
 uint8_t ws2812_get_style(void)
 {
@@ -107,7 +107,7 @@ uint8_t ws2812_get_style(void)
 }
 
 /**
- * @brief  ÉèÖÃµ±Ç°ÌØĞ§ÑùÊ½Ë÷Òı²¢ÇĞ»»
+ * @brief  è®¾ç½®å½“å‰ç‰¹æ•ˆæ ·å¼ç´¢å¼•å¹¶åˆ‡æ¢
  */
 void ws2812_set_style(uint8_t style)
 {
@@ -116,7 +116,7 @@ void ws2812_set_style(uint8_t style)
 }
 
 /**
- * @brief  Ñ­»·ÇĞ»»µ½ÏÂÒ»¸öÌØĞ§ÑùÊ½
+ * @brief  å¾ªç¯åˆ‡æ¢åˆ°ä¸‹ä¸€ä¸ªç‰¹æ•ˆæ ·å¼
  */
 void ws2812_cycle_next_style(void)
 {
@@ -132,7 +132,7 @@ void ws2812_cycle_next_style(void)
 }
 
 /**
- * @brief  »ñÈ¡ÓÃ»§×Ô¶¨ÒåÁÁ¶È
+ * @brief  è·å–ç”¨æˆ·è‡ªå®šä¹‰äº®åº¦
  */
 uint8_t ws2812_get_brightness(void)
 {
@@ -140,7 +140,7 @@ uint8_t ws2812_get_brightness(void)
 }
 
 /**
- * @brief  ÉèÖÃÓÃ»§×Ô¶¨ÒåÁÁ¶È
+ * @brief  è®¾ç½®ç”¨æˆ·è‡ªå®šä¹‰äº®åº¦
  */
 void ws2812_set_brightness(uint8_t brightness)
 {

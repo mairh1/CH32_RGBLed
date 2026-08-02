@@ -1,0 +1,2 @@
+   text	   data	    bss	    dec	    hex	filename
+  25224	     64	   2996	  28284	   6e7c	CH32L103F8U.elf

@@ -8,7 +8,7 @@
  *          pwr.h, adc.h, config_power.h, config_feature.h。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #include "app_fsm.h"
@@ -46,7 +46,7 @@ void App_Fsm_Init(void)
 
     if (status != FSM_OK)
     {
-        printf("FSM init failed: %d\n", status);
+        APP_LOG("FSM init failed: %d\n", status);
         while (1)
         {
             /* 初始化失败，死循环 */
@@ -91,9 +91,19 @@ void App_Fsm_StateIdle(fsm_t *fsm, uint8_t event)
     {
         case EVENT_SINGLE_CLICK:
         {
+            adc_status_t status;
+            uint16_t voltage;
+
             APP_LOG("[IDLE] Button : Single Click\n");
 
-            uint16_t voltage = ADC_GetVoltage();
+            status = ADC_GetVoltageChecked(&voltage);
+            if (status != ADC_STATUS_OK)
+            {
+                APP_LOG("ADC sample failed: %d\n", (int)status);
+                App_Fsm_SetState(STATE_ERROR);
+                break;
+            }
+
             APP_LOG("bat_voltage -> %d\n", voltage);
 
             App_LedDisplay_CurrentPower(voltage, LOW_BATTERY_BLINK_PERIOD_MS);
@@ -104,7 +114,7 @@ void App_Fsm_StateIdle(fsm_t *fsm, uint8_t event)
         {
             APP_LOG("[IDLE] Button : Double Click\n");
 
-            if (App_Power_CheckLowBatterySleep())
+            if (App_Power_CheckLowBatterySleep() != APP_POWER_CHECK_OK)
             {
                 break;
             }
@@ -116,7 +126,7 @@ void App_Fsm_StateIdle(fsm_t *fsm, uint8_t event)
             APP_LOG("[IDLE] Button : Long Click\n");
 
             /* 极低电量（<1.0V）：直接强制休眠 */
-            if (App_Power_CheckLowBatterySleep())
+            if (App_Power_CheckLowBatterySleep() != APP_POWER_CHECK_OK)
             {
                 break;
             }

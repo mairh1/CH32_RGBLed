@@ -1,0 +1,50 @@
+{
+    "schema_version":  "1.0",
+    "release":  "CH32_RGBled V2.1.0",
+    "configuration":  "MRS 2.5.0; GNU11; rv32imacxw/ilp32; APP_DEBUG=0; WCH DEBUG vendor-default; -O0 -g",
+    "command":  "make.exe -B all (executed twice)",
+    "working_directory":  "obj",
+    "exit_code":  0,
+    "deterministic":  true,
+    "builds":  [
+                   {
+                       "index":  1,
+                       "command":  "make.exe -B all",
+                       "exit_code":  0,
+                       "warning_count":  0,
+                       "artifacts":  {
+                                         "elf":  "53219F25CCD8D2F0A31C77110D2B6A5283EBAAB8C260AA55B991FDD1066D11EF",
+                                         "hex":  "1C0AF18512913A43B39239D9BB8A38CFED05CB451C9F2BCE16C641CDFCAE41A1",
+                                         "map":  "3B79EEFE848781228681987818FB0C53C7ACFBF71A1D483E852280935311CE7B",
+                                         "lst":  "7259C96D9A045A4A40BD71FF48E5F3C30C2C3DEC05FA50D6ACFAF1DEEA94C134"
+                                     }
+                   },
+                   {
+                       "index":  2,
+                       "command":  "make.exe -B all",
+                       "exit_code":  0,
+                       "warning_count":  0,
+                       "artifacts":  {
+                                         "elf":  "53219F25CCD8D2F0A31C77110D2B6A5283EBAAB8C260AA55B991FDD1066D11EF",
+                                         "hex":  "1C0AF18512913A43B39239D9BB8A38CFED05CB451C9F2BCE16C641CDFCAE41A1",
+                                         "map":  "3B79EEFE848781228681987818FB0C53C7ACFBF71A1D483E852280935311CE7B",
+                                         "lst":  "7259C96D9A045A4A40BD71FF48E5F3C30C2C3DEC05FA50D6ACFAF1DEEA94C134"
+                                     }
+                   }
+               ],
+    "final_elf_checks":  {
+                             "header_exit_code":  0,
+                             "symbols_exit_code":  0,
+                             "size_exit_code":  0,
+                             "symbol_policy":  "PASS"
+                         },
+    "evidence_files":  [
+                           "release/V2.1.0/evidence/toolchain-lock.json",
+                           "release/V2.1.0/evidence/build-1.txt",
+                           "release/V2.1.0/evidence/build-2.txt",
+                           "release/V2.1.0/evidence/elf-header.txt",
+                           "release/V2.1.0/evidence/elf-symbols.txt",
+                           "release/V2.1.0/evidence/size.txt",
+                           "release/V2.1.0/evidence/map-check.json"
+                       ]
+}

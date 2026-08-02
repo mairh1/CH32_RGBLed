@@ -7,7 +7,7 @@
  *          charg.h, led.h, adc.h, config_power.h。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #include "app_charging.h"
@@ -18,6 +18,8 @@
 #include "led.h"
 #include "adc.h"
 #include "config_power.h"
+#include "config_feature.h"
+#include <stdio.h>
 
 /**
  * @brief  检查充电状态并处理相关事件
@@ -50,7 +52,12 @@ void App_Charging_Check(void)
         if (CHARG_GetTickCnt() >= CHARG_TICK_THRESHOLD)
         {
             CHARG_SetTickCnt(0);
-            g_system_bat_voltage = ADC_GetVoltage();
+            if (ADC_GetVoltageChecked(&g_system_bat_voltage) != ADC_STATUS_OK)
+            {
+                APP_LOG("ADC sample failed while charging\n");
+                App_Fsm_SetState(STATE_ERROR);
+                return;
+            }
         }
 
         App_LedDisplay_ChargingVoltage(g_system_bat_voltage);
@@ -62,7 +69,7 @@ void App_Charging_Check(void)
         {
             CHARG_SetState(SET);
 
-            printf("charger inserted\r\n");
+            APP_LOG("charger inserted\r\n");
 
             App_Fsm_SetState(STATE_CHARG);
             App_Fsm_Dispatch(EVENT_START);

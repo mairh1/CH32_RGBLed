@@ -1,13 +1,13 @@
 /**
  * @file    bsp_pinmap.h
- * @brief   全板引脚映射宏（统一管理）
- * @details 集中声明本板所有外设引脚分配，作为引脚分配的权威参考。
+ * @brief   全板引脚分配参考宏
+ * @details 集中声明本板所有外设引脚分配，作为引脚分配的板级参考。
  *          各驱动 HAL 头文件保留各自的引脚宏以保证自包含可移植；
  *          本文件用于交叉核对与文档生成（Doc/pinmap.md）。
  * @note    修改引脚分配后须同步更新对应驱动 HAL 头与 Doc/pinmap.md。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #ifndef BSP_PINMAP_H

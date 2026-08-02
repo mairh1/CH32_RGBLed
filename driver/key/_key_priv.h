@@ -3,7 +3,7 @@
  * @brief   按键驱动私有定义（仅供 driver/key/ 内部使用）
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-26
+ * @date    2026-07-31
  */
 
 #ifndef KEY_PRIV_H

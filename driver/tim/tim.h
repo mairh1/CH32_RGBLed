@@ -5,7 +5,7 @@
  *          才允许产生中断。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-07-25
+ * @date    2026-07-31
  */
 
 #ifndef TIM_H

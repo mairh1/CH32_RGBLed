@@ -8,7 +8,7 @@
  * @note    依赖：app_state.h, key.h, multi_button.h。
  * @author  Maiooo
  * @version 2.0.0
- * @date    2026-06-23
+ * @date    2026-07-31
  */
 
 #ifndef APP_KEY_H

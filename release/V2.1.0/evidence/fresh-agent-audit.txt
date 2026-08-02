@@ -1,0 +1,31 @@
+FINAL FRESH-AGENT VERDICT: PASS
+
+BLOCKERS: none
+
+已实际完成检查：
+
+- 合同验证：`PASS`，`acceptance_claim=V3`；生产版 `CH32_RGBled V2.1.0`，板 `V1.1.0`，Skill 基线 `7685ca5e0c3435c49c619516bdc572071a96fb7a`。
+- EvidenceLedger：17 个 `acceptance.validation.evidence_files` 中 15 个已存在；仅本报告对应的 `fresh-agent-audit.txt` 与 `.sha256` 尚不存在，按约定不判失败。
+- `firmware_gate.py`：退出码 0，0 findings。
+- 指定源码审查：项目等待均有超时及安全回退；EXTI ISR 无 `SystemInit`、`printf`、`Delay`；ISR/主循环共享标志采用 `volatile`、原子宽度访问或关中断读清；ADC、BSP、WS2812 错误状态向上传播。`s_effects_status` 超时后为粘滞错误，普通 refresh 不会覆盖，仅显式重新初始化可重试。
+- 双构建证据：两次均 exit 0、warning 0，四类制品哈希完全相同；27 个公共头文件探针 PASS。
+- ELF：RISC-V、ELF32、soft-float；`printf`、`_write`、`USART_Printf_Init` 均未链接，`main` 及五个关键 ISR 均存在。
+- ZIP：只读 ZIP API 验证 151 条目，名称 ordinal 排序，无重复，时间戳全部为 `1980-01-01 00:00:00`；内部 manifest 为 V2.1.0/V1.1.0/V3，150/150 payload 的 size/SHA 均匹配，无缺失或额外条目。四个指定关键条目均存在。
+
+关键 SHA-256：
+
+- GCC：`154EFFF763D9480D3FDC946ED1423928C43C478498A48D95A534EE88F4BBD5EA`
+- Make：`4B2EB22350228480D88ADC924D1C94B73E39EFAE365D78C8B8C45374AFD017F6`
+- ELF：`53219F25CCD8D2F0A31C77110D2B6A5283EBAAB8C260AA55B991FDD1066D11EF`
+- HEX：`1C0AF18512913A43B39239D9BB8A38CFED05CB451C9F2BCE16C641CDFCAE41A1`
+- MAP：`3B79EEFE848781228681987818FB0C53C7ACFBF71A1D483E852280935311CE7B`
+- LST：`7259C96D9A045A4A40BD71FF48E5F3C30C2C3DEC05FA50D6ACFAF1DEEA94C134`
+- ZIP：`E4A491070F2910EC5B2C0EBAB155915B5B3B84C3CAC8086CFDAA386DD39DE389`
+- Size：text `25224` / data `64` / bss `2996` / dec `28284`
+
+Git/发布边界：
+
+- 当前分支 `codex/refactor/ch32l103-architecture`，HEAD `a9b09dced617890fa7eee921d13f277cd1178e35`。
+- 工作树 dirty：包含大量已修改文件及未跟踪的 `docs/`、`release/`、`scripts/`；HEAD 无 tag。
+- 本审计未修改文件，未构建、打包、提交、打标签、推送或执行发布动作。
+- 结论仅覆盖 V3 软件证据。V4 烧录启动、V5 板上功能、V6 电气/时序/鲁棒性均未验证，也未获授权。

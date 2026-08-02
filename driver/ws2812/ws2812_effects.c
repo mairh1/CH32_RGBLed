@@ -1,8 +1,8 @@
 /**
  * @file    ws2812_effects.c
- * @brief   WS2812 LED ÌØÐ§¿ØÖÆÔ´ÎÄ¼þ
- * @version 3.0
- * @date    2026-03-28
+ * @brief   WS2812 LED ç‰¹æ•ˆæŽ§åˆ¶æºæ–‡ä»¶
+ * @version 2.0.0
+ * @date    2026-07-31
  */
 
 #include "ws2812_effects.h"
@@ -43,11 +43,13 @@ static const hsv_color_t off_color = {0, 0, 0};
 static effect_state_t effect_state;
 static volatile uint32_t ws2812_effects_tick = 0;
 static uint8_t effects_initialized = 0;
+static ws2812_status_t s_effects_status = WS2812_STATUS_OK;
 static uint32_t ws2812_effects_random_seed = 0xACE1;
 
 static void ws2812_effect_reset_state(void);
 static void ws2812_effect_process_fade_out(void);
 static uint8_t ws2812_effect_is_any_led_on(void);
+static ws2812_status_t ws2812_effects_refresh(void);
 
 static void ws2812_effect_static_color(void);
 static void ws2812_effect_breathing(void);
@@ -73,7 +75,7 @@ static const ws2812_effect_handler_t effect_handler_table[EFFECT_MAX] = {
 };
 
 /**
- * @brief  ¼òµ¥µÄ32Î»Î±Ëæ»úÊýÉú³ÉÆ÷ (LFSR)
+ * @brief  ç®€å•çš„32ä½ä¼ªéšæœºæ•°ç”Ÿæˆå™¨ (LFSR)
  */
 static uint32_t ws2812_effect_random(void)
 {
@@ -83,20 +85,26 @@ static uint32_t ws2812_effect_random(void)
 }
 
 /**
- * @brief  ÌØÐ§ÏµÍ³³õÊ¼»¯
+ * @brief  ç‰¹æ•ˆç³»ç»Ÿåˆå§‹åŒ–
  */
-void ws2812_effects_init(void)
+ws2812_status_t ws2812_effects_init(void)
 {
     ws2812_effect_reset_state();
     ws2812_effects_tick = 0;
+    effects_initialized = 0;
+    s_effects_status = ws2812_init();
 
-    ws2812_init();
+    if (s_effects_status != WS2812_STATUS_OK)
+    {
+        return s_effects_status;
+    }
 
     effects_initialized = 1;
+    return WS2812_STATUS_OK;
 }
 
 /**
- * @brief  ÖØÖÃÌØÐ§×´Ì¬
+ * @brief  é‡ç½®ç‰¹æ•ˆçŠ¶æ€
  */
 static void ws2812_effect_reset_state(void)
 {
@@ -104,7 +112,29 @@ static void ws2812_effect_reset_state(void)
 }
 
 /**
- * @brief  10ms ¶¨Ê±ÖÐ¶Ï´¦Àíº¯Êý
+ * @brief  åˆ·æ–°ä¸€å¸§å¹¶åœ¨ DMA æ•…éšœæ—¶è¿›å…¥å®‰å…¨åœç”¨çŠ¶æ€
+ */
+static ws2812_status_t ws2812_effects_refresh(void)
+{
+    if (s_effects_status != WS2812_STATUS_OK)
+    {
+        return s_effects_status;
+    }
+
+    s_effects_status = ws2812_update();
+    if (s_effects_status != WS2812_STATUS_OK)
+    {
+        effect_state.is_running = 0;
+        effect_state.fade_out_active = 0;
+        effect_state.pending_effect_active = 0;
+        effects_initialized = 0;
+    }
+
+    return s_effects_status;
+}
+
+/**
+ * @brief  10ms å®šæ—¶ä¸­æ–­å¤„ç†å‡½æ•°
  */
 void ws2812_effects_timer_isr(void)
 {
@@ -112,23 +142,28 @@ void ws2812_effects_timer_isr(void)
 }
 
 /**
- * @brief  ·Ç×èÈûÊ½ÌØÐ§¸üÐÂ
+ * @brief  éžé˜»å¡žå¼ç‰¹æ•ˆæ›´æ–°
  */
-void ws2812_effects_update(void)
+ws2812_status_t ws2812_effects_update(void)
 {
+    if (s_effects_status != WS2812_STATUS_OK)
+    {
+        return s_effects_status;
+    }
+
     if (effect_state.fade_out_active)
     {
         if ((ws2812_effects_tick - effect_state.last_update_tick) >= 20)
         {
             effect_state.last_update_tick = ws2812_effects_tick;
             ws2812_effect_process_fade_out();
-            ws2812_update();
+            return ws2812_effects_refresh();
         }
-        return;
+        return WS2812_STATUS_OK;
     }
 
     if (!effects_initialized || !effect_state.is_running)
-        return;
+        return WS2812_STATUS_OK;
 
     effect_type_t type = effect_state.current_effect;
     uint16_t interval = (type < EFFECT_MAX) ? effect_update_interval[type] : 10;
@@ -146,12 +181,14 @@ void ws2812_effects_update(void)
             effect_state.is_running = 0;
         }
 
-        ws2812_update();
+        return ws2812_effects_refresh();
     }
+
+    return WS2812_STATUS_OK;
 }
 
 /**
- * @brief  ¿ªÊ¼/¸üÐÂÌØÐ§
+ * @brief  å¼€å§‹/æ›´æ–°ç‰¹æ•ˆ
  */
 void ws2812_effects_start(effect_params_t params)
 {
@@ -192,22 +229,22 @@ void ws2812_effects_start(effect_params_t params)
         effect_state.current_colors[i].value = ws2812_brightness;
     }
 
-    ws2812_effects_update();
+    (void)ws2812_effects_update();
 }
 
 /**
- * @brief  Á¢¼´Í£Ö¹µ±Ç°ÌØÐ§
+ * @brief  ç«‹å³åœæ­¢å½“å‰ç‰¹æ•ˆ
  */
 void ws2812_effects_stop(void)
 {
     effect_state.is_running = 0;
     ws2812_effect_reset_state();
     ws2812_clear_all();
-    ws2812_update();
+    (void)ws2812_effects_refresh();
 }
 
 /**
- * @brief  »ñÈ¡µ±Ç°ÌØÐ§×´Ì¬
+ * @brief  èŽ·å–å½“å‰ç‰¹æ•ˆçŠ¶æ€
  */
 effect_state_t* ws2812_effects_get_state(void)
 {
@@ -215,7 +252,7 @@ effect_state_t* ws2812_effects_get_state(void)
 }
 
 /**
- * @brief  ¼ì²âÊÇ·ñÓÐ LED ´¦ÓÚµãÁÁ×´Ì¬
+ * @brief  æ£€æµ‹æ˜¯å¦æœ‰ LED å¤„äºŽç‚¹äº®çŠ¶æ€
  */
 static uint8_t ws2812_effect_is_any_led_on(void)
 {
@@ -230,7 +267,7 @@ static uint8_t ws2812_effect_is_any_led_on(void)
 }
 
 /**
- * @brief  ÔÝÍ£/»Ö¸´ÌØÐ§
+ * @brief  æš‚åœ/æ¢å¤ç‰¹æ•ˆ
  */
 void ws2812_effects_pause(uint8_t pause)
 {
@@ -243,10 +280,10 @@ void ws2812_effects_pause(uint8_t pause)
 }
 
 /**
- * @brief  µ÷ÕûÌØÐ§ÁÁ¶È£¨ÔöÁ¿µ÷Õû£¬×Ô¶¯»ØÈÆ£©
- * @param  delta  ÁÁ¶ÈÔöÁ¿£¨Õý¸º¾ù¿É£©
- * @details ÔÚµ±Ç°ÁÁ¶È»ù´¡ÉÏµþ¼Ó delta£¬³¬¹ý 255 Ôò»ØÈÆµ½ delta ÆðÊ¼Öµ¡£
- *          ·ÇÔËÐÐÌ¬ÏÂÈôµ±Ç°ÌØÐ§·Ç¿ÕÔòÁ¢¼´Ë¢ÐÂÏÔÊ¾¡£
+ * @brief  è°ƒæ•´ç‰¹æ•ˆäº®åº¦ï¼ˆå¢žé‡è°ƒæ•´ï¼Œè‡ªåŠ¨å›žç»•ï¼‰
+ * @param  delta  äº®åº¦å¢žé‡ï¼ˆæ­£è´Ÿå‡å¯ï¼‰
+ * @details åœ¨å½“å‰äº®åº¦åŸºç¡€ä¸Šå åŠ  deltaï¼Œè¶…è¿‡ 255 åˆ™å›žç»•åˆ° delta èµ·å§‹å€¼ã€‚
+ *          éžè¿è¡Œæ€ä¸‹è‹¥å½“å‰ç‰¹æ•ˆéžç©ºåˆ™ç«‹å³åˆ·æ–°æ˜¾ç¤ºã€‚
  */
 void ws2812_effects_adjust_brightness(int16_t delta)
 {
@@ -268,12 +305,12 @@ void ws2812_effects_adjust_brightness(int16_t delta)
     if ((!effect_state.is_running) && (effect_state.current_effect != EFFECT_NONE))
     {
         ws2812_set_all_hsv(effect_state.current_colors[0]);
-        ws2812_update();
+        (void)ws2812_effects_refresh();
     }
 }
 
 /**
- * @brief  ½¥±äÍË³ö´¦Àí£¨¶¨µãÔËËã£©
+ * @brief  æ¸å˜é€€å‡ºå¤„ç†ï¼ˆå®šç‚¹è¿ç®—ï¼‰
  */
 static void ws2812_effect_process_fade_out(void)
 {
@@ -320,7 +357,7 @@ static void ws2812_effect_process_fade_out(void)
 }
 
 /**
- * @brief  ¾²Ì¬ÑÕÉ«ÌØÐ§
+ * @brief  é™æ€é¢œè‰²ç‰¹æ•ˆ
  */
 static void ws2812_effect_static_color(void)
 {
@@ -329,7 +366,7 @@ static void ws2812_effect_static_color(void)
 }
 
 /**
- * @brief  ºôÎüµÆÌØÐ§£¨²é±í + ·ÇÏßÐÔÇúÏß£©
+ * @brief  å‘¼å¸ç¯ç‰¹æ•ˆï¼ˆæŸ¥è¡¨ + éžçº¿æ€§æ›²çº¿ï¼‰
  */
 static void ws2812_effect_breathing(void)
 {
@@ -353,7 +390,7 @@ static void ws2812_effect_breathing(void)
 }
 
 /**
- * @brief  ²Êºç½¥±äÌØÐ§
+ * @brief  å½©è™¹æ¸å˜ç‰¹æ•ˆ
  */
 static void ws2812_effect_rainbow(void)
 {
@@ -368,8 +405,8 @@ static void ws2812_effect_rainbow(void)
 }
 
 /**
- * @brief  ÐÄÌøÌØÐ§£¨Ë«Âö³å²é±í + ·ÇÏßÐÔÇúÏß£©
- * @details Ä£Äâ"ßË-ßÕ-Í£"ÐÄÌø½ÚÂÉ£¬1.2 Ãë/ÖÜÆÚ£¨12ms ¡Á 100 ²½£©
+ * @brief  å¿ƒè·³ç‰¹æ•ˆï¼ˆåŒè„‰å†²æŸ¥è¡¨ + éžçº¿æ€§æ›²çº¿ï¼‰
+ * @details æ¨¡æ‹Ÿ"å’š-å“’-åœ"å¿ƒè·³èŠ‚å¾‹ï¼Œ1.2 ç§’/å‘¨æœŸï¼ˆ12ms Ã— 100 æ­¥ï¼‰
  */
 static void ws2812_effect_heartbeat(void)
 {
@@ -402,7 +439,7 @@ static void ws2812_effect_heartbeat(void)
 }
 
 /**
- * @brief  Ëæ»úÉÁË¸ÌØÐ§
+ * @brief  éšæœºé—ªçƒç‰¹æ•ˆ
  */
 static void ws2812_effect_random_blink(void)
 {
@@ -424,7 +461,7 @@ static void ws2812_effect_random_blink(void)
 }
 
 /**
- * @brief  ²¨ÀËÌØÐ§£¨²é±íÌæ´ú sinf£©
+ * @brief  æ³¢æµªç‰¹æ•ˆï¼ˆæŸ¥è¡¨æ›¿ä»£ sinfï¼‰
  */
 static void ws2812_effect_wave(void)
 {
@@ -448,7 +485,7 @@ static void ws2812_effect_wave(void)
 }
 
 /**
- * @brief  Öð¸ö LED Ë³Ðò½¥±äµãÁÁÌØÐ§£¨¶¨µãÔËËã£©
+ * @brief  é€ä¸ª LED é¡ºåºæ¸å˜ç‚¹äº®ç‰¹æ•ˆï¼ˆå®šç‚¹è¿ç®—ï¼‰
  */
 static void ws2812_effect_sequential_fade_in(void)
 {
@@ -486,7 +523,7 @@ static void ws2812_effect_sequential_fade_in(void)
 }
 
 /**
- * @brief  Á÷Ë®½¥±äÌØÐ§£¨¶¨µãÔËËã£©
+ * @brief  æµæ°´æ¸å˜ç‰¹æ•ˆï¼ˆå®šç‚¹è¿ç®—ï¼‰
  */
 static void ws2812_effect_wave_fade_in(void)
 {
