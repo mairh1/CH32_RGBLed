@@ -6,7 +6,7 @@
  *          本文件用于交叉核对与文档生成（Doc/pinmap.md）。
  * @note    修改引脚分配后须同步更新对应驱动 HAL 头与 Doc/pinmap.md。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

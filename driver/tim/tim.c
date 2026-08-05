@@ -4,7 +4,7 @@
  * @details TIM2 更新中断按 10ms 节拍驱动按键、指示灯、充电、WS2812 与
  *          已注册的应用层 tick 回调。中断处理仅执行非阻塞 tick 操作。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

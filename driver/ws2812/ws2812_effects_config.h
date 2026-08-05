@@ -3,7 +3,7 @@
  * @brief   WS2812 特效参数配置头文件
  * @details 定义所有预置特效的常量参数、特效样式管理与切换接口
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

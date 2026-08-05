@@ -4,7 +4,7 @@
  * @details 仅声明 main() 原型与版本信息。本文件不再包含任何驱动/中间件
  *          头文件（"上帝头文件"已拆分到 app/ 与 driver/ 各自的头文件）。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  *
  * This file is licensed under the terms of the WTFPL (Do What The F*** You Want To Public License).

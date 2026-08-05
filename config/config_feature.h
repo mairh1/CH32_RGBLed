@@ -1,6 +1,6 @@
 /**
  * @file    config_feature.h
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  * @brief   功能裁剪总开关
  * @note    汇总 config_global.h 中的功能开关，供各模块条件编译引用。

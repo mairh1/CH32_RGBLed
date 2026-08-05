@@ -5,7 +5,7 @@
  *          与低电保护策略。
  * @note    依赖：app_state.h, config_power.h, pwr.h, adc.h 等。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

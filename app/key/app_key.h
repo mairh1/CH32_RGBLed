@@ -7,7 +7,7 @@
  *          读取并分发，避免在 ISR 中调用 printf/fsm_dispatch。
  * @note    依赖：app_state.h, key.h, multi_button.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

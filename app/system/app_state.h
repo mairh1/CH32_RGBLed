@@ -5,7 +5,7 @@
  *          各 app 模块通过本头访问系统状态，避免散落 extern。
  * @note    依赖：stdbool.h, ch32l103.h, fsm.h。仅声明，定义分散在各 app_*.c。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

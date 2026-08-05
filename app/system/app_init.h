@@ -5,7 +5,7 @@
  *          App_Run() 执行单轮主循环调度。
  * @note    由 User/main.c 调用。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

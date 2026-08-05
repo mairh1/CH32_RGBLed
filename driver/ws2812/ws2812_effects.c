@@ -1,7 +1,8 @@
 /**
  * @file    ws2812_effects.c
  * @brief   WS2812 LED 特效控制源文件
- * @version 2.0.0
+ * @author  Maiooo
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

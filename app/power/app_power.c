@@ -7,7 +7,7 @@
  *          pwr.h, adc.h, key.h, charg.h, led.h, ws2812_effects.h,
  *          config_power.h, debug.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

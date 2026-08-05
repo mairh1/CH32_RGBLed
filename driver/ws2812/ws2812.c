@@ -8,7 +8,7 @@
  * @note    依赖：ws2812.h, _ws2812_priv.h, ws2812_effects.h。
  *          不依赖任何 app/ 层头文件。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

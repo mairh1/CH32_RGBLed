@@ -6,7 +6,7 @@
  * @note    依赖：bsp_init.h, debug.h, tim.h, key.h, charg.h, adc.h, led.h,
  *          ws2812_effects.h, config_clock.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

@@ -7,7 +7,7 @@
  *          ws2812.h, ws2812_effects.h, ws2812_effects_config.h, led.h, charg.h,
  *          pwr.h, adc.h, config_power.h, config_feature.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

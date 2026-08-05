@@ -4,7 +4,7 @@
  * @details 本文件禁止包含业务逻辑、寄存器操作、外设初始化等具体代码。
  *          所有具体工作下沉到 bsp/ 或 app/ 层。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

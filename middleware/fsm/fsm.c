@@ -1,7 +1,7 @@
 /**
  * @file    fsm.c
  * @brief   轻量级有限状态机模块实现
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  * @author  Maiooo
  */

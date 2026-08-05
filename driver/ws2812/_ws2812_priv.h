@@ -4,7 +4,7 @@
  * @details 仅在本驱动子目录内（ws2812.c / ws2812_effects.c / ws2812_effects_config.c）
  *          使用，不对外暴露。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

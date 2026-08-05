@@ -5,7 +5,7 @@
  *          GPIO 低功耗配置。休眠定时器逻辑与唤醒后外设恢复由应用层编排。
  * @note    依赖：pwr.h。不依赖任何 app/ 层头文件（唤醒通知通过回调）。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

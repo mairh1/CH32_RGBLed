@@ -6,7 +6,7 @@
  * @note    依赖：app_key.h, app_state.h, app_fsm.h, key.h, multi_button.h,
  *          config_feature.h, stdio.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

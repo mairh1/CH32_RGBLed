@@ -6,7 +6,7 @@
  *          - 常亮、定时关闭、无限闪烁、指定次数闪烁
  * @note    依赖：ch32l103.h。不依赖任何 app/ 层头文件。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

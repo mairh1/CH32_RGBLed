@@ -7,7 +7,7 @@
  *          TIM2 在应用回调注册后由 BSP_Start() 单独启动。
  * @note    依赖：ch32l103.h, debug.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

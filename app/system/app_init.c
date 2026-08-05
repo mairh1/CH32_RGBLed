@@ -7,7 +7,7 @@
  *          app_charging.h, app_state.h, tim.h, pwr.h,
  *          charg.h, config_feature.h。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

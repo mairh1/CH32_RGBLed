@@ -1,6 +1,6 @@
 /**
  * @file    config_power.h
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  * @brief   电源管理与电池阈值配置宏
  * @note    集中管理系统级电源/电池相关常量。各驱动私有阈值（如 ADC

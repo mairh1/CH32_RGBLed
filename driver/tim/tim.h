@@ -4,7 +4,7 @@
  * @details TIM2 提供 10ms 心跳。配置与启动分离，确保应用层回调完成注册后
  *          才允许产生中断。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

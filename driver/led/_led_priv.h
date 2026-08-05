@@ -2,7 +2,7 @@
  * @file    _led_priv.h
  * @brief   LED 驱动私有定义（仅供 driver/led/ 内部使用）
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

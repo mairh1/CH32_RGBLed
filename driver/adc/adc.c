@@ -9,7 +9,7 @@
  *          - 单通道阻塞式采样
  * @note    依赖：adc.h, _adc_priv.h。不依赖任何 app/ 层头文件。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

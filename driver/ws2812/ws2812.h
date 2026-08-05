@@ -6,7 +6,7 @@
  * @note    依赖：ch32l103.h, debug.h。不依赖任何 app/ 层头文件。
  *          DMA 缓冲区与完成通知接口在 _ws2812_priv.h 中，仅供本驱动内部使用。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

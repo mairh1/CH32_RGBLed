@@ -6,7 +6,7 @@
  *          - 按键对象创建与事件回调注册
  * @note    依赖：key.h。不依赖任何 app/ 层头文件。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

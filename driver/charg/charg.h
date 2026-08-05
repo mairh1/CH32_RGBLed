@@ -7,7 +7,7 @@
  *          - 充电状态维护与定时计数
  * @note    依赖：ch32l103.h, config_power.h。不依赖任何 app/ 层头文件。
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 

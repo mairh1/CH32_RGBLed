@@ -3,7 +3,7 @@
  * @brief   ADC 驱动私有定义（仅供 driver/adc/ 内部使用）
  * @note    包含 DMA 通道配置、内部超时等不对外暴露的定义
  * @author  Maiooo
- * @version 2.0.0
+ * @version 2.1.0
  * @date    2026-07-31
  */
 
