@@ -1,8 +1,9 @@
 /**
  * @file    ws2812_effects.h
- * @brief   WS2812 LED ÌØÐ§¿ØÖÆÍ·ÎÄ¼þ
- * @version 2.0
- * @date    2026-03-28
+ * @brief   WS2812 LED ç‰¹æ•ˆæŽ§åˆ¶å¤´æ–‡ä»¶
+ * @author  Maiooo
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef WS2812_EFFECTS_H
@@ -16,90 +17,94 @@ extern "C" {
 
 #define WS2812_EFFECT_FADE_STEPS  10
 
-/** @brief ÌØÐ§ÀàÐÍ¶¨Òå */
+/** @brief ç‰¹æ•ˆç±»åž‹å®šä¹‰ */
 typedef enum {
-    EFFECT_NONE = 0,            /**< ÎÞÌØÐ§ */
-    EFFECT_STATIC,              /**< ¾²Ì¬ÑÕÉ« */
-    EFFECT_BREATHING,           /**< ºôÎüµÆÐ§¹û */
-    EFFECT_RAINBOW,             /**< ²Êºç½¥±ä */
-    EFFECT_RANDOM_BLINK,        /**< Ëæ»úÉÁË¸ */
-    EFFECT_HEARTBEAT,           /**< ÐÄÌøÐ§¹û */
-    EFFECT_WAVE,                /**< ²¨ÀËÌØÐ§ */
-    EFFECT_SEQUENTIAL_FADEIN,   /**< Öð¸ö½¥±äµãÁÁ */
-    EFFECT_WAVE_FADEIN,         /**< ²¨ÀËÊ½µãÁÁ */
+    EFFECT_NONE = 0,            /**< æ— ç‰¹æ•ˆ */
+    EFFECT_STATIC,              /**< é™æ€é¢œè‰² */
+    EFFECT_BREATHING,           /**< å‘¼å¸ç¯æ•ˆæžœ */
+    EFFECT_RAINBOW,             /**< å½©è™¹æ¸å˜ */
+    EFFECT_RANDOM_BLINK,        /**< éšæœºé—ªçƒ */
+    EFFECT_HEARTBEAT,           /**< å¿ƒè·³æ•ˆæžœ */
+    EFFECT_WAVE,                /**< æ³¢æµªç‰¹æ•ˆ */
+    EFFECT_SEQUENTIAL_FADEIN,   /**< é€ä¸ªæ¸å˜ç‚¹äº® */
+    EFFECT_WAVE_FADEIN,         /**< æ³¢æµªå¼ç‚¹äº® */
     EFFECT_MAX
 } effect_type_t;
 
-/** @brief ÌØÐ§²ÎÊý½á¹¹Ìå */
+/** @brief ç‰¹æ•ˆå‚æ•°ç»“æž„ä½“ */
 typedef struct {
-    effect_type_t type;     /**< ÌØÐ§ÀàÐÍ */
-    hsv_color_t color;      /**< Ö÷É«µ÷ */
-    uint16_t speed;         /**< ËÙ¶È²ÎÊý (ms/²½) */
-    uint16_t steps;         /**< ½¥±ä²½Êý */
-    uint8_t intensity;      /**< Ç¿¶È/ÁÁ¶È (0-255) */
-    uint8_t param1;         /**< Í¨ÓÃ²ÎÊý1 */
-    uint8_t param2;         /**< Í¨ÓÃ²ÎÊý2 */
+    effect_type_t type;     /**< ç‰¹æ•ˆç±»åž‹ */
+    hsv_color_t color;      /**< ä¸»è‰²è°ƒ */
+    uint16_t speed;         /**< é€Ÿåº¦å‚æ•° (ms/æ­¥) */
+    uint16_t steps;         /**< æ¸å˜æ­¥æ•° */
+    uint8_t intensity;      /**< å¼ºåº¦/äº®åº¦ (0-255) */
+    uint8_t param1;         /**< é€šç”¨å‚æ•°1 */
+    uint8_t param2;         /**< é€šç”¨å‚æ•°2 */
 } effect_params_t;
 
-/** @brief ÌØÐ§×´Ì¬½á¹¹Ìå */
+/** @brief ç‰¹æ•ˆçŠ¶æ€ç»“æž„ä½“ */
 typedef struct {
-    effect_type_t current_effect;                   /**< µ±Ç°ÌØÐ§ */
-    uint32_t last_update_tick;                      /**< ÉÏ´Î¸üÐÂÊ±¼ä´Á */
-    uint16_t current_step;                          /**< µ±Ç°²½Öè */
-    uint8_t is_running;                             /**< ÔËÐÐ×´Ì¬±êÖ¾ */
-    uint8_t direction;                              /**< ·½Ïò±êÖ¾ */
-    uint16_t position;                              /**< Î»ÖÃ²ÎÊý */
-    hsv_color_t current_colors[WS2812_NUM_LEDS];    /**< µ±Ç°ÑÕÉ«×´Ì¬ */
-    uint8_t fade_out_active;                        /**< ½¥±äÍË³ö½øÐÐÖÐ±êÖ¾ */
-    hsv_color_t fade_start_colors[WS2812_NUM_LEDS]; /**< ½¥±äÍË³öÆðÊ¼ÑÕÉ« */
-    uint16_t fade_out_step;                         /**< ½¥±äÍË³öµ±Ç°²½Êý */
-    effect_params_t pending_effect;                 /**< µÈ´ýÆô¶¯µÄÐÂÌØÐ§²ÎÊý */
-    uint8_t pending_effect_active;                  /**< ÓÐ´ýÆô¶¯ÌØÐ§±êÖ¾ */
+    effect_type_t current_effect;                   /**< å½“å‰ç‰¹æ•ˆ */
+    uint32_t last_update_tick;                      /**< ä¸Šæ¬¡æ›´æ–°æ—¶é—´æˆ³ */
+    uint16_t current_step;                          /**< å½“å‰æ­¥éª¤ */
+    uint8_t is_running;                             /**< è¿è¡ŒçŠ¶æ€æ ‡å¿— */
+    uint8_t direction;                              /**< æ–¹å‘æ ‡å¿— */
+    uint16_t position;                              /**< ä½ç½®å‚æ•° */
+    hsv_color_t current_colors[WS2812_NUM_LEDS];    /**< å½“å‰é¢œè‰²çŠ¶æ€ */
+    uint8_t fade_out_active;                        /**< æ¸å˜é€€å‡ºè¿›è¡Œä¸­æ ‡å¿— */
+    hsv_color_t fade_start_colors[WS2812_NUM_LEDS]; /**< æ¸å˜é€€å‡ºèµ·å§‹é¢œè‰² */
+    uint16_t fade_out_step;                         /**< æ¸å˜é€€å‡ºå½“å‰æ­¥æ•° */
+    effect_params_t pending_effect;                 /**< ç­‰å¾…å¯åŠ¨çš„æ–°ç‰¹æ•ˆå‚æ•° */
+    uint8_t pending_effect_active;                  /**< æœ‰å¾…å¯åŠ¨ç‰¹æ•ˆæ ‡å¿— */
 } effect_state_t;
 
 /**
- * @brief  ÌØÐ§ÏµÍ³³õÊ¼»¯
+ * @brief  ç‰¹æ•ˆç³»ç»Ÿåˆå§‹åŒ–
+ * @retval WS2812_STATUS_OK åˆå§‹åŒ–æˆåŠŸ
+ * @retval WS2812_STATUS_DMA_TIMEOUT DMA ç­‰å¾…è¶…æ—¶ï¼Œç‰¹æ•ˆä¿æŒåœç”¨
  */
-void ws2812_effects_init(void);
+ws2812_status_t ws2812_effects_init(void);
 
 /**
- * @brief  10ms ¶¨Ê±ÖÐ¶Ï´¦Àíº¯Êý
+ * @brief  10ms å®šæ—¶ä¸­æ–­å¤„ç†å‡½æ•°
  */
 void ws2812_effects_timer_isr(void);
 
 /**
- * @brief  ¿ªÊ¼/¸üÐÂÌØÐ§
- * @details ·Ç×èÈûÊ½ÌØÐ§¸üÐÂ£¬Ó¦ÔÚÖ÷Ñ­»·ÖÐ¶¨ÆÚµ÷ÓÃ
+ * @brief  å¼€å§‹/æ›´æ–°ç‰¹æ•ˆ
+ * @details éžé˜»å¡žå¼ç‰¹æ•ˆæ›´æ–°ï¼Œåº”åœ¨ä¸»å¾ªçŽ¯ä¸­å®šæœŸè°ƒç”¨
+ * @retval WS2812_STATUS_OK æ›´æ–°æˆåŠŸæˆ–æœ¬è½®æ— éœ€åˆ·æ–°
+ * @retval WS2812_STATUS_DMA_TIMEOUT DMA ç­‰å¾…è¶…æ—¶ï¼Œç‰¹æ•ˆå·²è¿›å…¥å®‰å…¨åœç”¨çŠ¶æ€
  */
-void ws2812_effects_update(void);
+ws2812_status_t ws2812_effects_update(void);
 
 /**
- * @brief  ÉèÖÃÌØÐ§²ÎÊý²¢¿ªÊ¼ÌØÐ§
- * @param  params  ÌØÐ§²ÎÊý
+ * @brief  è®¾ç½®ç‰¹æ•ˆå‚æ•°å¹¶å¼€å§‹ç‰¹æ•ˆ
+ * @param  params  ç‰¹æ•ˆå‚æ•°
  */
 void ws2812_effects_start(effect_params_t params);
 
 /**
- * @brief  Á¢¼´Í£Ö¹µ±Ç°ÌØÐ§
+ * @brief  ç«‹å³åœæ­¢å½“å‰ç‰¹æ•ˆ
  */
 void ws2812_effects_stop(void);
 
 /**
- * @brief  »ñÈ¡µ±Ç°ÌØÐ§×´Ì¬
- * @return ÌØÐ§×´Ì¬Ö¸Õë
+ * @brief  èŽ·å–å½“å‰ç‰¹æ•ˆçŠ¶æ€
+ * @return ç‰¹æ•ˆçŠ¶æ€æŒ‡é’ˆ
  */
 effect_state_t* ws2812_effects_get_state(void);
 
 /**
- * @brief  ÔÝÍ£/»Ö¸´ÌØÐ§
- * @param  pause  1:ÔÝÍ£, 0:»Ö¸´
+ * @brief  æš‚åœ/æ¢å¤ç‰¹æ•ˆ
+ * @param  pause  1:æš‚åœ, 0:æ¢å¤
  */
 void ws2812_effects_pause(uint8_t pause);
 
 /**
- * @brief  µ÷ÕûÌØÐ§ÁÁ¶È£¨ÔöÁ¿µ÷Õû£¬×Ô¶¯»ØÈÆ£©
- * @param  delta  ÁÁ¶ÈÔöÁ¿£¨Õý¸º¾ù¿É£©
- * @details ·ÇÔËÐÐÌ¬ÏÂÈôµ±Ç°ÌØÐ§·Ç¿ÕÔòÁ¢¼´Ë¢ÐÂÏÔÊ¾
+ * @brief  è°ƒæ•´ç‰¹æ•ˆäº®åº¦ï¼ˆå¢žé‡è°ƒæ•´ï¼Œè‡ªåŠ¨å›žç»•ï¼‰
+ * @param  delta  äº®åº¦å¢žé‡ï¼ˆæ­£è´Ÿå‡å¯ï¼‰
+ * @details éžè¿è¡Œæ€ä¸‹è‹¥å½“å‰ç‰¹æ•ˆéžç©ºåˆ™ç«‹å³åˆ·æ–°æ˜¾ç¤º
  */
 void ws2812_effects_adjust_brightness(int16_t delta);
 

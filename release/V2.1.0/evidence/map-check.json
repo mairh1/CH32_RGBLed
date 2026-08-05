@@ -1,0 +1,23 @@
+{
+    "status":  "PASS",
+    "forbidden_symbols":  [
+                              "printf",
+                              "_write",
+                              "USART_Printf_Init"
+                          ],
+    "present_forbidden_symbols":  [
+
+                                  ],
+    "required_symbols":  [
+                             "main",
+                             "TIM2_IRQHandler",
+                             "DMA1_Channel1_IRQHandler",
+                             "DMA1_Channel5_IRQHandler",
+                             "EXTI0_IRQHandler",
+                             "EXTI9_5_IRQHandler"
+                         ],
+    "missing_required_symbols":  [
+
+                                 ],
+    "note":  "Discarded input sections are not treated as linked symbols; the final ELF symbol table is authoritative."
+}

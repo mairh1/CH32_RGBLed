@@ -1,0 +1,43 @@
+{
+    "schema_version":  "1.0",
+    "release":  "CH32_RGBled V2.1.0",
+    "release_date":  "2026-08-01",
+    "compiler":  {
+                     "path":  "E:\\MounRiver\\MounRiver_Studio2\\resources\\app\\resources\\win32\\components\\WCH\\Toolchain\\RISC-V Embedded GCC\\bin\\riscv-none-embed-gcc.exe",
+                     "version":  "riscv-none-embed-gcc.exe (xPack GNU RISC-V Embedded GCC, 32-bit) 8.2.0",
+                     "sha256":  "154EFFF763D9480D3FDC946ED1423928C43C478498A48D95A534EE88F4BBD5EA"
+                 },
+    "make":  {
+                 "path":  "E:\\MounRiver\\MounRiver_Studio2\\resources\\app\\resources\\win32\\others\\Build_Tools\\Make\\bin\\make.exe",
+                 "version":  "GNU Make 4.2.1",
+                 "sha256":  "4B2EB22350228480D88ADC924D1C94B73E39EFAE365D78C8B8C45374AFD017F6"
+             },
+    "auxiliary_tools":  [
+                            {
+                                "name":  "riscv-none-embed-nm",
+                                "path":  "E:\\MounRiver\\MounRiver_Studio2\\resources\\app\\resources\\win32\\components\\WCH\\Toolchain\\RISC-V Embedded GCC\\bin\\riscv-none-embed-nm.exe",
+                                "sha256":  "AD980C3195A2B7F457CA37BD01FADB8913695D6B3C95C51479CDAF11E6C6A59D"
+                            },
+                            {
+                                "name":  "riscv-none-embed-readelf",
+                                "path":  "E:\\MounRiver\\MounRiver_Studio2\\resources\\app\\resources\\win32\\components\\WCH\\Toolchain\\RISC-V Embedded GCC\\bin\\riscv-none-embed-readelf.exe",
+                                "sha256":  "00E1962A3912EA68E4B1714C5E199A699A482146FBDE7F7D49F4FBFE796A8F95"
+                            },
+                            {
+                                "name":  "riscv-none-embed-size",
+                                "path":  "E:\\MounRiver\\MounRiver_Studio2\\resources\\app\\resources\\win32\\components\\WCH\\Toolchain\\RISC-V Embedded GCC\\bin\\riscv-none-embed-size.exe",
+                                "sha256":  "6D5ABBDF175646D1B735C1C6804290B703C8CE5F0CE856D581E106D52F5EAA86"
+                            }
+                        ],
+    "target_flags":  [
+                         "-march=rv32imacxw",
+                         "-mabi=ilp32"
+                     ],
+    "language_standard":  "gnu11",
+    "application_debug_macro":  0,
+    "wch_debug_selector":  "vendor-default",
+    "optimization":  "-O0",
+    "debug_information":  "-g",
+    "active_makefile_count":  20,
+    "compiler_recipe_count":  20
+}

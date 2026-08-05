@@ -1,0 +1,12 @@
+{
+    "status":  "PASS",
+    "git_diff_check_exit_code":  0,
+    "git_diff_check_output":  [
+
+                              ],
+    "utf8_checked_count":  80,
+    "utf8_invalid_count":  0,
+    "utf8_invalid_files":  [
+
+                           ]
+}

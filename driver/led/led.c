@@ -1,23 +1,23 @@
 /**
  * @file    led.c
- * @brief   LED Çı¶¯ÊµÏÖ
- * @details ºÏ²¢ HAL ²ãÓë×´Ì¬»ú¹ÜÀí£¬»ùÓÚ CH32L103 GPIO£º
- *          - GPIO ³õÊ¼»¯ÓëÓ²¼ş×´Ì¬¿ØÖÆ
- *          - ³£ÁÁ¡¢¶¨Ê±¹Ø±Õ¡¢ÎŞÏŞÉÁË¸¡¢Ö¸¶¨´ÎÊıÉÁË¸
- * @note    ÒÀÀµ£ºled.h, _led_priv.h¡£²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş¡£
+ * @brief   LED é©±åŠ¨å®ç°
+ * @details åˆå¹¶ HAL å±‚ä¸çŠ¶æ€æœºç®¡ç†ï¼ŒåŸºäº CH32L103 GPIOï¼š
+ *          - GPIO åˆå§‹åŒ–ä¸ç¡¬ä»¶çŠ¶æ€æ§åˆ¶
+ *          - å¸¸äº®ã€å®šæ—¶å…³é—­ã€æ— é™é—ªçƒã€æŒ‡å®šæ¬¡æ•°é—ªçƒ
+ * @note    ä¾èµ–ï¼šled.h, _led_priv.hã€‚ä¸ä¾èµ–ä»»ä½• app/ å±‚å¤´æ–‡ä»¶ã€‚
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-26
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #include "led.h"
 #include "_led_priv.h"
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  Ë½ÓĞÊı¾İ
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  ç§æœ‰æ•°æ®
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/** @brief LED GPIO Òı½Å±í */
+/** @brief LED GPIO å¼•è„šè¡¨ */
 static const uint16_t s_led_pin_table[LED_HW_COUNT] = {
     LED1_GPIO_PIN,
     LED2_GPIO_PIN,
@@ -25,19 +25,19 @@ static const uint16_t s_led_pin_table[LED_HW_COUNT] = {
     LED4_GPIO_PIN
 };
 
-/** @brief LED ¹ÜÀíÆ÷Ë½ÓĞÊµÀı */
+/** @brief LED ç®¡ç†å™¨ç§æœ‰å®ä¾‹ */
 static multi_led_manager_t s_led_manager;
 
-/** @brief 10ms ÏµÍ³Ê±ÖÓ£¬ÓÉ LED_TickIsr() µİÔö */
+/** @brief 10ms ç³»ç»Ÿæ—¶é’Ÿï¼Œç”± LED_TickIsr() é€’å¢ */
 static volatile uint32_t s_led_system_tick = 0;
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  HAL ²ã
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  HAL å±‚
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  ³õÊ¼»¯ LED Ó²¼ş£¨GPIO£©
- * @details Ê¹ÄÜ GPIOA ÍâÉèÊ±ÖÓ£¬ÅäÖÃ PA2-PA5 Îª 50MHz ÍÆÍìÊä³öÄ£Ê½
+ * @brief  åˆå§‹åŒ– LED ç¡¬ä»¶ï¼ˆGPIOï¼‰
+ * @details ä½¿èƒ½ GPIOA å¤–è®¾æ—¶é’Ÿï¼Œé…ç½® PA2-PA5 ä¸º 50MHz æ¨æŒ½è¾“å‡ºæ¨¡å¼
  */
 void LED_GpioInit(void)
 {
@@ -55,9 +55,9 @@ void LED_GpioInit(void)
 }
 
 /**
- * @brief  Ó²¼ş²ãÉèÖÃµ¥¸ö LED ×´Ì¬
- * @param  led_id  LED ±àºÅ
- * @param  state   true ÎªµãÁÁ£¬false ÎªÏ¨Ãğ
+ * @brief  ç¡¬ä»¶å±‚è®¾ç½®å•ä¸ª LED çŠ¶æ€
+ * @param  led_id  LED ç¼–å·
+ * @param  state   true ä¸ºç‚¹äº®ï¼Œfalse ä¸ºç†„ç­
  */
 void LED_SetHwState(LedId led_id, bool state)
 {
@@ -74,13 +74,13 @@ void LED_SetHwState(LedId led_id, bool state)
     }
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  LED ×´Ì¬»ú¹ÜÀí
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  LED çŠ¶æ€æœºç®¡ç†
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  LED Èí¼ş¹ÜÀíÆ÷³õÊ¼»¯
- * @details ³õÊ¼»¯ LED Ó²¼ş²¢½«ËùÓĞ LED ÖØÖÃÎª¹Ø±Õ×´Ì¬
+ * @brief  LED è½¯ä»¶ç®¡ç†å™¨åˆå§‹åŒ–
+ * @details åˆå§‹åŒ– LED ç¡¬ä»¶å¹¶å°†æ‰€æœ‰ LED é‡ç½®ä¸ºå…³é—­çŠ¶æ€
  */
 void LED_Init(void)
 {
@@ -97,8 +97,8 @@ void LED_Init(void)
 }
 
 /**
- * @brief  LED ×´Ì¬»ú´¦Àíº¯Êı
- * @details ±éÀúËùÓĞ LED ¾ä±ú£¬¸ù¾İµ±Ç°×´Ì¬Ö´ĞĞ¶ÔÓ¦Âß¼­
+ * @brief  LED çŠ¶æ€æœºå¤„ç†å‡½æ•°
+ * @details éå†æ‰€æœ‰ LED å¥æŸ„ï¼Œæ ¹æ®å½“å‰çŠ¶æ€æ‰§è¡Œå¯¹åº”é€»è¾‘
  */
 void LED_Process(void)
 {
@@ -158,8 +158,8 @@ void LED_Process(void)
 }
 
 /**
- * @brief  10ms ÏµÍ³Ê±ÖÓÖĞ¶Ï»Øµ÷
- * @details ÓÉ TIM2 ÖĞ¶Ïµ÷ÓÃ£¬µİÔöÄÚ²¿ tick ¼ÆÊı
+ * @brief  10ms ç³»ç»Ÿæ—¶é’Ÿä¸­æ–­å›è°ƒ
+ * @details ç”± TIM2 ä¸­æ–­è°ƒç”¨ï¼Œé€’å¢å†…éƒ¨ tick è®¡æ•°
  */
 void LED_TickIsr(void)
 {
@@ -167,8 +167,8 @@ void LED_TickIsr(void)
 }
 
 /**
- * @brief  »ñÈ¡µ±Ç° LED ÏµÍ³ tick Öµ
- * @retval 10ms tick ¼ÆÊı
+ * @brief  è·å–å½“å‰ LED ç³»ç»Ÿ tick å€¼
+ * @retval 10ms tick è®¡æ•°
  */
 uint32_t LED_GetTick(void)
 {
@@ -176,8 +176,8 @@ uint32_t LED_GetTick(void)
 }
 
 /**
- * @brief  µãÁÁ LED£¨³£ÁÁÄ£Ê½£©
- * @param  id  LED ±àºÅ
+ * @brief  ç‚¹äº® LEDï¼ˆå¸¸äº®æ¨¡å¼ï¼‰
+ * @param  id  LED ç¼–å·
  */
 void LED_On(LedId id)
 {
@@ -194,8 +194,8 @@ void LED_On(LedId id)
 }
 
 /**
- * @brief  Ï¨Ãğ LED
- * @param  id  LED ±àºÅ
+ * @brief  ç†„ç­ LED
+ * @param  id  LED ç¼–å·
  */
 void LED_Off(LedId id)
 {
@@ -210,9 +210,9 @@ void LED_Off(LedId id)
 }
 
 /**
- * @brief  µãÁÁ LED ²¢ÔÚÖ¸¶¨Ê±¼äºó×Ô¶¯¹Ø±Õ
- * @param  id           LED ±àºÅ
- * @param  duration_ms  ³ÖĞøÊ±¼ä£¨ºÁÃë£©
+ * @brief  ç‚¹äº® LED å¹¶åœ¨æŒ‡å®šæ—¶é—´åè‡ªåŠ¨å…³é—­
+ * @param  id           LED ç¼–å·
+ * @param  duration_ms  æŒç»­æ—¶é—´ï¼ˆæ¯«ç§’ï¼‰
  */
 void LED_OnFor(LedId id, uint32_t duration_ms)
 {
@@ -230,9 +230,9 @@ void LED_OnFor(LedId id, uint32_t duration_ms)
 }
 
 /**
- * @brief  ÉèÖÃ LED ÎŞÏŞÉÁË¸
- * @param  id         LED ±àºÅ
- * @param  period_ms  ÉÁË¸ÖÜÆÚ£¨ºÁÃë£©
+ * @brief  è®¾ç½® LED æ— é™é—ªçƒ
+ * @param  id         LED ç¼–å·
+ * @param  period_ms  é—ªçƒå‘¨æœŸï¼ˆæ¯«ç§’ï¼‰
  */
 void LED_Blink(LedId id, uint32_t period_ms)
 {
@@ -246,14 +246,16 @@ void LED_Blink(LedId id, uint32_t period_ms)
     led->blink_interval = period_ms;
     led->blink_toggle_ts = s_led_system_tick;
     led->blink_state = true;
+    led->blink_count_target = 0;
+    led->blink_count_current = 0;
     LED_SetHwState(id, true);
 }
 
 /**
- * @brief  ÉèÖÃ LED ÉÁË¸Ö¸¶¨´ÎÊıºó×Ô¶¯Ï¨Ãğ
- * @param  id         LED ±àºÅ
- * @param  period_ms  ÉÁË¸ÖÜÆÚ£¨ºÁÃë£©
- * @param  times      ÉÁË¸´ÎÊı
+ * @brief  è®¾ç½® LED é—ªçƒæŒ‡å®šæ¬¡æ•°åè‡ªåŠ¨ç†„ç­
+ * @param  id         LED ç¼–å·
+ * @param  period_ms  é—ªçƒå‘¨æœŸï¼ˆæ¯«ç§’ï¼‰
+ * @param  times      é—ªçƒæ¬¡æ•°
  */
 void LED_BlinkTimes(LedId id, uint32_t period_ms, uint16_t times)
 {

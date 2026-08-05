@@ -1,13 +1,11 @@
 /**
  * @file    tim.h
- * @brief   ¶¨Ê±Æ÷2 Çı¶¯Í·ÎÄ¼ş
- * @details TIM2 ×÷ÎªÏµÍ³ 10ms ĞÄÌø¶¨Ê±Æ÷£¬ÖĞ¶ÏÄÚÇı¶¯°´¼üÉ¨Ãè¡¢LED ¼ÆÊı¡¢
- *          ³äµç²ÉÑù¡¢ĞİÃß¼ÆÊ±Óë WS2812 ÌØĞ§ tick¡£¸÷Ä£¿éµÄ tick »Øµ÷ÓÉ
- *          TIM2_IRQHandler Í³Ò»µ÷ÓÃ¡£
- * @note    ÒÀÀµ£ºch32l103.h¡£²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş¡£
+ * @brief   TIM2 ç³»ç»Ÿå¿ƒè·³é©±åŠ¨æ¥å£
+ * @details TIM2 æä¾› 10ms å¿ƒè·³ã€‚é…ç½®ä¸å¯åŠ¨åˆ†ç¦»ï¼Œç¡®ä¿åº”ç”¨å±‚å›è°ƒå®Œæˆæ³¨å†Œå
+ *          æ‰å…è®¸äº§ç”Ÿä¸­æ–­ã€‚
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef TIM_H
@@ -17,33 +15,36 @@
 extern "C" {
 #endif
 
+#include <stdint.h>
+
 #include "ch32l103.h"
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  API ÉùÃ÷
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
-
 /**
- * @brief  TIM2 ¶¨Ê±Æ÷ÖĞ¶Ï³õÊ¼»¯
- * @param  arr  ×Ô¶¯ÖØ×°ÔØÖµ£¨¾ö¶¨¶¨Ê±ÖÜÆÚ£©
- * @param  psc  Ô¤·ÖÆµÏµÊı£¨¾ö¶¨¶¨Ê±Æ÷Ê±ÖÓÆµÂÊ£©
- * @details ¶¨Ê±ÖÜÆÚ T = (arr * psc) / TIM_CLK
+ * @brief  é…ç½® TIM2 æ›´æ–°ä¸­æ–­ä½†ä¸å¯åŠ¨è®¡æ•°å™¨
+ * @param  period: è‡ªåŠ¨é‡è£…è½½å€¼ï¼Œå¿…é¡»éé›¶
+ * @param  prescaler: é¢„åˆ†é¢‘å€¼ï¼Œå¿…é¡»éé›¶
  */
-void tim2_int_init(uint16_t arr, uint16_t psc);
+void TIM2_Config(uint16_t period, uint16_t prescaler);
 
 /**
- * @brief  ×¢²áÓ¦ÓÃ²ã 10ms tick »Øµ÷
- * @param  cb  »Øµ÷º¯ÊıÖ¸Õë£¨ÓÉ app/app_power ×¢²á£¬ÓÃÓÚĞİÃß¼ÆÊ±µÈ£©
+ * @brief  å¯åŠ¨å·²é…ç½®çš„ TIM2 æ›´æ–°ä¸­æ–­
  */
-void tim_register_tick_callback(void (*cb)(void));
+void TIM2_Start(void);
 
 /**
- * @brief  TIM2 ÖĞ¶Ï·şÎñº¯Êı
- * @note   ÓÉÓ²¼ş×Ô¶¯µ÷ÓÃ£¬ÓÃ»§²»Ó¦Ö±½Óµ÷ÓÃ´Ëº¯Êı
+ * @brief  æ³¨å†Œåº”ç”¨å±‚ 10ms tick å›è°ƒ
+ * @param  callback: å›è°ƒå‡½æ•°ï¼›ä¼ å…¥ NULL æ—¶å–æ¶ˆæ³¨å†Œ
+ */
+void TIM2_RegisterTickCallback(void (*callback)(void));
+
+/**
+ * @brief  TIM2 ä¸­æ–­æœåŠ¡å‡½æ•°
+ * @note   ç”±ç¡¬ä»¶å‘é‡è¡¨è°ƒç”¨ï¼Œåº”ç”¨å±‚ä¸å¾—ç›´æ¥è°ƒç”¨ã€‚
  */
 void TIM2_IRQHandler(void);
 
 #ifdef __cplusplus
 }
 #endif
+
 #endif /* TIM_H */

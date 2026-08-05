@@ -4,8 +4,8 @@
  * @details 仅在本驱动子目录内（ws2812.c / ws2812_effects.c / ws2812_effects_config.c）
  *          使用，不对外暴露。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-26
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef WS2812_PRIV_H
@@ -42,6 +42,9 @@ extern "C" {
 #define WS2812_DMA_CHANNEL      DMA1_Channel5       /**< WS2812 DMA 通道 */
 #define WS2812_DMA_IRQn         DMA1_Channel5_IRQn   /**< WS2812 DMA 中断向量 */
 #define WS2812_DMA_IT_TC        DMA1_IT_TC5          /**< DMA 传输完成中断标志 */
+
+/** @brief 等待上一帧 DMA 完成的最大轮询次数 */
+#define WS2812_DMA_TIMEOUT_LOOPS 1000000U
 
 #ifdef __cplusplus
 }

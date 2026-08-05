@@ -5,8 +5,8 @@
  *          负责按键事件、充电事件驱动的状态切换与 WS2812/LED 编排。
  * @note    依赖：app_state.h, fsm.h, ws2812_effects.h 等。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef APP_FSM_H

@@ -1,7 +1,7 @@
 /**
  * @file    config_power.h
- * @version v1.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  * @brief   电源管理与电池阈值配置宏
  * @note    集中管理系统级电源/电池相关常量。各驱动私有阈值（如 ADC
  *          参考电压、WS2812 时序周期）保留在各自驱动头文件中。
@@ -44,6 +44,7 @@ extern "C" {
  * ═══════════════════════════════════════════════════ */
 #define POWER_DISPLAY_DURATION_MS   5000U   /**< 电量显示持续 5 秒 */
 #define LOW_BATTERY_BLINK_PERIOD_MS 500U   /**< 低电闪烁周期 0.5 秒 */
+#define CHARGE_BLINK_PERIOD_MS     2000U  /**< 充电中电量指示灯闪烁周期 2 秒 */
 #define LOW_BATTERY_BLINK_COUNT     5U      /**< 低电闪烁 5 次 */
 
 /* ═══════════════════════════════════════════════════

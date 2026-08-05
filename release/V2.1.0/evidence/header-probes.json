@@ -1,0 +1,38 @@
+{
+    "status":  "PASS",
+    "compiler":  "E:\\MounRiver\\MounRiver_Studio2\\resources\\app\\resources\\win32\\components\\WCH\\Toolchain\\RISC-V Embedded GCC\\bin\\riscv-none-embed-gcc.exe",
+    "compiler_sha256":  "154EFFF763D9480D3FDC946ED1423928C43C478498A48D95A534EE88F4BBD5EA",
+    "checked_count":  27,
+    "checked":  [
+                    "app/charging/app_charging.h",
+                    "app/key/app_key.h",
+                    "app/led_display/app_led_display.h",
+                    "app/power/app_power.h",
+                    "app/system/app_fsm.h",
+                    "app/system/app_init.h",
+                    "app/system/app_state.h",
+                    "bsp/bsp_init.h",
+                    "bsp/bsp_irq_priority.h",
+                    "bsp/bsp_pinmap.h",
+                    "config/config_clock.h",
+                    "config/config_feature.h",
+                    "config/config_global.h",
+                    "config/config_power.h",
+                    "driver/adc/adc.h",
+                    "driver/charg/charg.h",
+                    "driver/key/key.h",
+                    "driver/led/led.h",
+                    "driver/pwr/pwr.h",
+                    "driver/tim/tim.h",
+                    "driver/ws2812/ws2812.h",
+                    "driver/ws2812/ws2812_effects.h",
+                    "driver/ws2812/ws2812_effects_config.h",
+                    "middleware/fsm/fsm.h",
+                    "middleware/multi_button/multi_button.h",
+                    "User/ch32l103_conf.h",
+                    "User/main.h"
+                ],
+    "failures":  [
+
+                 ]
+}

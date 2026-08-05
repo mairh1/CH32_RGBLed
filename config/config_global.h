@@ -1,7 +1,7 @@
 /**
  * @file    config_global.h
- * @version v1.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-08-01
  * @brief   全局配置宏（编译开关、版本号、通用宏）
  * @note    本文件仅允许宏与类型定义，禁止函数或变量定义
  * @author  Maiooo
@@ -19,8 +19,8 @@ extern "C" {
 /* ═══════════════════════════════════════════════════
  *  构建模式
  * ═══════════════════════════════════════════════════ */
-#ifndef DEBUG
-#define DEBUG               1   /**< 1=调试模式（启用 printf）, 0=发布模式 */
+#ifndef APP_DEBUG
+#define APP_DEBUG           0   /**< 1=启用应用日志, 0=生产发布关闭日志 */
 #endif
 
 /* ═══════════════════════════════════════════════════
@@ -43,9 +43,9 @@ extern "C" {
  *  固件版本号
  * ═══════════════════════════════════════════════════ */
 #define FW_VERSION_MAJOR    2
-#define FW_VERSION_MINOR    0
+#define FW_VERSION_MINOR    1
 #define FW_VERSION_PATCH    0
-#define FW_BUILD_DATE       "20260623"
+#define FW_BUILD_DATE       "20260801"
 
 /* ═══════════════════════════════════════════════════
  *  通用宏

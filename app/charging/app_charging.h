@@ -5,8 +5,8 @@
  *          定时触发 ADC 电池采样。
  * @note    依赖：app_state.h, app_fsm.h, app_led_display.h, charg.h, led.h, adc.h。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef APP_CHARGING_H

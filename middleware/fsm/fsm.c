@@ -1,15 +1,15 @@
 /**
  * @file    fsm.c
- * @brief   ÇáÁ¿¼¶ÓĞÏŞ×´Ì¬»úÄ£¿éÊµÏÖ
- * @version 1.1
- * @date    2026-06-23
+ * @brief   è½»é‡çº§æœ‰é™çŠ¶æ€æœºæ¨¡å—å®ç°
+ * @version 2.1.0
+ * @date    2026-07-31
  * @author  Maiooo
  */
 
 #include "fsm.h"
 
 /**
- * @brief  ³õÊ¼»¯×´Ì¬»ú
+ * @brief  åˆå§‹åŒ–çŠ¶æ€æœº
  */
 fsm_status_t fsm_init(fsm_t *fsm, uint8_t initial_state,
                       const fsm_state_handler_t *state_table,
@@ -29,8 +29,8 @@ fsm_status_t fsm_init(fsm_t *fsm, uint8_t initial_state,
 }
 
 /**
- * @brief  ·Ö·¢ÊÂ¼şµ½×´Ì¬»ú
- * @details ¶Ô current_state ×ö±ß½ç¼ì²é£¬·ÀÖ¹Ô½½ç·ÃÎÊ×´Ì¬±í
+ * @brief  åˆ†å‘äº‹ä»¶åˆ°çŠ¶æ€æœº
+ * @details å¯¹ current_state åšè¾¹ç•Œæ£€æŸ¥ï¼Œé˜²æ­¢è¶Šç•Œè®¿é—®çŠ¶æ€è¡¨
  */
 fsm_status_t fsm_dispatch_event(fsm_t *fsm, uint8_t event)
 {
@@ -39,7 +39,7 @@ fsm_status_t fsm_dispatch_event(fsm_t *fsm, uint8_t event)
         return FSM_ERR_NULL_PTR;
     }
 
-    /* ±ß½ç¼ì²é£º×´Ì¬Öµ±ØĞëÔÚ×´Ì¬±í·¶Î§ÄÚ */
+    /* è¾¹ç•Œæ£€æŸ¥ï¼šçŠ¶æ€å€¼å¿…é¡»åœ¨çŠ¶æ€è¡¨èŒƒå›´å†… */
     if (fsm->current_state >= fsm->state_count)
     {
         return FSM_ERR_NO_HANDLER;
@@ -57,7 +57,7 @@ fsm_status_t fsm_dispatch_event(fsm_t *fsm, uint8_t event)
 }
 
 /**
- * @brief  »ñÈ¡µ±Ç°×´Ì¬
+ * @brief  è·å–å½“å‰çŠ¶æ€
  */
 uint8_t fsm_get_state(const fsm_t *fsm)
 {
@@ -69,7 +69,7 @@ uint8_t fsm_get_state(const fsm_t *fsm)
 }
 
 /**
- * @brief  Ç¿ÖÆÉèÖÃ×´Ì¬£¨ÓÃÓÚ´íÎó»Ö¸´µÈÌØÊâ³¡¾°£©
+ * @brief  å¼ºåˆ¶è®¾ç½®çŠ¶æ€ï¼ˆç”¨äºé”™è¯¯æ¢å¤ç­‰ç‰¹æ®Šåœºæ™¯ï¼‰
  */
 fsm_status_t fsm_set_state(fsm_t *fsm, uint8_t new_state)
 {

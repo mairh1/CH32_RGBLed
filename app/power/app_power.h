@@ -5,8 +5,8 @@
  *          与低电保护策略。
  * @note    依赖：app_state.h, config_power.h, pwr.h, adc.h 等。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef APP_POWER_H
@@ -20,6 +20,13 @@ extern "C" {
 #include <stdbool.h>
 #include "app_state.h"
 
+/** @brief 低电压检查结果 */
+typedef enum {
+    APP_POWER_CHECK_OK = 0,
+    APP_POWER_CHECK_LOW_BATTERY,
+    APP_POWER_CHECK_ADC_ERROR
+} app_power_check_status_t;
+
 /* ═══════════════════════════════════════════════════
  *  API 声明
  * ═══════════════════════════════════════════════════ */
@@ -32,9 +39,11 @@ void App_Power_SelfTest(void);
 
 /**
  * @brief  检测低压状态，电压不足则进入休眠等待
- * @retval true-电压过低已进入休眠等待, false-电压正常
+ * @retval APP_POWER_CHECK_OK 电压正常
+ * @retval APP_POWER_CHECK_LOW_BATTERY 电压过低，已进入休眠等待
+ * @retval APP_POWER_CHECK_ADC_ERROR ADC 采样失败，已切换至错误状态
  */
-bool App_Power_CheckLowBatterySleep(void);
+app_power_check_status_t App_Power_CheckLowBatterySleep(void);
 
 /**
  * @brief  ACTIVE 状态电池电压周期性检测

@@ -1,0 +1,240 @@
+{
+  "schema_version": "1.0",
+  "entries": [
+    {
+      "id": "EVD-RELEASE-INPUT-001",
+      "claim": "The production release identity, firmware version, board name, and hardware revision were explicitly confirmed for this release.",
+      "status": "VERIFIED",
+      "sources": [{"type": "project-release-input", "locator": "docs/ch32/release-inputs.v2.1.0.md"}],
+      "bindings": {
+        "/project/name": "CH32_RGBled",
+        "/project/firmware_version": "2.1.0",
+        "/board/name": "CH32_RGBled",
+        "/board/revision": "V1.1.0"
+      },
+      "validation_action": "Reconfirm release identity before changing the version or board revision."
+    },
+    {
+      "id": "EVD-TARGET-001",
+      "claim": "The active MRS project selects the WCH CH32L103F8U6 RV32 target and matching ABI.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "mrs-project", "locator": "CH32L103F8U.wvproj:7"},
+        {"type": "mrs-project", "locator": "CH32L103F8U.wvproj:319"},
+        {"type": "build-command", "locator": "obj/makefile:73"}
+      ],
+      "bindings": {
+        "/target": {
+          "vendor": "WCH",
+          "exact_part": "CH32L103F8U6",
+          "core": {"family": "riscv", "xlen": 32, "architecture": "rv32imacxw", "abi": "ilp32", "floating_point": "none"}
+        }
+      },
+      "validation_action": "Compile and inspect the final ELF header with the locked RV32 toolchain."
+    },
+    {
+      "id": "EVD-CLOCK-001",
+      "claim": "The source configures a 96 MHz HSI-derived clock tree and a 100 Hz TIM2 system tick.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "source", "locator": "config/config_clock.h:19"},
+        {"type": "source", "locator": "User/system_ch32l103.c:688"}
+      ],
+      "bindings": {
+        "/clock": {
+          "source": "HSI",
+          "pll_description": "HSI x 12",
+          "sysclk_hz": 96000000,
+          "hclk_hz": 96000000,
+          "pclk1_hz": 48000000,
+          "pclk2_hz": 96000000,
+          "system_tick": {"timer": "TIM2", "frequency_hz": 100, "period_ms": 10, "period": 100, "prescaler": 9600}
+        }
+      },
+      "validation_action": "Confirm the configured values statically; any physical-frequency claim requires V6 measurement."
+    },
+    {
+      "id": "EVD-PINS-001",
+      "claim": "The project-owned BSP and pin document agree on the configured board pin assignments.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "source", "locator": "bsp/bsp_pinmap.h:20"},
+        {"type": "documentation", "locator": "Doc/pinmap.md:5"}
+      ],
+      "bindings": {
+        "/pins": {
+          "battery_adc": {"port": "GPIOA", "pin": "GPIO_Pin_1", "channel": "ADC_Channel_1", "mode": "analog-input"},
+          "battery_enable": {"port": "GPIOA", "pin": "GPIO_Pin_10", "active_level": "high", "mode": "push-pull-output"},
+          "indicator_leds": {"port": "GPIOA", "pins": ["GPIO_Pin_2", "GPIO_Pin_3", "GPIO_Pin_4", "GPIO_Pin_5"], "mode": "push-pull-output"},
+          "key": {"port": "GPIOB", "pin": "GPIO_Pin_0", "active_level": "low", "mode": "pull-up-input"},
+          "charger_detect": {"port": "GPIOA", "pin": "GPIO_Pin_7", "active_level": "low", "mode": "pull-up-input"},
+          "ws2812_data": {"port": "GPIOA", "pin": "GPIO_Pin_8", "function": "TIM1_CH1", "mode": "alternate-push-pull"},
+          "ws2812_power": {"port": "GPIOA", "pin": "GPIO_Pin_6", "mode": "push-pull-output"},
+          "debug_uart_tx": {"port": "GPIOA", "pin": "GPIO_Pin_9", "function": "USART1_TX", "mode": "alternate-push-pull"}
+        }
+      },
+      "validation_action": "Cross-check against the V1.1.0 schematic before any V5 or V6 claim."
+    },
+    {
+      "id": "EVD-IRQ-DMA-001",
+      "claim": "IRQ names, handlers, owners, priorities, and DMA channels match the project source configuration.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "source", "locator": "bsp/bsp_irq_priority.h:21"},
+        {"type": "source", "locator": "driver/adc/adc.c:43"},
+        {"type": "source", "locator": "driver/ws2812/ws2812.c:53"},
+        {"type": "source", "locator": "driver/pwr/pwr.c:31"},
+        {"type": "source", "locator": "driver/charg/charg.c:49"}
+      ],
+      "bindings": {
+        "/irq": {
+          "priority_group": "NVIC_PriorityGroup_1",
+          "owners": {
+            "TIM2_IRQn": {"owner": "driver/tim", "handler": "TIM2_IRQHandler", "preemption_priority": 0, "sub_priority": 0},
+            "DMA1_Channel1_IRQn": {"owner": "driver/adc", "handler": "DMA1_Channel1_IRQHandler", "preemption_priority": 0, "sub_priority": 1},
+            "DMA1_Channel5_IRQn": {"owner": "driver/ws2812", "handler": "DMA1_Channel5_IRQHandler", "preemption_priority": 0, "sub_priority": 2},
+            "EXTI0_IRQn": {"owner": "driver/pwr", "handler": "EXTI0_IRQHandler", "preemption_priority": 0, "sub_priority": 3},
+            "EXTI9_5_IRQn": {"owner": "driver/charg", "handler": "EXTI9_5_IRQHandler", "preemption_priority": 0, "sub_priority": 3}
+          }
+        },
+        "/dma": {
+          "adc": {"controller": "DMA1", "channel": "DMA1_Channel1", "irq": "DMA1_Channel1_IRQn", "owner": "driver/adc"},
+          "ws2812": {"controller": "DMA1", "channel": "DMA1_Channel5", "irq": "DMA1_Channel5_IRQn", "owner": "driver/ws2812"}
+        }
+      },
+      "validation_action": "Compile the handlers and inspect final symbols; V5 is required to prove runtime delivery."
+    },
+    {
+      "id": "EVD-MEMORY-001",
+      "claim": "The active linker script defines 64 KiB flash, 20 KiB SRAM, and a 2 KiB stack.",
+      "status": "VERIFIED",
+      "sources": [{"type": "linker-script", "locator": "Ld/Link.ld:5"}],
+      "bindings": {
+        "/memory": {"flash_origin": "0x00000000", "flash_bytes": 65536, "sram_origin": "0x20000000", "sram_bytes": 20480, "stack_bytes": 2048, "linker_script": "Ld/Link.ld"}
+      },
+      "validation_action": "Link with Ld/Link.ld and record MAP and size outputs."
+    },
+    {
+      "id": "EVD-TOOLCHAIN-001",
+      "claim": "The release compiler and make executable were identified by version and SHA-256.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "project-release-input", "locator": "docs/ch32/release-inputs.v2.1.0.md#生产构建配置"},
+        {"type": "mrs-project", "locator": "CH32L103F8U.wvproj:338"}
+      ],
+      "bindings": {
+        "/sdk_toolchain": {
+          "sdk": "WCH CH32L103 Peripheral",
+          "peripheral_version": "1.6",
+          "ide": "MounRiver Studio 2.5.0",
+          "compiler": {"name": "riscv-none-embed-gcc", "version": "8.2.0", "sha256": "154EFFF763D9480D3FDC946ED1423928C43C478498A48D95A534EE88F4BBD5EA"},
+          "make": {"name": "GNU Make", "sha256": "4B2EB22350228480D88ADC924D1C94B73E39EFAE365D78C8B8C45374AFD017F6"},
+          "language_standard": "gnu11",
+          "target_flags": ["-march=rv32imacxw", "-mabi=ilp32"],
+          "build_profile": {
+            "application_debug_macro": 0,
+            "wch_debug_selector": "vendor-default",
+            "optimization": "-O0",
+            "debug_information": "-g"
+          }
+        }
+      },
+      "validation_action": "Re-hash both executables immediately before the controlled release build."
+    },
+    {
+      "id": "EVD-ACCEPTANCE-001",
+      "claim": "The production release reached V3 software acceptance; flashing and hardware validation remain unauthorized.",
+      "status": "VERIFIED",
+      "sources": [{"type": "project-release-input", "locator": "docs/ch32/release-inputs.v2.1.0.md#本次发布验收边界"}],
+      "bindings": {
+        "/acceptance/release_type": "production",
+        "/acceptance/required_level": "V3",
+        "/acceptance/claim": "V3",
+        "/acceptance/hardware_validation": "not-authorized"
+      },
+      "validation_action": "Do not raise the claim above V3 without separately authorized flash and board evidence."
+    },
+    {
+      "id": "EVD-STATIC-V3-001",
+      "claim": "Canonical contract validation, the firmware gate, UTF-8/diff integrity, and all public-header probes passed.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "contract-validation", "locator": "release/V2.1.0/evidence/contracts-validation.json"},
+        {"type": "firmware-gate", "locator": "release/V2.1.0/evidence/firmware-gate.json"},
+        {"type": "header-probes", "locator": "release/V2.1.0/evidence/header-probes.json"},
+        {"type": "integrity-check", "locator": "release/V2.1.0/evidence/integrity-check.json"}
+      ],
+      "bindings": {
+        "/acceptance/validation/evidence_files": [
+          "release/V2.1.0/evidence/contracts-validation.json",
+          "release/V2.1.0/evidence/firmware-gate.json",
+          "release/V2.1.0/evidence/header-probes.json",
+          "release/V2.1.0/evidence/integrity-check.json",
+          "release/V2.1.0/evidence/toolchain-lock.json",
+          "release/V2.1.0/evidence/build-1.txt",
+          "release/V2.1.0/evidence/build-2.txt",
+          "release/V2.1.0/evidence/build-record.json",
+          "release/V2.1.0/evidence/elf-header.txt",
+          "release/V2.1.0/evidence/elf-symbols.txt",
+          "release/V2.1.0/evidence/size.txt",
+          "release/V2.1.0/evidence/map-check.json",
+          "release/V2.1.0/source-manifest.json",
+          "release/V2.1.0/release-manifest.json",
+          "release/V2.1.0/package.sha256",
+          "release/V2.1.0/evidence/fresh-agent-audit.txt",
+          "release/V2.1.0/evidence/fresh-agent-audit.sha256"
+        ]
+      },
+      "validation_action": "Repeat every static check after any source, contract, project configuration, or validation-tool change."
+    },
+    {
+      "id": "EVD-BUILD-V3-001",
+      "claim": "Two warning-free forced builds under the locked toolchain produced identical ELF, HEX, MAP, and LST hashes.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "toolchain-lock", "locator": "release/V2.1.0/evidence/toolchain-lock.json"},
+        {"type": "build-record", "locator": "release/V2.1.0/evidence/build-record.json"},
+        {"type": "build-log", "locator": "release/V2.1.0/evidence/build-1.txt"},
+        {"type": "build-log", "locator": "release/V2.1.0/evidence/build-2.txt"},
+        {"type": "elf-inspection", "locator": "release/V2.1.0/evidence/map-check.json"}
+      ],
+      "bindings": {
+        "/acceptance/validation/configuration": "MRS 2.5.0; GNU11; rv32imacxw/ilp32; APP_DEBUG=0; WCH DEBUG vendor-default; -O0 -g",
+        "/acceptance/validation/command": "make.exe -B all (executed twice)",
+        "/acceptance/validation/exit_code": 0,
+        "/acceptance/validation/deterministic_builds": true
+      },
+      "validation_action": "Rebuild twice and replace all build evidence if any packaged source or locked tool changes."
+    },
+    {
+      "id": "EVD-PACKAGE-V3-001",
+      "claim": "The release source inventory, payload manifest, and external package hash are stored at stable release paths.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "source-manifest", "locator": "release/V2.1.0/source-manifest.json"},
+        {"type": "release-manifest", "locator": "release/V2.1.0/release-manifest.json"},
+        {"type": "package-hash", "locator": "release/V2.1.0/package.sha256"}
+      ],
+      "bindings": {
+        "/acceptance/validation/source_manifest": "release/V2.1.0/source-manifest.json",
+        "/acceptance/validation/release_manifest": "release/V2.1.0/release-manifest.json",
+        "/acceptance/validation/package_hash_file": "release/V2.1.0/package.sha256"
+      },
+      "validation_action": "Regenerate the deterministic archive twice and verify the external SHA-256 after any payload change."
+    },
+    {
+      "id": "EVD-FRESH-AGENT-V3-001",
+      "claim": "A separately authorized fresh agent reviewed the final release and its raw record is protected by an external SHA-256 file.",
+      "status": "VERIFIED",
+      "sources": [
+        {"type": "fresh-agent-record", "locator": "release/V2.1.0/evidence/fresh-agent-audit.txt"},
+        {"type": "fresh-agent-record-hash", "locator": "release/V2.1.0/evidence/fresh-agent-audit.sha256"}
+      ],
+      "bindings": {
+        "/acceptance/validation/fresh_agent_record": "release/V2.1.0/evidence/fresh-agent-audit.txt",
+        "/acceptance/validation/fresh_agent_hash_file": "release/V2.1.0/evidence/fresh-agent-audit.sha256"
+      },
+      "validation_action": "Repeat the independent review if the final source, evidence, or release archive changes."
+    }
+  ]
+}

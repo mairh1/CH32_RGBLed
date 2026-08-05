@@ -6,8 +6,8 @@
  *          各驱动 NVIC_Init 中的优先级值须与本表保持一致。
  * @note    本文件仅作声明参考；实际优先级在各驱动 NVIC_Init 中设置。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef BSP_IRQ_PRIORITY_H

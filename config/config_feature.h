@@ -1,7 +1,7 @@
 /**
  * @file    config_feature.h
- * @version v1.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  * @brief   功能裁剪总开关
  * @note    汇总 config_global.h 中的功能开关，供各模块条件编译引用。
  *          本文件仅允许宏定义。
@@ -30,9 +30,9 @@ extern "C" {
 
 /* ═══════════════════════════════════════════════════
  *  调试日志开关
- *  DEBUG=1 时启用 printf，否则编译为空操作
+ *  APP_DEBUG=1 时启用 printf，否则编译为空操作
  * ═══════════════════════════════════════════════════ */
-#if DEBUG
+#if APP_DEBUG
 #define APP_LOG(fmt, ...)       printf((fmt), ##__VA_ARGS__)
 #else
 #define APP_LOG(fmt, ...)       ((void)0)

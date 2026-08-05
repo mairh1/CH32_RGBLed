@@ -5,8 +5,8 @@
  *          App_Run() 执行单轮主循环调度。
  * @note    由 User/main.c 调用。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef APP_INIT_H
@@ -22,8 +22,8 @@ extern "C" {
 
 /**
  * @brief  应用层初始化
- * @details 初始化 FSM、按键、充电、ADC、LED、WS2812，注册唤醒/tick 回调，
- *          执行上电电池自检
+ * @details 注册唤醒/tick 回调，初始化 FSM 和按键事件，并执行上电电池自检。
+ *          调用前必须已完成 BSP_Init()；调用后由 BSP_Start() 启动心跳。
  */
 void App_Init(void);
 

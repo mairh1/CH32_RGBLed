@@ -1,13 +1,13 @@
 /**
  * @file    ws2812.h
- * @brief   WS2812 LED Çı¶¯Í·ÎÄ¼ş
- * @details »ùÓÚ TIM1 PWM + DMA Çı¶¯ WS2812 LED µÆ´®¡£Ìá¹© HSV ÑÕÉ«ÉèÖÃ¡¢
- *          Ö¡Ë¢ĞÂÓëµçÔ´¿ØÖÆ½Ó¿Ú¡£
- * @note    ÒÀÀµ£ºch32l103.h, debug.h¡£²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş¡£
- *          DMA »º³åÇøÓëÍê³ÉÍ¨Öª½Ó¿ÚÔÚ _ws2812_priv.h ÖĞ£¬½ö¹©±¾Çı¶¯ÄÚ²¿Ê¹ÓÃ¡£
+ * @brief   WS2812 LED é©±åŠ¨å¤´æ–‡ä»¶
+ * @details åŸºäº TIM1 PWM + DMA é©±åŠ¨ WS2812 LED ç¯ä¸²ã€‚æä¾› HSV é¢œè‰²è®¾ç½®ã€
+ *          å¸§åˆ·æ–°ä¸ç”µæºæ§åˆ¶æ¥å£ã€‚
+ * @note    ä¾èµ–ï¼šch32l103.h, debug.hã€‚ä¸ä¾èµ–ä»»ä½• app/ å±‚å¤´æ–‡ä»¶ã€‚
+ *          DMA ç¼“å†²åŒºä¸å®Œæˆé€šçŸ¥æ¥å£åœ¨ _ws2812_priv.h ä¸­ï¼Œä»…ä¾›æœ¬é©±åŠ¨å†…éƒ¨ä½¿ç”¨ã€‚
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef WS2812_H
@@ -21,33 +21,39 @@ extern "C" {
 #include "debug.h"
 #include <stdint.h>
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  ÑÕÉ«ÀàĞÍ
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
-/** @brief HSV ÑÕÉ«½á¹¹Ìå */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  é¢œè‰²ç±»å‹
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/** @brief HSV é¢œè‰²ç»“æ„ä½“ */
 typedef struct {
-    uint16_t hue;       /**< É«Ïà (0-360) */
-    uint8_t saturation; /**< ±¥ºÍ¶È (0-255) */
-    uint8_t value;      /**< ÁÁ¶È (0-255) */
+    uint16_t hue;       /**< è‰²ç›¸ (0-360) */
+    uint8_t saturation; /**< é¥±å’Œåº¦ (0-255) */
+    uint8_t value;      /**< äº®åº¦ (0-255) */
 } hsv_color_t;
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  Ê±ĞòÓë»º³åÇø²ÎÊı£¨800kHz PWM£©
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/** @brief WS2812 æ“ä½œçŠ¶æ€ */
+typedef enum {
+    WS2812_STATUS_OK = 0,
+    WS2812_STATUS_DMA_TIMEOUT
+} ws2812_status_t;
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  æ—¶åºä¸ç¼“å†²åŒºå‚æ•°ï¼ˆ800kHz PWMï¼‰
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 #ifndef WS2812_NUM_LEDS
-#define WS2812_NUM_LEDS        8       /**< LED ÊıÁ¿ */
+#define WS2812_NUM_LEDS        8       /**< LED æ•°é‡ */
 #endif
 
-#define WS2812_T0H_CYCLES      3       /**< T0H ¸ßµçÆ½ÖÜÆÚÊı */
-#define WS2812_T1H_CYCLES      7       /**< T1H ¸ßµçÆ½ÖÜÆÚÊı */
-#define WS2812_TOTAL_CYCLES    10      /**< Ã¿±ÈÌØ×ÜÖÜÆÚÊı£¨1.25us£© */
-#define WS2812_RESET_CYCLES    60      /**< ¸´Î»/Ëø´æÖÜÆÚÊı£¨>=50us£© */
-#define WS2812_BITS_PER_LED    24      /**< Ã¿ LED ±ÈÌØÊı£¨GRB£© */
+#define WS2812_T0H_CYCLES      3       /**< T0H é«˜ç”µå¹³å‘¨æœŸæ•° */
+#define WS2812_T1H_CYCLES      7       /**< T1H é«˜ç”µå¹³å‘¨æœŸæ•° */
+#define WS2812_TOTAL_CYCLES    10      /**< æ¯æ¯”ç‰¹æ€»å‘¨æœŸæ•°ï¼ˆ1.25usï¼‰ */
+#define WS2812_RESET_CYCLES    60      /**< å¤ä½/é”å­˜å‘¨æœŸæ•°ï¼ˆ>=50usï¼‰ */
+#define WS2812_BITS_PER_LED    24      /**< æ¯ LED æ¯”ç‰¹æ•°ï¼ˆGRBï¼‰ */
 #define WS2812_BUF_SIZE        ((WS2812_NUM_LEDS * WS2812_BITS_PER_LED) + WS2812_RESET_CYCLES)
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  HSV É«ÏàÅÌ³£Á¿
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  HSV è‰²ç›¸ç›˜å¸¸é‡
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 #define HSV_H_RED              (0)
 #define HSV_H_ORANGE           (30)
 #define HSV_H_GOLD             (43)
@@ -59,60 +65,64 @@ typedef struct {
 #define HSV_H_PINK             (330)
 #define HSV_H_MAGENTA          (300)
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  API ÉùÃ÷
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  API å£°æ˜
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  WS2812 Çı¶¯³õÊ¼»¯
- * @details ³õÊ¼»¯ GPIO¡¢TIM1 PWM¡¢DMA£¬²¢Çå¿ÕÏÔÊ¾
+ * @brief  WS2812 é©±åŠ¨åˆå§‹åŒ–
+ * @details åˆå§‹åŒ– GPIOã€TIM1 PWMã€DMAï¼Œå¹¶æ¸…ç©ºæ˜¾ç¤º
+ * @retval WS2812_STATUS_OK åˆå§‹åŒ–æˆåŠŸ
+ * @retval WS2812_STATUS_DMA_TIMEOUT DMA ç­‰å¾…è¶…æ—¶ï¼Œç¯ä¸²ç”µæºå·²å…³é—­
  */
-void ws2812_init(void);
+ws2812_status_t ws2812_init(void);
 
 /**
- * @brief  ÉèÖÃµ¥¸ö LED µÄ HSV ÑÕÉ«
- * @param  index  LED Ë÷Òı
- * @param  hsv    HSV ÑÕÉ«Öµ
+ * @brief  è®¾ç½®å•ä¸ª LED çš„ HSV é¢œè‰²
+ * @param  index  LED ç´¢å¼•
+ * @param  hsv    HSV é¢œè‰²å€¼
  */
 void ws2812_set_hsv(uint16_t index, hsv_color_t hsv);
 
 /**
- * @brief  ÉèÖÃËùÓĞ LED µÄ HSV ÑÕÉ«
- * @param  hsv  HSV ÑÕÉ«Öµ
+ * @brief  è®¾ç½®æ‰€æœ‰ LED çš„ HSV é¢œè‰²
+ * @param  hsv  HSV é¢œè‰²å€¼
  */
 void ws2812_set_all_hsv(hsv_color_t hsv);
 
 /**
- * @brief  Çå³ıËùÓĞ LED£¨¹Ø±Õ£©
+ * @brief  æ¸…é™¤æ‰€æœ‰ LEDï¼ˆå…³é—­ï¼‰
  */
 void ws2812_clear_all(void);
 
 /**
- * @brief  ¸üĞÂ LED ÏÔÊ¾
- * @details ½«ÄÚ´æÖĞµÄÑÕÉ«Êı¾İ×ª»»²¢·¢ËÍµ½ LED µÆ´ø£¨×èÈûÖÁÉÏÒ»Ö¡ DMA Íê³É£©
+ * @brief  æ›´æ–° LED æ˜¾ç¤º
+ * @details å°†å†…å­˜ä¸­çš„é¢œè‰²æ•°æ®è½¬æ¢å¹¶å‘é€åˆ° LED ç¯å¸¦ï¼ˆæœ‰ç•Œç­‰å¾…ä¸Šä¸€å¸§ DMA å®Œæˆï¼‰
+ * @retval WS2812_STATUS_OK å·²å¯åŠ¨æ–°ä¸€å¸§ä¼ è¾“
+ * @retval WS2812_STATUS_DMA_TIMEOUT DMA ç­‰å¾…è¶…æ—¶ï¼ŒTIM/DMA ä¸ç¯ä¸²ç”µæºå·²å…³é—­
  */
-void ws2812_update(void);
+ws2812_status_t ws2812_update(void);
 
 /**
- * @brief  »ñÈ¡ LED ÊıÁ¿
- * @retval LED ÊıÁ¿
+ * @brief  è·å– LED æ•°é‡
+ * @retval LED æ•°é‡
  */
 uint16_t ws2812_get_num_leds(void);
 
 /**
- * @brief  »ñÈ¡µ¥¸ö LED µÄ HSV ÑÕÉ«
- * @param  index  LED Ë÷Òı
- * @param  hsv    HSV ÑÕÉ«Ö¸Õë£¨Êä³ö£©
+ * @brief  è·å–å•ä¸ª LED çš„ HSV é¢œè‰²
+ * @param  index  LED ç´¢å¼•
+ * @param  hsv    HSV é¢œè‰²æŒ‡é’ˆï¼ˆè¾“å‡ºï¼‰
  */
 void ws2812_get_hsv(uint16_t index, hsv_color_t *hsv);
 
 /**
- * @brief  WS2812 µçÔ´¿ªÆôÊ±Ğò
+ * @brief  WS2812 ç”µæºå¼€å¯æ—¶åº
  */
 void ws2812_power_on_sequence(void);
 
 /**
- * @brief  WS2812 µçÔ´¹Ø±ÕÊ±Ğò
+ * @brief  WS2812 ç”µæºå…³é—­æ—¶åº
  */
 void ws2812_power_off_sequence(void);
 

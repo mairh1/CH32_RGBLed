@@ -5,8 +5,8 @@
  *          仅负责"显示"，不操纵休眠定时器（休眠由 app_power 管理）。
  * @note    依赖：led.h, config_power.h。
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #ifndef APP_LED_DISPLAY_H

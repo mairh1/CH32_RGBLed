@@ -1,0 +1,153 @@
+{
+  "schema_version": "1.0",
+  "mode": "existing-project",
+  "project": {
+    "name": "CH32_RGBled",
+    "firmware_version": "2.1.0",
+    "style_source": "README.md#开发约定",
+    "build_entry": "CH32L103F8U.wvproj"
+  },
+  "target": {
+    "vendor": "WCH",
+    "exact_part": "CH32L103F8U6",
+    "core": {
+      "family": "riscv",
+      "xlen": 32,
+      "architecture": "rv32imacxw",
+      "abi": "ilp32",
+      "floating_point": "none"
+    }
+  },
+  "board": {
+    "name": "CH32_RGBled",
+    "revision": "V1.1.0"
+  },
+  "clock": {
+    "source": "HSI",
+    "pll_description": "HSI x 12",
+    "sysclk_hz": 96000000,
+    "hclk_hz": 96000000,
+    "pclk1_hz": 48000000,
+    "pclk2_hz": 96000000,
+    "system_tick": {
+      "timer": "TIM2",
+      "frequency_hz": 100,
+      "period_ms": 10,
+      "period": 100,
+      "prescaler": 9600
+    }
+  },
+  "pins": {
+    "battery_adc": {"port": "GPIOA", "pin": "GPIO_Pin_1", "channel": "ADC_Channel_1", "mode": "analog-input"},
+    "battery_enable": {"port": "GPIOA", "pin": "GPIO_Pin_10", "active_level": "high", "mode": "push-pull-output"},
+    "indicator_leds": {"port": "GPIOA", "pins": ["GPIO_Pin_2", "GPIO_Pin_3", "GPIO_Pin_4", "GPIO_Pin_5"], "mode": "push-pull-output"},
+    "key": {"port": "GPIOB", "pin": "GPIO_Pin_0", "active_level": "low", "mode": "pull-up-input"},
+    "charger_detect": {"port": "GPIOA", "pin": "GPIO_Pin_7", "active_level": "low", "mode": "pull-up-input"},
+    "ws2812_data": {"port": "GPIOA", "pin": "GPIO_Pin_8", "function": "TIM1_CH1", "mode": "alternate-push-pull"},
+    "ws2812_power": {"port": "GPIOA", "pin": "GPIO_Pin_6", "mode": "push-pull-output"},
+    "debug_uart_tx": {"port": "GPIOA", "pin": "GPIO_Pin_9", "function": "USART1_TX", "mode": "alternate-push-pull"}
+  },
+  "irq": {
+    "priority_group": "NVIC_PriorityGroup_1",
+    "owners": {
+      "TIM2_IRQn": {"owner": "driver/tim", "handler": "TIM2_IRQHandler", "preemption_priority": 0, "sub_priority": 0},
+      "DMA1_Channel1_IRQn": {"owner": "driver/adc", "handler": "DMA1_Channel1_IRQHandler", "preemption_priority": 0, "sub_priority": 1},
+      "DMA1_Channel5_IRQn": {"owner": "driver/ws2812", "handler": "DMA1_Channel5_IRQHandler", "preemption_priority": 0, "sub_priority": 2},
+      "EXTI0_IRQn": {"owner": "driver/pwr", "handler": "EXTI0_IRQHandler", "preemption_priority": 0, "sub_priority": 3},
+      "EXTI9_5_IRQn": {"owner": "driver/charg", "handler": "EXTI9_5_IRQHandler", "preemption_priority": 0, "sub_priority": 3}
+    }
+  },
+  "dma": {
+    "adc": {"controller": "DMA1", "channel": "DMA1_Channel1", "irq": "DMA1_Channel1_IRQn", "owner": "driver/adc"},
+    "ws2812": {"controller": "DMA1", "channel": "DMA1_Channel5", "irq": "DMA1_Channel5_IRQn", "owner": "driver/ws2812"}
+  },
+  "memory": {
+    "flash_origin": "0x00000000",
+    "flash_bytes": 65536,
+    "sram_origin": "0x20000000",
+    "sram_bytes": 20480,
+    "stack_bytes": 2048,
+    "linker_script": "Ld/Link.ld"
+  },
+  "sdk_toolchain": {
+    "sdk": "WCH CH32L103 Peripheral",
+    "peripheral_version": "1.6",
+    "ide": "MounRiver Studio 2.5.0",
+    "compiler": {
+      "name": "riscv-none-embed-gcc",
+      "version": "8.2.0",
+      "sha256": "154EFFF763D9480D3FDC946ED1423928C43C478498A48D95A534EE88F4BBD5EA"
+    },
+    "make": {
+      "name": "GNU Make",
+      "sha256": "4B2EB22350228480D88ADC924D1C94B73E39EFAE365D78C8B8C45374AFD017F6"
+    },
+    "language_standard": "gnu11",
+    "target_flags": ["-march=rv32imacxw", "-mabi=ilp32"],
+    "build_profile": {
+      "application_debug_macro": 0,
+      "wch_debug_selector": "vendor-default",
+      "optimization": "-O0",
+      "debug_information": "-g"
+    }
+  },
+  "acceptance": {
+    "release_type": "production",
+    "required_level": "V3",
+    "claim": "V3",
+    "hardware_validation": "not-authorized",
+    "criteria": [
+      "canonical project contracts pass target validation",
+      "firmware gate passes without findings",
+      "public headers compile independently",
+      "controlled compiler and linker exit successfully",
+      "map and size evidence are recorded",
+      "two forced builds produce identical release artifact hashes",
+      "release package and fresh-agent raw record hashes verify"
+    ],
+    "validation": {
+      "configuration": "MRS 2.5.0; GNU11; rv32imacxw/ilp32; APP_DEBUG=0; WCH DEBUG vendor-default; -O0 -g",
+      "command": "make.exe -B all (executed twice)",
+      "exit_code": 0,
+      "evidence_files": [
+        "release/V2.1.0/evidence/contracts-validation.json",
+        "release/V2.1.0/evidence/firmware-gate.json",
+        "release/V2.1.0/evidence/header-probes.json",
+        "release/V2.1.0/evidence/integrity-check.json",
+        "release/V2.1.0/evidence/toolchain-lock.json",
+        "release/V2.1.0/evidence/build-1.txt",
+        "release/V2.1.0/evidence/build-2.txt",
+        "release/V2.1.0/evidence/build-record.json",
+        "release/V2.1.0/evidence/elf-header.txt",
+        "release/V2.1.0/evidence/elf-symbols.txt",
+        "release/V2.1.0/evidence/size.txt",
+        "release/V2.1.0/evidence/map-check.json",
+        "release/V2.1.0/source-manifest.json",
+        "release/V2.1.0/release-manifest.json",
+        "release/V2.1.0/package.sha256",
+        "release/V2.1.0/evidence/fresh-agent-audit.txt",
+        "release/V2.1.0/evidence/fresh-agent-audit.sha256"
+      ],
+      "deterministic_builds": true,
+      "source_manifest": "release/V2.1.0/source-manifest.json",
+      "release_manifest": "release/V2.1.0/release-manifest.json",
+      "package_hash_file": "release/V2.1.0/package.sha256",
+      "fresh_agent_record": "release/V2.1.0/evidence/fresh-agent-audit.txt",
+      "fresh_agent_hash_file": "release/V2.1.0/evidence/fresh-agent-audit.sha256"
+    }
+  },
+  "evidence": [
+    "EVD-RELEASE-INPUT-001",
+    "EVD-TARGET-001",
+    "EVD-CLOCK-001",
+    "EVD-PINS-001",
+    "EVD-IRQ-DMA-001",
+    "EVD-MEMORY-001",
+    "EVD-TOOLCHAIN-001",
+    "EVD-ACCEPTANCE-001",
+    "EVD-STATIC-V3-001",
+    "EVD-BUILD-V3-001",
+    "EVD-PACKAGE-V3-001",
+    "EVD-FRESH-AGENT-V3-001"
+  ]
+}

@@ -1,44 +1,70 @@
 /**
  * @file    adc.c
- * @brief   ADC Çı¶¯ÊµÏÖ
- * @details ºÏ²¢ HAL ²ãÓëÉÏ²ã API£¬»ùÓÚ CH32L103 ADC1 Ä£¿é£º
- *          - È«¾Ö±äÁ¿¶¨Òå + DMA ÖĞ¶Ï·şÎñ³ÌĞò
- *          - GPIO/ADC/DMA ³õÊ¼»¯
- *          - DMA ´«Êä¹ÜÀíÓë³¬Ê±±£»¤
- *          - Êı¾İĞ£×¼¡¢µçÑ¹×ª»»¡¢È¥¼«Öµ¾ùÖµ
- *          - µ¥Í¨µÀ×èÈûÊ½²ÉÑù
- * @note    ÒÀÀµ£ºadc.h, _adc_priv.h¡£²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş¡£
+ * @brief   ADC é©±åŠ¨å®ç°
+ * @details åˆå¹¶ HAL å±‚ä¸ä¸Šå±‚ APIï¼ŒåŸºäº CH32L103 ADC1 æ¨¡å—ï¼š
+ *          - å…¨å±€å˜é‡å®šä¹‰ + DMA ä¸­æ–­æœåŠ¡ç¨‹åº
+ *          - GPIO/ADC/DMA åˆå§‹åŒ–
+ *          - DMA ä¼ è¾“ç®¡ç†ä¸è¶…æ—¶ä¿æŠ¤
+ *          - æ•°æ®æ ¡å‡†ã€ç”µå‹è½¬æ¢ã€å»æå€¼å‡å€¼
+ *          - å•é€šé“é˜»å¡å¼é‡‡æ ·
+ * @note    ä¾èµ–ï¼šadc.h, _adc_priv.hã€‚ä¸ä¾èµ–ä»»ä½• app/ å±‚å¤´æ–‡ä»¶ã€‚
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-26
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #include "adc.h"
 #include "_adc_priv.h"
 #include <stdio.h>
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  È«¾Ö±äÁ¿¶¨Òå
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  å…¨å±€å˜é‡å®šä¹‰
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
-/** @brief ADC DMA ´«ÊäÍê³É±êÖ¾ */
+/** @brief ADC DMA ä¼ è¾“å®Œæˆæ ‡å¿— */
 volatile uint8_t g_adc_dma_transfer_complete = 0;
 
-/** @brief ADC ²ÉÑùÊı¾İ»º³åÇø£¨DMA Ä¿±êµØÖ·£© */
+/** @brief ADC é‡‡æ ·æ•°æ®ç¼“å†²åŒºï¼ˆDMA ç›®æ ‡åœ°å€ï¼‰ */
 uint16_t g_adc_buffer[ADC_BUFFER_SIZE] = {0};
 
-/** @brief ADC Ğ£×¼Öµ£¨¹¤³§Ğ£×¼»òÔËĞĞÊ±Ğ£×¼£© */
+/** @brief ADC æ ¡å‡†å€¼ï¼ˆå·¥å‚æ ¡å‡†æˆ–è¿è¡Œæ—¶æ ¡å‡†ï¼‰ */
 int16_t g_adc_calibration_value = 0;
 
 extern void Delay_Ms(uint32_t ms);
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  DMA ÖĞ¶Ï·şÎñ³ÌĞò
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/**
+ * @brief  ç­‰å¾…å½“å‰ ADC DMA ä¼ è¾“å®Œæˆ
+ */
+static adc_status_t adc_wait_for_dma_completion(void)
+{
+    uint32_t timeout = ADC_DMA_TIMEOUT_LOOPS;
+
+    while (ADC_IsDmaComplete() != 1U)
+    {
+        if (DMA_GetFlagStatus(ADC_DMA_FLAG_TC) != RESET)
+        {
+            DMA_ClearFlag(ADC_DMA_FLAG_TC);
+            DMA_Cmd(ADC_DMA_CHANNEL, DISABLE);
+            g_adc_dma_transfer_complete = 1U;
+            break;
+        }
+
+        if (--timeout == 0U)
+        {
+            return ADC_STATUS_DMA_TIMEOUT;
+        }
+    }
+
+    return ADC_STATUS_OK;
+}
+
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  DMA ä¸­æ–­æœåŠ¡ç¨‹åº
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  DMA1 Í¨µÀ1 ÖĞ¶Ï·şÎñ³ÌĞò£¨ADC DMA ´«ÊäÍê³ÉÖĞ¶Ï£©
- * @note   ´Ëº¯ÊıÎªÖĞ¶Ï´¦Àíº¯Êı£¬º¯ÊıÃûĞëÓëÏòÁ¿±íÒ»ÖÂ
+ * @brief  DMA1 é€šé“1 ä¸­æ–­æœåŠ¡ç¨‹åºï¼ˆADC DMA ä¼ è¾“å®Œæˆä¸­æ–­ï¼‰
+ * @note   æ­¤å‡½æ•°ä¸ºä¸­æ–­å¤„ç†å‡½æ•°ï¼Œå‡½æ•°åé¡»ä¸å‘é‡è¡¨ä¸€è‡´
  */
 void DMA1_Channel1_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 void DMA1_Channel1_IRQHandler(void)
@@ -56,13 +82,13 @@ void DMA1_Channel1_IRQHandler(void)
     }
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  HAL ²ã³õÊ¼»¯
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  HAL å±‚åˆå§‹åŒ–
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  ADC EN Òı½Å³õÊ¼»¯
- * @details ÅäÖÃ EN Òı½ÅÎªÍÆÍìÊä³ö£¬³õÊ¼Êä³öµÍµçÆ½²¢ÑÓÊ± 20ms ÎÈ¶¨
+ * @brief  ADC EN å¼•è„šåˆå§‹åŒ–
+ * @details é…ç½® EN å¼•è„šä¸ºæ¨æŒ½è¾“å‡ºï¼Œåˆå§‹è¾“å‡ºä½ç”µå¹³å¹¶å»¶æ—¶ 20ms ç¨³å®š
  */
 void ADC_InitEnablePin(void)
 {
@@ -81,8 +107,8 @@ void ADC_InitEnablePin(void)
 }
 
 /**
- * @brief  ÉèÖÃ ADC Ê¹ÄÜÒı½ÅÊä³ö×´Ì¬
- * @param  state  ENABLE-Ê¹ÄÜADC¹¦ÄÜ DISABLE-¹Ø±ÕADC¹¦ÄÜ
+ * @brief  è®¾ç½® ADC ä½¿èƒ½å¼•è„šè¾“å‡ºçŠ¶æ€
+ * @param  state  ENABLE-ä½¿èƒ½ADCåŠŸèƒ½ DISABLE-å…³é—­ADCåŠŸèƒ½
  */
 void ADC_SetEnablePin(FunctionalState state)
 {
@@ -95,14 +121,15 @@ void ADC_SetEnablePin(FunctionalState state)
 }
 
 /**
- * @brief  ADC »ù´¡¹¦ÄÜ³õÊ¼»¯
- * @details ÅäÖÃ GPIO Ä£ÄâÊäÈë¡¢ADC ¶ÀÁ¢Ä£Ê½/Á¬Ğø×ª»»/Èí¼ş´¥·¢/ÓÒ¶ÔÆë/DMA£¬
- *          ÆôÓÃ FIFO Ä£Ê½£¬Ö´ĞĞĞ£×¼Á÷³Ì
+ * @brief  ADC åŸºç¡€åŠŸèƒ½åˆå§‹åŒ–
+ * @details é…ç½® GPIO æ¨¡æ‹Ÿè¾“å…¥ã€ADC ç‹¬ç«‹æ¨¡å¼/è¿ç»­è½¬æ¢/è½¯ä»¶è§¦å‘/å³å¯¹é½/DMAï¼Œ
+ *          å¯ç”¨ FIFO æ¨¡å¼ï¼Œæ‰§è¡Œæ ¡å‡†æµç¨‹
  */
-void ADC_InitBase(void)
+adc_status_t ADC_InitBase(void)
 {
     ADC_InitTypeDef adc_init = {0};
     GPIO_InitTypeDef gpio_init = {0};
+    uint32_t timeout;
 
     RCC_PB2PeriphClockCmd(ADC_GPIO_RCC, ENABLE);
     RCC_PB2PeriphClockCmd(RCC_PB2Periph_ADC1, ENABLE);
@@ -133,16 +160,34 @@ void ADC_InitBase(void)
     ADC_BufferCmd(ADC_INSTANCE, DISABLE);
 
     ADC_ResetCalibration(ADC_INSTANCE);
-    while (ADC_GetResetCalibrationStatus(ADC_INSTANCE));
+    timeout = ADC_CALIBRATION_TIMEOUT_LOOPS;
+    while (ADC_GetResetCalibrationStatus(ADC_INSTANCE))
+    {
+        if (--timeout == 0U)
+        {
+            ADC_Cmd(ADC_INSTANCE, DISABLE);
+            return ADC_STATUS_CALIBRATION_TIMEOUT;
+        }
+    }
 
     ADC_StartCalibration(ADC_INSTANCE);
-    while (ADC_GetCalibrationStatus(ADC_INSTANCE));
+    timeout = ADC_CALIBRATION_TIMEOUT_LOOPS;
+    while (ADC_GetCalibrationStatus(ADC_INSTANCE))
+    {
+        if (--timeout == 0U)
+        {
+            ADC_Cmd(ADC_INSTANCE, DISABLE);
+            return ADC_STATUS_CALIBRATION_TIMEOUT;
+        }
+    }
+
+    return ADC_STATUS_OK;
 }
 
 /**
- * @brief  ADC DMA ³õÊ¼»¯
- * @param  mem_address  Êı¾İ´æ´¢ÄÚ´æµØÖ·£¨±ØĞëÊÇ32Î»¶ÔÆë£©
- * @details ÅäÖÃ DMA ÎªÍâÉèµ½ÄÚ´æ¡¢°ë×Ö´«Êä¡¢Õı³£Ä£Ê½£¬Ê¹ÄÜ´«ÊäÍê³ÉÖĞ¶Ï
+ * @brief  ADC DMA åˆå§‹åŒ–
+ * @param  mem_address  æ•°æ®å­˜å‚¨å†…å­˜åœ°å€ï¼ˆå¿…é¡»æ˜¯32ä½å¯¹é½ï¼‰
+ * @details é…ç½® DMA ä¸ºå¤–è®¾åˆ°å†…å­˜ã€åŠå­—ä¼ è¾“ã€æ­£å¸¸æ¨¡å¼ï¼Œä½¿èƒ½ä¼ è¾“å®Œæˆä¸­æ–­
  */
 void ADC_InitDma(uint32_t mem_address)
 {
@@ -176,21 +221,30 @@ void ADC_InitDma(uint32_t mem_address)
 }
 
 /**
- * @brief  ADC ÍâÉè³õÊ¼»¯
- * @details ÍêÕûµÄ ADC ³õÊ¼»¯Á÷³Ì£º
- *          1. EN Òı½Å³õÊ¼»¯
- *          2. ADC »ù´¡ÅäÖÃÓëĞ£×¼
- *          3. DMA ³õÊ¼»¯
- *          4. Æô¶¯Ê×´Î DMA ´«ÊäÑéÖ¤Ó²¼ş¾ÍĞ÷
- *          5. ÑÓÊ±µÈ´ıºóÍ£Ö¹Á¬Ğø×ª»»
+ * @brief  ADC å¤–è®¾åˆå§‹åŒ–
+ * @details å®Œæ•´çš„ ADC åˆå§‹åŒ–æµç¨‹ï¼š
+ *          1. EN å¼•è„šåˆå§‹åŒ–
+ *          2. ADC åŸºç¡€é…ç½®ä¸æ ¡å‡†
+ *          3. DMA åˆå§‹åŒ–
+ *          4. å¯åŠ¨é¦–æ¬¡ DMA ä¼ è¾“éªŒè¯ç¡¬ä»¶å°±ç»ª
+ *          5. å»¶æ—¶ç­‰å¾…ååœæ­¢è¿ç»­è½¬æ¢
  */
-void ADC_InitPeripheral(void)
+adc_status_t ADC_InitPeripheral(void)
 {
+    adc_status_t status;
+
     ADC_InitEnablePin();
 
-    ADC_InitBase();
+    status = ADC_InitBase();
+    if (status != ADC_STATUS_OK)
+    {
+        ADC_SetEnablePin(DISABLE);
+        return status;
+    }
 
     ADC_InitDma((uint32_t)g_adc_buffer);
+    ADC_ClearDmaFlag();
+    DMA_ClearFlag(ADC_DMA_FLAG_TC);
 
     DMA_Cmd(ADC_DMA_CHANNEL, ENABLE);
 
@@ -198,15 +252,23 @@ void ADC_InitPeripheral(void)
 
     ADC_SoftwareStartConvCmd(ADC_INSTANCE, ENABLE);
 
-    Delay_Ms(50);
+    status = adc_wait_for_dma_completion();
+    if (status != ADC_STATUS_OK)
+    {
+        ADC_StopDma();
+        ADC_SetEnablePin(DISABLE);
+        return status;
+    }
 
-    ADC_SoftwareStartConvCmd(ADC_INSTANCE, DISABLE);
+    ADC_StopDma();
+
+    return ADC_STATUS_OK;
 }
 
 /**
- * @brief  »ñÈ¡Ö¸¶¨Í¨µÀµÄ ADC ²ÉÑùÖµ£¨µ¥´Î×èÈûÄ£Ê½£©
- * @param  channel  ADC Í¨µÀºÅ
- * @retval 12Î» ADC ×ª»»½á¹û£¨0-4095£©£¬³¬Ê±·µ»Ø0
+ * @brief  è·å–æŒ‡å®šé€šé“çš„ ADC é‡‡æ ·å€¼ï¼ˆå•æ¬¡é˜»å¡æ¨¡å¼ï¼‰
+ * @param  channel  ADC é€šé“å·
+ * @retval 12ä½ ADC è½¬æ¢ç»“æœï¼ˆ0-4095ï¼‰ï¼Œè¶…æ—¶è¿”å›0
  */
 uint16_t ADC_GetChannelValue(uint8_t channel)
 {
@@ -222,19 +284,22 @@ uint16_t ADC_GetChannelValue(uint8_t channel)
     while (!ADC_GetFlagStatus(ADC_INSTANCE, ADC_FLAG_EOC))
     {
         if (--timeout == 0)
+        {
+            ADC_SoftwareStartConvCmd(ADC_INSTANCE, DISABLE);
             return 0;
+        }
     }
 
     return ADC_GetConversionValue(ADC_INSTANCE);
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  DMA ´«Êä¹ÜÀí
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  DMA ä¼ è¾“ç®¡ç†
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  Æô¶¯ ADC DMA ×ª»»
- * @details ¼ì²é DMA ¿ÕÏĞ×´Ì¬ºóÖ´ĞĞÍêÕûµÄ DMA ´«ÊäÆô¶¯Á÷³Ì
+ * @brief  å¯åŠ¨ ADC DMA è½¬æ¢
+ * @details æ£€æŸ¥ DMA ç©ºé—²çŠ¶æ€åæ‰§è¡Œå®Œæ•´çš„ DMA ä¼ è¾“å¯åŠ¨æµç¨‹
  */
 void ADC_StartDma(void)
 {
@@ -245,6 +310,8 @@ void ADC_StartDma(void)
     }
 
     ADC_InitDma((uint32_t)g_adc_buffer);
+    ADC_ClearDmaFlag();
+    DMA_ClearFlag(ADC_DMA_FLAG_TC);
 
     DMA_Cmd(ADC_DMA_CHANNEL, ENABLE);
 
@@ -254,8 +321,8 @@ void ADC_StartDma(void)
 }
 
 /**
- * @brief  Í£Ö¹ ADC ×ª»»
- * @details ÒÀ´Î½ûÓÃ ADC Èí¼ş×ª»»ºÍ DMA Í¨µÀ£¬Çå³ı´«ÊäÍê³É±êÖ¾
+ * @brief  åœæ­¢ ADC è½¬æ¢
+ * @details ä¾æ¬¡ç¦ç”¨ ADC è½¯ä»¶è½¬æ¢å’Œ DMA é€šé“ï¼Œæ¸…é™¤ä¼ è¾“å®Œæˆæ ‡å¿—
  */
 void ADC_StopDma(void)
 {
@@ -266,14 +333,14 @@ void ADC_StopDma(void)
     ADC_ClearDmaFlag();
 }
 
-/* ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
- *  Êı¾İĞ£×¼ÓëµçÑ¹×ª»»
- * ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T */
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+ *  æ•°æ®æ ¡å‡†ä¸ç”µå‹è½¬æ¢
+ * â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 
 /**
- * @brief  Ó¦ÓÃĞ£×¼Öµµ½Ô­Ê¼ ADC Êı¾İ
- * @param  raw_value  Ô­Ê¼ ADC ²ÉÑùÖµ
- * @retval Ğ£×¼ºóµÄ ADC Öµ£¬×Ô¶¯Ç¯Î»µ½ [0, ADC_MAX_DIGITAL_VALUE]
+ * @brief  åº”ç”¨æ ¡å‡†å€¼åˆ°åŸå§‹ ADC æ•°æ®
+ * @param  raw_value  åŸå§‹ ADC é‡‡æ ·å€¼
+ * @retval æ ¡å‡†åçš„ ADC å€¼ï¼Œè‡ªåŠ¨é’³ä½åˆ° [0, ADC_MAX_DIGITAL_VALUE]
  */
 uint16_t ADC_ApplyCalibration(int16_t raw_value)
 {
@@ -293,43 +360,55 @@ uint16_t ADC_ApplyCalibration(int16_t raw_value)
 }
 
 /**
- * @brief  »ñÈ¡µç³ØµçÑ¹Öµ£¨mV£©£¬»ùÓÚ VDD ²Î¿¼µçÑ¹»»Ëã
- * @details Í¨¹ı DMA ²ÉÑùµç³ØÍ¨µÀ»ñÈ¡Ô­Ê¼ ADC Öµ£¬ÒÔ VDD µçÑ¹×÷Îª¹Ì¶¨
- *          ²Î¿¼µçÑ¹»»ËãÎªºÁ·üÖµ¡£
- * @retval µçÑ¹Öµ£¨µ¥Î»£ºmV£©£¬³¬Ê±·µ»Ø 0
+ * @brief  è·å–ç”µæ± ç”µå‹å€¼å¹¶è¿”å›é‡‡æ ·çŠ¶æ€
+ * @details é€šè¿‡ DMA é‡‡æ ·ç”µæ± é€šé“è·å–åŸå§‹ ADC å€¼ï¼Œä»¥ VDD ç”µå‹ä½œä¸ºå›ºå®š
+ *          å‚è€ƒç”µå‹æ¢ç®—ä¸ºæ¯«ä¼å€¼ã€‚
+ * @param  voltage_mv ç”µå‹è¾“å‡ºåœ°å€ï¼ˆå•ä½ï¼šmVï¼‰ï¼Œä¸å¾—ä¸º NULL
  */
-uint16_t ADC_GetVoltage(void)
+adc_status_t ADC_GetVoltageChecked(uint16_t *voltage_mv)
 {
+    adc_status_t status;
+
     ADC_SetEnablePin(ENABLE);
 
     ADC_StartDma();
 
-    uint32_t timeout = ADC_DMA_TIMEOUT_LOOPS;
-
-    while (ADC_IsDmaComplete() != 1)
+    status = adc_wait_for_dma_completion();
+    if (status != ADC_STATUS_OK)
     {
-        if (--timeout == 0)
-        {
-            return 0;
-        }
+        ADC_StopDma();
+        ADC_SetEnablePin(DISABLE);
+        return status;
     }
 
     uint16_t battery_raw = ADC_GetTrimmedAverage();
 
     ADC_ClearDmaFlag();
 
-    uint16_t voltage_mv = ADC_ConvertToMillivolt(battery_raw, ADC_VREF_MV);
+    *voltage_mv = ADC_ConvertToMillivolt(battery_raw, ADC_VREF_MV);
 
-    voltage_mv -= ADC_SAMPLING_COMPENSATION;
+    *voltage_mv -= ADC_SAMPLING_COMPENSATION;
+
+    return ADC_STATUS_OK;
+}
+
+/**
+ * @brief  è·å–ç”µæ± ç”µå‹å€¼ï¼ˆå…¼å®¹æ¥å£ï¼‰
+ */
+uint16_t ADC_GetVoltage(void)
+{
+    uint16_t voltage_mv = 0;
+
+    (void)ADC_GetVoltageChecked(&voltage_mv);
 
     return voltage_mv;
 }
 
 /**
- * @brief  ½« ADC Êı×ÖÖµ×ª»»ÎªµçÑ¹Öµ£¨mV£©
- * @param  adc_value  ADC Êı×ÖÖµ
- * @param  vref_mv    ²Î¿¼µçÑ¹£¨µ¥Î»£ºmV£©
- * @retval µçÑ¹Öµ£¨µ¥Î»£ºmV£©
+ * @brief  å°† ADC æ•°å­—å€¼è½¬æ¢ä¸ºç”µå‹å€¼ï¼ˆmVï¼‰
+ * @param  adc_value  ADC æ•°å­—å€¼
+ * @param  vref_mv    å‚è€ƒç”µå‹ï¼ˆå•ä½ï¼šmVï¼‰
+ * @retval ç”µå‹å€¼ï¼ˆå•ä½ï¼šmVï¼‰
  */
 uint16_t ADC_ConvertToMillivolt(uint16_t adc_value, uint16_t vref_mv)
 {
@@ -338,9 +417,9 @@ uint16_t ADC_ConvertToMillivolt(uint16_t adc_value, uint16_t vref_mv)
 }
 
 /**
- * @brief  »ñÈ¡ DMA »º³åÇøµÄÈ¥¼«Öµ¾ùÖµ£¨º¬Ğ£×¼£©
- * @details ÌŞ³ı×î´óÖµÓë×îĞ¡ÖµºóÇó¾ùÖµ£¬ÔÙ ¡Á 2 »¹Ô­ PCB 2:1 ·ÖÑ¹ºóµÄÊµ¼ÊµçÑ¹
- * @retval È¥¼«ÖµĞ£×¼ºóµÄÆ½¾ùÖµ ¡Á 2£¬Êı¾İÎ´¾ÍĞ÷·µ»Ø 0
+ * @brief  è·å– DMA ç¼“å†²åŒºçš„å»æå€¼å‡å€¼ï¼ˆå«æ ¡å‡†ï¼‰
+ * @details å‰”é™¤æœ€å¤§å€¼ä¸æœ€å°å€¼åæ±‚å‡å€¼ï¼Œå† Ã— 2 è¿˜åŸ PCB 2:1 åˆ†å‹åçš„å®é™…ç”µå‹
+ * @retval å»æå€¼æ ¡å‡†åçš„å¹³å‡å€¼ Ã— 2ï¼Œæ•°æ®æœªå°±ç»ªè¿”å› 0
  */
 uint16_t ADC_GetTrimmedAverage(void)
 {

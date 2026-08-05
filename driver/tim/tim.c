@@ -1,38 +1,37 @@
 /**
  * @file    tim.c
- * @brief   ¶¨Ê±Æ÷2 Çı¶¯ÊµÏÖ
- * @details TIM2 ×÷ÎªÏµÍ³ 10ms ĞÄÌø¶¨Ê±Æ÷£¬ÖĞ¶ÏÄÚÇı¶¯°´¼üÉ¨Ãè¡¢LED ¼ÆÊı¡¢
- *          ³äµç²ÉÑù¡¢WS2812 ÌØĞ§ tick£¬²¢Í¨¹ı×¢²áµÄ»Øµ÷Í¨ÖªÓ¦ÓÃ²ã
- *          £¨ÈçĞİÃß¼ÆÊ±£©¡£
- * @note    ÒÀÀµ£ºtim.h, multi_button.h, led.h, charg.h, ws2812_effects.h¡£
- *          ²»ÒÀÀµÈÎºÎ app/ ²ãÍ·ÎÄ¼ş£¨Ó¦ÓÃ²ã tick Í¨¹ı»Øµ÷×¢Èë£©¡£
+ * @brief   TIM2 ç³»ç»Ÿå¿ƒè·³é©±åŠ¨å®ç°
+ * @details TIM2 æ›´æ–°ä¸­æ–­æŒ‰ 10ms èŠ‚æ‹é©±åŠ¨æŒ‰é”®ã€æŒ‡ç¤ºç¯ã€å……ç”µã€WS2812 ä¸
+ *          å·²æ³¨å†Œçš„åº”ç”¨å±‚ tick å›è°ƒã€‚ä¸­æ–­å¤„ç†ä»…æ‰§è¡Œéé˜»å¡ tick æ“ä½œã€‚
  * @author  Maiooo
- * @version 2.0.0
- * @date    2026-06-23
+ * @version 2.1.0
+ * @date    2026-07-31
  */
 
 #include "tim.h"
-#include "multi_button.h"
-#include "led.h"
+
+#include <stddef.h>
+
 #include "charg.h"
+#include "led.h"
+#include "multi_button.h"
 #include "ws2812_effects.h"
 
-/** @brief Ó¦ÓÃ²ã tick »Øµ÷£¨ÓÉ app ×¢²á£¬ÓÃÓÚĞİÃß¼ÆÊ±µÈ£© */
-static void (*s_app_tick_cb)(void) = NULL;
+/** @brief åº”ç”¨å±‚ tick å›è°ƒï¼Œç”± app å±‚æ³¨å†Œã€‚ */
+static void (*s_app_tick_callback)(void) = NULL;
 
 /**
- * @brief  ×¢²áÓ¦ÓÃ²ã 10ms tick »Øµ÷
- * @param  cb  »Øµ÷º¯ÊıÖ¸Õë£¨ÓÉ app/app_power ×¢²á£©
+ * @brief  æ³¨å†Œåº”ç”¨å±‚ 10ms tick å›è°ƒ
+ * @param  callback: å›è°ƒå‡½æ•°ï¼›ä¼ å…¥ NULL æ—¶å–æ¶ˆæ³¨å†Œ
  */
-void tim_register_tick_callback(void (*cb)(void))
+void TIM2_RegisterTickCallback(void (*callback)(void))
 {
-    s_app_tick_cb = cb;
+    s_app_tick_callback = callback;
 }
 
 /**
- * @brief  TIM2 ÖĞ¶Ï·şÎñº¯Êı
- * @details ÏìÓ¦ TIM2 ¸üĞÂÖĞ¶Ï£¬ÒÀ´Îµ÷ÓÃ¸÷Ä£¿é tick ÓëÓ¦ÓÃ²ã»Øµ÷¡£
- *          ±£³Ö ISR ¶ÌĞ¡£¬½ûÖ¹ÔÚ»Øµ÷Á´ÖĞµ÷ÓÃ printf/ÑÓÊ±¡£
+ * @brief  TIM2 ä¸­æ–­æœåŠ¡å‡½æ•°
+ * @details ä¾æ¬¡æ¨è¿›ä¸­é—´ä»¶ã€é©±åŠ¨ä¸åº”ç”¨å±‚çš„éé˜»å¡ tick å›è°ƒã€‚
  */
 void TIM2_IRQHandler(void) __attribute__((interrupt("WCH-Interrupt-fast")));
 
@@ -40,22 +39,14 @@ void TIM2_IRQHandler(void)
 {
     if (TIM_GetITStatus(TIM2, TIM_IT_Update) == SET)
     {
-        /* °´¼üÈ¥¶¶ÓëÊÂ¼ş¼ì²â£¨multi_button ÖĞ¼ä¼ş£© */
         button_ticks();
-
-        /* LED ×´Ì¬»ú tick */
         LED_TickIsr();
-
-        /* ³äµç²ÉÑù tick */
         CHARG_TickIsr();
-
-        /* WS2812 ÌØĞ§ tick */
         ws2812_effects_timer_isr();
 
-        /* Ó¦ÓÃ²ã tick£¨ĞİÃß¼ÆÊ±µÈ£© */
-        if (s_app_tick_cb != NULL)
+        if (s_app_tick_callback != NULL)
         {
-            s_app_tick_cb();
+            s_app_tick_callback();
         }
 
         TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
@@ -63,35 +54,46 @@ void TIM2_IRQHandler(void)
 }
 
 /**
- * @brief  TIM2 ¶¨Ê±Æ÷ÖĞ¶Ï³õÊ¼»¯
- * @param  arr  ×Ô¶¯ÖØ×°ÔØÖµ£¬¾ö¶¨¶¨Ê±ÖÜÆÚ
- * @param  psc  Ô¤·ÖÆµÏµÊı£¬¾ö¶¨¶¨Ê±Æ÷Ê±ÖÓÆµÂÊ
- * @details ÅäÖÃ TIM2 ÎªÏòÉÏ¼ÆÊıÄ£Ê½£¬Ê¹ÄÜ¸üĞÂÖĞ¶Ï£¬ÉèÖÃ NVIC ÓÅÏÈ¼¶
- * @note   ¶¨Ê±ÖÜÆÚ¼ÆËã¹«Ê½£ºT = (arr * psc) / TIM_CLK
+ * @brief  é…ç½® TIM2 æ›´æ–°ä¸­æ–­ä½†ä¸å¯åŠ¨è®¡æ•°å™¨
+ * @param  period: è‡ªåŠ¨é‡è£…è½½å€¼ï¼Œå¿…é¡»éé›¶
+ * @param  prescaler: é¢„åˆ†é¢‘å€¼ï¼Œå¿…é¡»éé›¶
  */
-void tim2_int_init(uint16_t arr, uint16_t psc)
+void TIM2_Config(uint16_t period, uint16_t prescaler)
 {
     NVIC_InitTypeDef nvic_init = {0};
     TIM_TimeBaseInitTypeDef tim_init = {0};
 
-    RCC_PB1PeriphClockCmd(RCC_PB1Periph_TIM2, ENABLE);
+    if ((period == 0U) || (prescaler == 0U))
+    {
+        return;
+    }
 
-    tim_init.TIM_Period = arr - 1;
-    tim_init.TIM_Prescaler = psc - 1;
+    RCC_PB1PeriphClockCmd(RCC_PB1Periph_TIM2, ENABLE);
+    TIM_Cmd(TIM2, DISABLE);
+    TIM_ITConfig(TIM2, TIM_IT_Update, DISABLE);
+
+    tim_init.TIM_Period = period - 1U;
+    tim_init.TIM_Prescaler = prescaler - 1U;
     tim_init.TIM_ClockDivision = TIM_CKD_DIV1;
     tim_init.TIM_CounterMode = TIM_CounterMode_Up;
-    tim_init.TIM_RepetitionCounter = 1;
+    tim_init.TIM_RepetitionCounter = 1U;
     TIM_TimeBaseInit(TIM2, &tim_init);
 
     TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
 
     nvic_init.NVIC_IRQChannel = TIM2_IRQn;
-    nvic_init.NVIC_IRQChannelPreemptionPriority = 0;
-    nvic_init.NVIC_IRQChannelSubPriority = 0;
+    nvic_init.NVIC_IRQChannelPreemptionPriority = 0U;
+    nvic_init.NVIC_IRQChannelSubPriority = 0U;
     nvic_init.NVIC_IRQChannelCmd = ENABLE;
     NVIC_Init(&nvic_init);
+}
 
+/**
+ * @brief  å¯åŠ¨å·²é…ç½®çš„ TIM2 æ›´æ–°ä¸­æ–­
+ */
+void TIM2_Start(void)
+{
+    TIM_ClearITPendingBit(TIM2, TIM_IT_Update);
     TIM_ITConfig(TIM2, TIM_IT_Update, ENABLE);
-
     TIM_Cmd(TIM2, ENABLE);
 }

@@ -1,0 +1,762 @@
+{
+  "acceptance": "V3",
+  "archive_format": "ZIP_STORED with fixed 1980-01-01 entry timestamps",
+  "board_revision": "V1.1.0",
+  "firmware_version": "V2.1.0",
+  "payload": [
+    {
+      "path": "evidence/build-1.txt",
+      "sha256": "545FFC2EB180B597984C65136A56910FFC3A65E4DFB0502537F32A49325F9D5D",
+      "size": 294
+    },
+    {
+      "path": "evidence/build-2.txt",
+      "sha256": "545FFC2EB180B597984C65136A56910FFC3A65E4DFB0502537F32A49325F9D5D",
+      "size": 294
+    },
+    {
+      "path": "evidence/build-record.json",
+      "sha256": "4E9157697F23959DC862A90BD7BF6594748A11330E348812FDEE734342DE27C1",
+      "size": 2713
+    },
+    {
+      "path": "evidence/contracts-validation.json",
+      "sha256": "8B849DB8E3E6C6CAB67971A4C0AF59731D76D061608B20B53A40D471CF694E05",
+      "size": 619
+    },
+    {
+      "path": "evidence/elf-header.txt",
+      "sha256": "B161213A60749FC0F166AE2C63CF5B43FB1BAD25B077946C82CEE504483D1915",
+      "size": 974
+    },
+    {
+      "path": "evidence/elf-symbols.txt",
+      "sha256": "8A4DCBA75EC9A1E33B2B9C9B3739F11BB963F4ACD69E25218E1662F8B5FDCCF5",
+      "size": 9459
+    },
+    {
+      "path": "evidence/firmware-gate.json",
+      "sha256": "CD652D435C58BBBE3F1DED4BFEB2430E6A4DEC8B443DD2C0171097A87E167EAE",
+      "size": 7147
+    },
+    {
+      "path": "evidence/header-probes.json",
+      "sha256": "727A3A29715470C8E539CD55512FFFAA693977F1BF31A37258E22C615964CB81",
+      "size": 1650
+    },
+    {
+      "path": "evidence/integrity-check.json",
+      "sha256": "78C63A992E40686013A9020E067CAAAD3CBA13C4A1368C5AA8C7A74634AF938C",
+      "size": 260
+    },
+    {
+      "path": "evidence/map-check.json",
+      "sha256": "C7C21E6E269F8F29B4EBBAF7B38A4D029B4FBCCC5596C09AAFDF688EF336EC31",
+      "size": 855
+    },
+    {
+      "path": "evidence/size.txt",
+      "sha256": "99492950BDF1E576313DF523AE566A9FE35276AB4FB1208A5B656A6CCB801957",
+      "size": 107
+    },
+    {
+      "path": "evidence/toolchain-lock.json",
+      "sha256": "40C1143530AE5BB824B93E62605F062517467D1FC878AB9B23D2CD5FC9CC95C0",
+      "size": 2600
+    },
+    {
+      "path": "firmware/CH32_RGBled-V2.1.0.elf",
+      "sha256": "53219F25CCD8D2F0A31C77110D2B6A5283EBAAB8C260AA55B991FDD1066D11EF",
+      "size": 293048
+    },
+    {
+      "path": "firmware/CH32_RGBled-V2.1.0.hex",
+      "sha256": "1C0AF18512913A43B39239D9BB8A38CFED05CB451C9F2BCE16C641CDFCAE41A1",
+      "size": 71155
+    },
+    {
+      "path": "firmware/CH32_RGBled-V2.1.0.lst",
+      "sha256": "7259C96D9A045A4A40BD71FF48E5F3C30C2C3DEC05FA50D6ACFAF1DEEA94C134",
+      "size": 430796
+    },
+    {
+      "path": "firmware/CH32_RGBled-V2.1.0.map",
+      "sha256": "3B79EEFE848781228681987818FB0C53C7ACFBF71A1D483E852280935311CE7B",
+      "size": 140617
+    },
+    {
+      "path": "metadata/source-manifest.json",
+      "sha256": "5B512B3C3B28267561591DF6AFDF398DCB2979DF13B6A657FAEF7466B471714A",
+      "size": 21236
+    },
+    {
+      "path": "source/.cproject",
+      "sha256": "782567ABD0D8D5F15782114110312DA1BA068851493F5F22EF1B871F59C0C78C",
+      "size": 68606
+    },
+    {
+      "path": "source/.gitattributes",
+      "sha256": "453211167242AE59E69108E438507F1128FC270E98BEE36C0CE18FE33E409C19",
+      "size": 364
+    },
+    {
+      "path": "source/.gitignore",
+      "sha256": "F83C759BF6CBDA25856DC1760E13E18BF508BCC9F4E8D0E6A07CE1886C9177AE",
+      "size": 1375
+    },
+    {
+      "path": "source/.mrs/launch.json",
+      "sha256": "F0D0644329F465C1D384BE53BCBF98E438E1BE0D1671461F42C2E4164A60BFB3",
+      "size": 2154
+    },
+    {
+      "path": "source/.mrs/preferredEncoding.json",
+      "sha256": "A9B9D24FFDDB047BDD6B919590820AA3B8ACFE2001E080B72CA948530420B466",
+      "size": 134
+    },
+    {
+      "path": "source/.project",
+      "sha256": "CE726A34C095346AC853F5E2740FB3F949A5440D14B49A96067C0047C94260AC",
+      "size": 1044
+    },
+    {
+      "path": "source/.template",
+      "sha256": "8E3A9A525B0BDD271B851D0E30BCDFA20D7449A4F394FB63D6F3DCCB20DF5B69",
+      "size": 1265
+    },
+    {
+      "path": "source/CH32L103F8U.launch",
+      "sha256": "5F385C0AF49C64E8B486D4C9962BAE69A3E8C8A9438BB016BB84B4BD3C6DBB84",
+      "size": 5753
+    },
+    {
+      "path": "source/CH32L103F8U.wvproj",
+      "sha256": "B6B09F64460D549F781D3E7A9AA054AD28EA651E1D9E33D2E511705AB12F2F03",
+      "size": 12899
+    },
+    {
+      "path": "source/Core/core_riscv.c",
+      "sha256": "0F571A877BF82E4FC42BEB725A4E7E19EA47BA85345DD3C23D47748637C66171",
+      "size": 7840
+    },
+    {
+      "path": "source/Core/core_riscv.h",
+      "sha256": "96829AC31FF528B09B980BB3A4B9A268660F74E31DF80071E2852BBF389D79CC",
+      "size": 17519
+    },
+    {
+      "path": "source/Debug/debug.c",
+      "sha256": "C2FCA31BA71D7D8ED8CA80197CED4E8816881E4B9623AD12D8B50177B106EF66",
+      "size": 5474
+    },
+    {
+      "path": "source/Debug/debug.h",
+      "sha256": "2554AAE5918F97CC7C995F9F11C0D715D132A64E8B493D5CFA1F2F4A4BCEBB2B",
+      "size": 1459
+    },
+    {
+      "path": "source/Doc/architecture.md",
+      "sha256": "2AC560F116DC8D516F88D8156CC8867BD658FC2741885E627C6E8750E99BDAFA",
+      "size": 3923
+    },
+    {
+      "path": "source/Doc/pinmap.md",
+      "sha256": "BD3DFDBED7573F2CD7BE3B013FA61B15634BA53A234999B8B4A8EC733E36B34C",
+      "size": 1849
+    },
+    {
+      "path": "source/Ld/Link.ld",
+      "sha256": "7013BB5F5C77C6750C6E826DA3EA0362D80049F3CAF4D23E8AF8477353727CC3",
+      "size": 3513
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103.h",
+      "sha256": "8804D07EACC9F5134FB66D1DB74AF25974CF49C3D224BA6EAB6D31A908184FC8",
+      "size": 241650
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_adc.h",
+      "sha256": "137E2D45C98D99CB249304B257191983B1CDF23CBF91985D8376A53039CF63D3",
+      "size": 12783
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_bkp.h",
+      "sha256": "A7800DD558EB9B1688A79D6640078DDBFDB319B279BA71451EC80E198875D732",
+      "size": 2789
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_can.h",
+      "sha256": "F7B6DCC4B5AC393A962AC8AE140C1E9136924D42FBEA3AD466753F2BC43FC5DF",
+      "size": 35461
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_crc.h",
+      "sha256": "C012F2849058D93C169D0B7E798F014479E458DFEB10FCA69379E3515A412B76",
+      "size": 1136
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_dbgmcu.h",
+      "sha256": "21455E6632FC03206D0F9646A40F7C663D954A10D63AD0E639D8DE3F152B818E",
+      "size": 1878
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_dma.h",
+      "sha256": "E0EDDBB6742BC6A749917100BAAD665F6E7C179616C4A1052E18CAC26FC3B011",
+      "size": 10094
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_exti.h",
+      "sha256": "3C7098C7B2C5A063A29DB5295977F1DC747382333426C89819E1A4930D28465D",
+      "size": 4363
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_flash.h",
+      "sha256": "BDCFC7A9FE4ECAFFE753C0930FA50B572740A1E8FB40BF45A946F9B8A97C6D04",
+      "size": 8613
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_gpio.h",
+      "sha256": "4050E7E631D9B13613A8F2E5D6008103BBB6DB61E58336A6C613AD4BD67A2994",
+      "size": 9932
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_i2c.h",
+      "sha256": "C96A6192CC5A13092C5F6E32EBA9029C89F8A3F375EE60950943016DF3EA3FA0",
+      "size": 22964
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_iwdg.h",
+      "sha256": "632642A66F7A9835B7C02AB4A287E030D24B11E208426F371219551B2FCC1BF9",
+      "size": 1838
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_lptim.h",
+      "sha256": "C615C3363D60956120DE2F8DC1D85D75F6F4F1474F05E26E02E9D4C6503781C6",
+      "size": 10186
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_misc.h",
+      "sha256": "F9747DBFB887C74600692C088FC25998EBE5ACFE592FCC4A0460E9CD5E33EEAA",
+      "size": 2603
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_opa.h",
+      "sha256": "9764116BFCA2C4096A6E08D5310238BC10DA65CD57826260D0440D1B3912F20A",
+      "size": 6995
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_pwr.h",
+      "sha256": "4F26145612BD08C5CC1A8BD8746905F0A01D1259A2280A630F1E5804C74889B2",
+      "size": 2783
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_rcc.h",
+      "sha256": "079B2EA0B3921ABF1ECDE4A5FB6DB1EE3A4071231EDE35B42B9D68F1CE379B5A",
+      "size": 10792
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_rtc.h",
+      "sha256": "75AA470F7408C8CA4E6300FBB494048BF2653FE43B04C7699CB6F308FE8D99CD",
+      "size": 2148
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_spi.h",
+      "sha256": "558D75F8B77508C7F4046F5D3B478670D394A1ABBD479918D00316F58EAA5F7F",
+      "size": 7719
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_tim.h",
+      "sha256": "2D2A31C6F272B3C83F1616768F9E90184CFEC7AF53544C250BFFA87F5D3C07DD",
+      "size": 29241
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_usart.h",
+      "sha256": "2E11E28F81BDFEA2D778FBA32DCD0CF4BA814DE630C52B923214DE8D301E5A8C",
+      "size": 9894
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_usb.h",
+      "sha256": "6E247053A08FDEEFB04D6D479E1B86376E30457102B46A89FACF73A39EB122F2",
+      "size": 21634
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_usbpd.h",
+      "sha256": "005E8296F09EE4547427F7ED41D1F05A810E76592DF13E16760FC6BE8C55FA1D",
+      "size": 24393
+    },
+    {
+      "path": "source/Peripheral/inc/ch32l103_wwdg.h",
+      "sha256": "0DCFF64E63CB8474162235240A06D1F32FB6BC4E164479C127E11738B0A322D6",
+      "size": 1459
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_adc.c",
+      "sha256": "E7DAF84F12314F6D02551A52370E7F244FAB95BFA3555AE1DB65A8EA377B7BD1",
+      "size": 43444
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_bkp.c",
+      "sha256": "337546D20AD40D3B0244D1B3C8965F91F037A929C678FA4C0D2841D1EB80FC68",
+      "size": 6363
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_can.c",
+      "sha256": "4CC1F085A140FCD854FC4CDF3F4D45F026591BC4A8ED126288689AEBD4F1DB00",
+      "size": 44139
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_crc.c",
+      "sha256": "BD60E5241C9ABCE168E11715E06DE9693C22F496712F469CC7808F9BC819DBA0",
+      "size": 2800
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_dbgmcu.c",
+      "sha256": "AF8741B96F6A9AB6A22DDD4276BEC8FE2AF98A745659500E97EF5729457D4DA3",
+      "size": 3848
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_dma.c",
+      "sha256": "10BBF6D99E394574BF0646A62A4A9D0D7D1AD934F9DDFAD95C88EB1571A99C42",
+      "size": 18336
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_exti.c",
+      "sha256": "1C50B6A711B23CFE4F71067F7EF50041304F998CA94B8CC8A4328F1C13E64BCD",
+      "size": 5443
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_flash.c",
+      "sha256": "D766ADD4E701EADCF9E549EAFEDAB657A540E231C130C98812DA0F6EE78CD3F4",
+      "size": 28467
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_gpio.c",
+      "sha256": "3C0D86E696F77586F9273DBB5DCDFFC345D1D9E397615050B57A7DE66BD38610",
+      "size": 24265
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_i2c.c",
+      "sha256": "1D689A807C1AEDC34E40B682F28EE30F233EE39247C5DF30ED06A5C636460E9A",
+      "size": 32255
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_iwdg.c",
+      "sha256": "B2851D692C77F1DCC78C8313EC55E00FD4C6BE8262DBAD4FF52A4029C2336848",
+      "size": 3873
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_lptim.c",
+      "sha256": "5819614029DB58E77259FB9652E6C4CCC4D8059B13F4D85AE5C401BD7C42F08C",
+      "size": 12490
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_misc.c",
+      "sha256": "7D24C07C5137589B8A6D5B6606F633395DA562243F4BC473BCBF92D82EB1D323",
+      "size": 3262
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_opa.c",
+      "sha256": "0B83E870582FD40AB485F11351EEA7D878693B24805F7A5FA81265844E2A671B",
+      "size": 9582
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_pwr.c",
+      "sha256": "3FE5709ACD9AFF74496231389B0C959B3965D7C0A6452411A33661197A1F7D98",
+      "size": 11780
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_rcc.c",
+      "sha256": "63AF182062C94678E8D3472BAA5F5833E55E7765B63D26E35BBD31C85A04AFED",
+      "size": 30578
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_rtc.c",
+      "sha256": "A035422CE500450C8EF0587332EF1EE83A46DC65A1F3BEDC7CAAF37553909466",
+      "size": 7710
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_spi.c",
+      "sha256": "10A72A53520167435F305A93F1CD5D47151C9BFA979C613B1DB249C16C70D25B",
+      "size": 16983
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_tim.c",
+      "sha256": "5086A341A7CC052235A10B2632E235A9803D4C78FB33BB8B6C36722079DE56A2",
+      "size": 84987
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_usart.c",
+      "sha256": "4914E51804854B9FF339F22584215E4371973BB1F12288FC9695BAEDAF92DDB3",
+      "size": 27887
+    },
+    {
+      "path": "source/Peripheral/src/ch32l103_wwdg.c",
+      "sha256": "6D015C197AEDC46B3213B386E50B482632BD46E08835B0EDB643842EF94711D3",
+      "size": 4181
+    },
+    {
+      "path": "source/README.md",
+      "sha256": "45B70D83B6ABE87947D7C43EB9D3B07A3A3653D6C0E843EF340B9720F3B470E8",
+      "size": 5154
+    },
+    {
+      "path": "source/Startup/startup_ch32l103.S",
+      "sha256": "99D03274F489F6E9B362BDD66CFEBA1D632101E36A1AD37664BABD049DD3E5B9",
+      "size": 9818
+    },
+    {
+      "path": "source/User/ch32l103_conf.h",
+      "sha256": "D3FA80982A5CC044D5D9459D26299C2F591A5239EB33511905CF8E863BC7EA59",
+      "size": 1321
+    },
+    {
+      "path": "source/User/ch32l103_it.c",
+      "sha256": "BCB568995D66D4AB8FE8DBB881BCBB529B7DAEA1682A1E4CD1619C2753182A76",
+      "size": 1361
+    },
+    {
+      "path": "source/User/ch32l103_it.h",
+      "sha256": "97BDE0C82F5B8850E68A76B14CE2222B9AF2EC44744A30D001E74049B6C415E2",
+      "size": 741
+    },
+    {
+      "path": "source/User/main.c",
+      "sha256": "5CEE5421131B5CDB0352517BC7FE522AB0064A82CDA3807BD0F00D223DC910E3",
+      "size": 1092
+    },
+    {
+      "path": "source/User/main.h",
+      "sha256": "B3443550A72B0D5181683C244611DB97095CAF4B69CC76B2B1078DD89DFBCCE7",
+      "size": 672
+    },
+    {
+      "path": "source/User/system_ch32l103.c",
+      "sha256": "036C45A7A2ADD43BAE5229353276A089740B95B109F72A00A609F977AE86181C",
+      "size": 22816
+    },
+    {
+      "path": "source/User/system_ch32l103.h",
+      "sha256": "8BDE732DA5D432AA94BAE3561C44EC5D303E0531BDEC2FACE9A97F13FE03A419",
+      "size": 1009
+    },
+    {
+      "path": "source/app/charging/app_charging.c",
+      "sha256": "1AACDF7AE19DB271B93F6690A6639B7F72B35D34C27604853512662F38277F9C",
+      "size": 1785
+    },
+    {
+      "path": "source/app/charging/app_charging.h",
+      "sha256": "93D9290E5CB11AAAC166079AAC07AB3C453079D7074DC9A9798CD93BB24CD306",
+      "size": 1113
+    },
+    {
+      "path": "source/app/key/app_key.c",
+      "sha256": "C0EDBC4CDDD80C832AD5BBEF2D0DDEAD8CA18C8C0E3AB6BAE2D9A439C6A468AE",
+      "size": 2703
+    },
+    {
+      "path": "source/app/key/app_key.h",
+      "sha256": "DB180FD12B4D408CEFA811DEE4AF923930B1A484ECBF0A2D53C4244CA28BE9BC",
+      "size": 1312
+    },
+    {
+      "path": "source/app/led_display/app_led_display.c",
+      "sha256": "C78F9DFB35F4B50B78A8CA14889B0DF92E37E59507443B27F3AAC305D7B96C96",
+      "size": 3155
+    },
+    {
+      "path": "source/app/led_display/app_led_display.h",
+      "sha256": "8E06D48E1F456F8CC2488B74F3D05F65CFCC4EA91FAD9F1A2B8FE2A0D93857CC",
+      "size": 1766
+    },
+    {
+      "path": "source/app/power/app_power.c",
+      "sha256": "B0F8400BAFBD8E0FE9DB149BE603CB21349D085A9289E6C6615E43C54DC7B43C",
+      "size": 5455
+    },
+    {
+      "path": "source/app/power/app_power.h",
+      "sha256": "E231F74201585B13F99088F5A7FFD3F8EE58DFD6CBF3EB42A3F45B5B88DAF32A",
+      "size": 1761
+    },
+    {
+      "path": "source/app/system/app_fsm.c",
+      "sha256": "1246F678C7DDCF43114DB700DF9F954F953326400124E5910BDD2AE3612C6471",
+      "size": 5707
+    },
+    {
+      "path": "source/app/system/app_fsm.h",
+      "sha256": "A356B504BE3E29D94F0907864322856537FDF4C95C61CAD4EF4E3D83FF196348",
+      "size": 1954
+    },
+    {
+      "path": "source/app/system/app_init.c",
+      "sha256": "2226C342E5845E416E8FF953C712FD7B5503C862309BD53290CD7020B816ACDB",
+      "size": 1868
+    },
+    {
+      "path": "source/app/system/app_init.h",
+      "sha256": "603EBB3B31427FE91ABDF6371D0CD302180558AD97F1BB4918B0CCA58FA9862C",
+      "size": 1310
+    },
+    {
+      "path": "source/app/system/app_state.h",
+      "sha256": "F78B7230BA47FE701F4978886B42D03C40BA3E878B2AC35CDABAB20C5B5CD928",
+      "size": 3283
+    },
+    {
+      "path": "source/bsp/bsp_init.c",
+      "sha256": "13B3C69E29A120955548CD3322C833D166BB065BFB23F048A4235087995E23EB",
+      "size": 2466
+    },
+    {
+      "path": "source/bsp/bsp_init.h",
+      "sha256": "43665B8BAE398EFF34F9B9E7A437828CAF312BF76AEAD21B12C916D17D8944EB",
+      "size": 2006
+    },
+    {
+      "path": "source/bsp/bsp_irq_priority.h",
+      "sha256": "9E7A71AFCCDA5BB2BFA415F76060D67150C4D72AB76455B0D0EC0204ECA8F0D7",
+      "size": 1415
+    },
+    {
+      "path": "source/bsp/bsp_pinmap.h",
+      "sha256": "EAA05527DB9E2E98C044ECFFF1AA7E5D09B74C08DC6D50A2E33AD20527FCBD49",
+      "size": 4070
+    },
+    {
+      "path": "source/config/config_clock.h",
+      "sha256": "4A67212B3DD94B24ADFA2B7A3A005E3CB56845691A11C1C88553E29C8358833A",
+      "size": 2255
+    },
+    {
+      "path": "source/config/config_feature.h",
+      "sha256": "5ABB144468388B6F1AF6784F57E1BBA8E1D299EB7684984B6F66DFC17962058E",
+      "size": 1692
+    },
+    {
+      "path": "source/config/config_global.h",
+      "sha256": "F199D048867CABAE5B6F9D7BBFF8C64B599DA7CA24AB229E103E16B3B7047B4C",
+      "size": 3118
+    },
+    {
+      "path": "source/config/config_power.h",
+      "sha256": "0BCFEA9F7D3BBC22E45274F2004740DE565C753B48543D1565E46B862910598B",
+      "size": 3819
+    },
+    {
+      "path": "source/docs/ch32/evidence-ledger.v1.json",
+      "sha256": "6DBFA9C94989C1E578BC051C57560A9A5A0161B70AE69A56360C574A0D65C957",
+      "size": 12467
+    },
+    {
+      "path": "source/docs/ch32/hardware-contract.v1.json",
+      "sha256": "51948F002056FFB6E6EC0EC4F7E366FFF70B1D836398CB52A1096BFF82B54D51",
+      "size": 6003
+    },
+    {
+      "path": "source/docs/ch32/release-inputs.v2.1.0.md",
+      "sha256": "CF70ADF030F234399611C89EEC8845797BF04ADFF031A2EFAED2851E2D4A5638",
+      "size": 1645
+    },
+    {
+      "path": "source/driver/adc/README.md",
+      "sha256": "67346844C8D019AFDF88B8F3BDC92D56CEEED26445D7DDA772848CFE40560A94",
+      "size": 831
+    },
+    {
+      "path": "source/driver/adc/_adc_priv.h",
+      "sha256": "93F77DDCE2CFA38DF74F2AB90C99C32A7C5D904A8152AC2D1C55D28309E5B74A",
+      "size": 1299
+    },
+    {
+      "path": "source/driver/adc/adc.c",
+      "sha256": "6E909A6B774DB427841E590C72E896BD0ECFB85ADCA623FA32013D792DF9E175",
+      "size": 12188
+    },
+    {
+      "path": "source/driver/adc/adc.h",
+      "sha256": "5F1462F9F201A420AA00B6D04FF6226FFFAD39A01C6E550421E37CE633BD50C1",
+      "size": 6807
+    },
+    {
+      "path": "source/driver/charg/README.md",
+      "sha256": "571144281F329CAF410BE63918873A2F8E5A5E89461572B70D6B5E5386AC1549",
+      "size": 1084
+    },
+    {
+      "path": "source/driver/charg/_charg_priv.h",
+      "sha256": "1C5667E63F1F64DA7537C6030A22CE0984D76E6D9DDAC42456FDA9F8699907CD",
+      "size": 372
+    },
+    {
+      "path": "source/driver/charg/charg.c",
+      "sha256": "6F0DF281708E1EEEC4E3D3A7A79E7D87735E20A25B40E67A67998AA08533AF96",
+      "size": 5834
+    },
+    {
+      "path": "source/driver/charg/charg.h",
+      "sha256": "27EFA67550991A2A73A3F23DB2B6B87055A8E800A7E9031705824C1B02FC7303",
+      "size": 4764
+    },
+    {
+      "path": "source/driver/key/README.md",
+      "sha256": "3AF968CB602786C070D219C33B3B840FF91AE25D4A468914E26A7BA8481D8089",
+      "size": 686
+    },
+    {
+      "path": "source/driver/key/_key_priv.h",
+      "sha256": "74CCC7096D2C617ED025EF90A988544ED55E4BFA21E4B35A5ECE478708AF9367",
+      "size": 356
+    },
+    {
+      "path": "source/driver/key/key.c",
+      "sha256": "E199382602B44F7233F4B903AAAE23DCAF6513E76B9221E1EAC19F3B41895C7A",
+      "size": 2406
+    },
+    {
+      "path": "source/driver/key/key.h",
+      "sha256": "AC3F1000C1702E53397B5FAB5384EC453DF9977C7F8CE0853F4FE4AE4B2DDC0C",
+      "size": 3657
+    },
+    {
+      "path": "source/driver/led/README.md",
+      "sha256": "816B04C5833DE612573D7BF5A2E58BA1C65D1175D2A1DE0CA063E2E1DE978764",
+      "size": 736
+    },
+    {
+      "path": "source/driver/led/_led_priv.h",
+      "sha256": "D15F5064A36EBD04927C028840462541A55B529BAEB15746E4F0BD65CB87781E",
+      "size": 720
+    },
+    {
+      "path": "source/driver/led/led.c",
+      "sha256": "F6A71F0F11F039A464A0ED53A23A92F66F1DE4391084B91E39ED06FED3606767",
+      "size": 7733
+    },
+    {
+      "path": "source/driver/led/led.h",
+      "sha256": "B01399C0F64D293F0EE89A2BAAD51521331552A60C50DB1663D597565BFBFE13",
+      "size": 5263
+    },
+    {
+      "path": "source/driver/pwr/README.md",
+      "sha256": "6A2FD6BE72749892447826C50A8984BD61A1ACCBD6D3CA4BF92F0E41D783E3FD",
+      "size": 898
+    },
+    {
+      "path": "source/driver/pwr/_pwr_priv.h",
+      "sha256": "7DD25A5FCC372079EF47DA277799E0A9BB9B351610DBC62234230C1F97FEAFB2",
+      "size": 764
+    },
+    {
+      "path": "source/driver/pwr/pwr.c",
+      "sha256": "0350EE7AAB57DCEADFD298FA795066BA5181197C536B62E9A5F5F3583E4A7C82",
+      "size": 6332
+    },
+    {
+      "path": "source/driver/pwr/pwr.h",
+      "sha256": "59092CE8B524BE4F6C0FC0B865243B7F05EF161B6A609D9C0DAF6791C1660B22",
+      "size": 2331
+    },
+    {
+      "path": "source/driver/tim/README.md",
+      "sha256": "428760C216222B4B4D0E2DB3A3F1E9198FD2E52C57A013FD26FFCC25F54B65F7",
+      "size": 750
+    },
+    {
+      "path": "source/driver/tim/_tim_priv.h",
+      "sha256": "18CE199FF25B6814D56F774B4CA314307C2CCE0FD1310BA5A6672D2B54D7B3D5",
+      "size": 359
+    },
+    {
+      "path": "source/driver/tim/tim.c",
+      "sha256": "74718F7060089D8C6F57E7055E025F0F79327A1F5C332750F8E9C1BAB8503DC7",
+      "size": 2569
+    },
+    {
+      "path": "source/driver/tim/tim.h",
+      "sha256": "D289A2C877734B4B168CB17E49B18A13C9DCB3166C14D202CF5FD0A786F6A641",
+      "size": 1044
+    },
+    {
+      "path": "source/driver/ws2812/README.md",
+      "sha256": "580EDB308DDDFA580F25FE17FD8C140A6F7C8EE796A9F3F67F81C54BEAAE8002",
+      "size": 1329
+    },
+    {
+      "path": "source/driver/ws2812/_ws2812_priv.h",
+      "sha256": "DA42A79E44C30D24F96EA2F44A5E0F4A5557A370D2A682C0977441CA5D1E271C",
+      "size": 2501
+    },
+    {
+      "path": "source/driver/ws2812/ws2812.c",
+      "sha256": "54189BF9CF32BE1C3D74967476088DDFB88BA7A623F0B12C65A9A1560CB60E51",
+      "size": 11763
+    },
+    {
+      "path": "source/driver/ws2812/ws2812.h",
+      "sha256": "CBAB163B673EC97067731E1DBA856E6E66E187CEF5012571C51ABCED366B0074",
+      "size": 4668
+    },
+    {
+      "path": "source/driver/ws2812/ws2812_effects.c",
+      "sha256": "2651ABEB15668CB552039515B4A29E60B30923C589A6598E6C8AC076E8B5C2B1",
+      "size": 15329
+    },
+    {
+      "path": "source/driver/ws2812/ws2812_effects.h",
+      "sha256": "03037CE40650408DCDF273547AB6AF683B5028F8C10F7F15C24DF6A74D29C808",
+      "size": 3669
+    },
+    {
+      "path": "source/driver/ws2812/ws2812_effects_config.c",
+      "sha256": "E3A3C47E5E3E615E1FD5BB54DD20F16B5054B7A80D135D5B0762FC627191AE1E",
+      "size": 3120
+    },
+    {
+      "path": "source/driver/ws2812/ws2812_effects_config.h",
+      "sha256": "0AD32F750289073DB4876C9308440F16A6D4E53E112B65CA312C381C43900FE9",
+      "size": 2044
+    },
+    {
+      "path": "source/middleware/fsm/fsm.c",
+      "sha256": "1E2F154B097FB9172A033024C05ED935E726678FE66188AAD72D9EDD8FDE7730",
+      "size": 1699
+    },
+    {
+      "path": "source/middleware/fsm/fsm.h",
+      "sha256": "7086371A245A35B8F9569B1BD270C63A3CD411F59406F87AAF36FE732E3B3A07",
+      "size": 3720
+    },
+    {
+      "path": "source/middleware/multi_button/multi_button.c",
+      "sha256": "BF4389E2EEFEBD357E3EBA0E63FE550388B72F0F45E7D800FBF00B3B187A36F6",
+      "size": 7577
+    },
+    {
+      "path": "source/middleware/multi_button/multi_button.h",
+      "sha256": "6419CEDC215863014EF13A51DE068F0EB1C57B059FDA8C388D3633275EB5712A",
+      "size": 3159
+    },
+    {
+      "path": "source/scripts/build_release_package.py",
+      "sha256": "644196CA557C59744FB462C52A8367BE930690AC9905E1E76F9EE1DCB383911A",
+      "size": 9196
+    },
+    {
+      "path": "source/scripts/run_header_probes.ps1",
+      "sha256": "E619C785065D3956F4C71136BDBE704A7D738906ED73E01D2102941275D3EE19",
+      "size": 3485
+    },
+    {
+      "path": "source/scripts/run_release_build.ps1",
+      "sha256": "A8B3528BA6CE2BCB9EAF9086267EBC78F7A8932AF7601B745F311EF555937AC2",
+      "size": 10331
+    }
+  ],
+  "product": "CH32_RGBled",
+  "schema_version": "1.0",
+  "skill_baseline": "7685ca5e0c3435c49c619516bdc572071a96fb7a",
+  "target": "CH32L103F8U6"
+}

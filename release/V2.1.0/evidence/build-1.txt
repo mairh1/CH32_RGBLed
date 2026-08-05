@@ -1,0 +1,4 @@
+E:/MounRiver/MounRiver_Studio2/resources/app/resources/win32/others/Build_Tools/Make/bin/make --no-print-directory main-build 
+riscv-none-embed-size --format=berkeley "CH32L103F8U.elf"
+   text	   data	    bss	    dec	    hex	filename
+  25224	     64	   2996	  28284	   6e7c	CH32L103F8U.elf
